@@ -9,15 +9,21 @@ export function PhirivoLoader() {
     const [isVisible, setIsVisible] = useState(true);
 
     useEffect(() => {
-        // Show once per browser session — repeat visits skip the loader
-        if (sessionStorage.getItem(SESSION_KEY)) {
-            setIsVisible(false);
-            return;
-        }
-        const timer = setTimeout(() => {
-            setIsVisible(false);
+        // Read the external system (sessionStorage)
+        const hasSeenLoader = sessionStorage.getItem(SESSION_KEY) === "1";
+
+        // First visit → show the animation, then mark as seen and hide
+        // Repeat visit → hide right away
+        const hideDelay = hasSeenLoader ? 0 : 2400;
+
+        if (!hasSeenLoader) {
             sessionStorage.setItem(SESSION_KEY, "1");
-        }, 2400);
+        }
+
+        // Schedule the setState — NOT synchronous in the effect body
+        // → satisfies the React Compiler "set-state-in-effect" rule
+        const timer = setTimeout(() => setIsVisible(false), hideDelay);
+
         return () => clearTimeout(timer);
     }, []);
 
