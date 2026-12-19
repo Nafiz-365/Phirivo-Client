@@ -53,7 +53,7 @@ export default function UserOrdersPage() {
                                 className="aspect-square w-full rounded-lg object-cover"
                             />
                             <div>
-                                <h2 className="font-display font-bold">
+                                <h2 className="font-display font-semibold">
                                     {order.listingTitle}
                                 </h2>
                                 <p className="mt-1 text-sm text-muted-foreground">
@@ -90,7 +90,7 @@ export default function UserOrdersPage() {
                 </div>
             ) : (
                 <div className="rounded-xl border border-dashed border-border p-12 text-center">
-                    <h2 className="font-display text-xl font-bold">No orders yet</h2>
+                    <h2 className="font-display text-xl font-semibold">No orders yet</h2>
                     <p className="mt-2 text-sm text-muted-foreground">
                         Listings you purchase will appear here.
                     </p>

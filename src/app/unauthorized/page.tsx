@@ -13,7 +13,7 @@ export default function UnauthorizedPage() {
             <div className="w-full max-w-md space-y-6 text-center">
                 <Link href="/" className="inline-flex items-center gap-3">
                     <PhirivoMark className="size-12" />
-                    <span className="font-display text-2xl font-bold tracking-tight text-primary">
+                    <span className="font-display text-2xl font-medium text-primary">
                         Phirivo
                     </span>
                 </Link>
@@ -23,10 +23,10 @@ export default function UnauthorizedPage() {
                 </div>
 
                 <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                         Error 403
                     </p>
-                    <h1 className="font-display text-3xl font-bold tracking-tight">
+                    <h1 className="font-display text-3xl font-bold">
                         Access denied
                     </h1>
                     <p className="text-sm text-muted-foreground">

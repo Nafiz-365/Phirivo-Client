@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Package, Star, ShoppingBag } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet } from "@/lib/server-api";
@@ -27,37 +25,18 @@ interface BuyerDashboardStats {
 }
 
 export default function UserDashboardPage() {
-    const { user } = useAuth();
     const statsQuery = useQuery({
         queryKey: ["dashboard", "user", "stats"],
         queryFn: () =>
             bffGet<{ stats: BuyerDashboardStats }>("/orders/mine/stats"),
     });
     const stats = statsQuery.data?.stats;
-    const tiles = [
-        { label: "My Orders", description: "Track purchases and payments", href: "/dashboard/user/orders", icon: Package },
-        { label: "Wishlist", description: "Saved listings", href: "/dashboard/user/wishlist", icon: Heart },
-        { label: "My Reviews", description: "Your seller reviews", href: "/dashboard/user/reviews", icon: Star },
-        { label: "Become a Seller", description: "Apply for seller access", href: "/dashboard/user/become-seller", icon: ShoppingBag },
-    ];
 
     return (
         <main className="space-y-6 p-6">
             <div>
-                <p className="text-sm text-muted-foreground">Buyer dashboard</p>
-                <h1 className="font-display text-3xl font-bold">Welcome, {user?.name || "buyer"}</h1>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {tiles.map((tile) => {
-                    const Icon = tile.icon;
-                    return (
-                        <Link key={tile.href} href={tile.href} className="rounded-xl border border-border bg-card p-5 transition hover:border-brand/30 hover:shadow-md">
-                            <Icon className="size-5 text-brand" />
-                            <h2 className="mt-3 font-display font-bold">{tile.label}</h2>
-                            <p className="mt-1 text-sm text-muted-foreground">{tile.description}</p>
-                        </Link>
-                    );
-                })}
+                <p className="text-sm text-muted-foreground">Your account</p>
+                <h1 className="font-display text-3xl font-bold">Buyer dashboard</h1>
             </div>
             {statsQuery.isLoading ? (
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -85,7 +64,7 @@ export default function UserDashboardPage() {
                                 className="rounded-xl border border-border bg-card p-5"
                             >
                                 <p className="text-sm text-muted-foreground">{card.label}</p>
-                                <p className="mt-2 font-display text-2xl font-bold">
+                                <p className="mt-2 font-display text-2xl font-bold tabular-nums">
                                     {card.value}
                                 </p>
                             </article>
@@ -94,10 +73,10 @@ export default function UserDashboardPage() {
                     <section className="grid gap-6 lg:grid-cols-2">
                         <article className="rounded-xl border border-border bg-card p-5">
                             <div className="flex items-center justify-between gap-3">
-                                <h2 className="font-display text-lg font-bold">Recent orders</h2>
+                                <h2 className="font-display text-lg font-semibold">Recent orders</h2>
                                 <Link
                                     href="/dashboard/user/orders"
-                                    className="text-sm font-semibold text-brand"
+                                    className="text-sm font-semibold text-primary"
                                 >
                                     View all
                                 </Link>
@@ -129,10 +108,10 @@ export default function UserDashboardPage() {
                         </article>
                         <article className="rounded-xl border border-border bg-card p-5">
                             <div className="flex items-center justify-between gap-3">
-                                <h2 className="font-display text-lg font-bold">Recent reviews</h2>
+                                <h2 className="font-display text-lg font-semibold">Recent reviews</h2>
                                 <Link
                                     href="/dashboard/user/reviews"
-                                    className="text-sm font-semibold text-brand"
+                                    className="text-sm font-semibold text-primary"
                                 >
                                     View all
                                 </Link>

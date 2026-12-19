@@ -317,7 +317,7 @@ export default function AdminSectionPage() {
                             className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div className="min-w-0">
-                                <p className="truncate font-display font-bold">
+                                <p className="truncate font-display font-medium">
                                     {record.title ||
                                         record.name ||
                                         record.businessName ||
@@ -471,8 +471,8 @@ export default function AdminSectionPage() {
                                             />
                                             <DialogPrimitive.Portal>
                                                 <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-white p-6 shadow-xl">
-                                                    <h2 className="font-display text-xl font-bold">
+                                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
+                                                    <h2 className="font-display text-xl font-semibold">
                                                         Delete {record.name}?
                                                     </h2>
                                                     <p className="mt-2 text-sm text-muted-foreground">

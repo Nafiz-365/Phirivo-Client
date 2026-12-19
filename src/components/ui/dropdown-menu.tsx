@@ -15,7 +15,7 @@ function DropdownMenuContent({
     return (
         <MenuPrimitive.Popup
             className={cn(
-                "z-[70] min-w-56 rounded-xl border border-border bg-white p-1.5 shadow-xl",
+                "z-[70] min-w-56 rounded-xl border border-border bg-card p-1.5 shadow-xl",
                 className,
             )}
             {...props}

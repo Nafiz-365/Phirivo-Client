@@ -27,7 +27,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
     const image = listing.images?.[0] || "/file.svg";
 
     return (
-        <article className="group overflow-hidden rounded-xl border border-border bg-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg">
+        <article className="group overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/30">
             <Link
                 href={`/listings/${listing._id}`}
                 className="block aspect-[4/3] overflow-hidden bg-muted"
@@ -36,7 +36,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
                 <img
                     src={image}
                     alt={listing.title}
-                    className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    className="size-full object-cover"
                 />
             </Link>
             <div className="flex h-[15.5rem] flex-col p-4">
@@ -53,7 +53,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
                 </div>
                 <Link
                     href={`/listings/${listing._id}`}
-                    className="mt-3 line-clamp-2 font-display text-lg font-bold leading-snug hover:text-brand"
+                    className="mt-3 line-clamp-2 font-display text-lg font-medium leading-snug transition-colors hover:text-primary"
                 >
                     {listing.title}
                 </Link>
@@ -62,7 +62,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
                 </p>
                 <div className="mt-auto flex items-end justify-between gap-3">
                     <div>
-                        <p className="font-display text-xl font-bold text-brand">
+                        <p className="font-display text-xl font-medium text-primary">
                             {listing.price.toLocaleString("en-BD")} BDT
                         </p>
                         <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -101,7 +101,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
                             variant="outline"
                             render={<Link href={`/listings/${listing._id}`} />}
                         >
-                            View Details
+                            View details
                         </Button>
                     </div>
                 </div>

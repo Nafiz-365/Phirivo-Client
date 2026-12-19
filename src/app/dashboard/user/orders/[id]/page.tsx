@@ -144,12 +144,12 @@ export default function UserOrderDetailPage() {
                             {order.paymentStatus}
                         </Badge>
                     </div>
-                    <p className="mt-4 font-display text-2xl font-bold text-brand">
+                    <p className="mt-4 font-display text-2xl font-bold text-primary tabular-nums">
                         {order.amount.toLocaleString("en-BD")} BDT
                     </p>
                 </section>
                 <aside className="h-fit rounded-xl border border-border bg-card p-5">
-                    <h2 className="font-display font-bold">Shipping address</h2>
+                    <h2 className="font-display font-semibold">Shipping address</h2>
                     <p className="mt-3 text-sm">
                         {order.shippingAddress.name}
                         <br />
@@ -210,8 +210,8 @@ export default function UserOrderDetailPage() {
                             />
                             <DialogPrimitive.Portal>
                                 <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-white p-6 shadow-xl">
-                                    <h2 className="font-display text-xl font-bold">
+                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
+                                    <h2 className="font-display text-xl font-semibold">
                                         Leave a review
                                     </h2>
                                     <div className="mt-5 space-y-4">

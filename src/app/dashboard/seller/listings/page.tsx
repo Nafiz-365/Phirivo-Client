@@ -72,7 +72,7 @@ export default function SellerListingsPage() {
                             />
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="truncate font-display text-lg font-bold">
+                                    <h2 className="truncate font-display text-lg font-semibold">
                                         {listing.title}
                                     </h2>
                                     <Badge
@@ -124,8 +124,8 @@ export default function SellerListingsPage() {
                                     />
                                     <DialogPrimitive.Portal>
                                         <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                                        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-white p-6 shadow-xl">
-                                            <h2 className="font-display text-xl font-bold">
+                                        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
+                                            <h2 className="font-display text-xl font-semibold">
                                                 Remove this listing?
                                             </h2>
                                             <p className="mt-2 text-sm text-muted-foreground">
@@ -161,7 +161,7 @@ export default function SellerListingsPage() {
                 </div>
             ) : (
                 <div className="rounded-xl border border-dashed border-border p-12 text-center">
-                    <h2 className="font-display text-xl font-bold">No listings yet</h2>
+                    <h2 className="font-display text-xl font-semibold">No listings yet</h2>
                     <p className="mt-2 text-sm text-muted-foreground">
                         Create your first listing for admin review.
                     </p>

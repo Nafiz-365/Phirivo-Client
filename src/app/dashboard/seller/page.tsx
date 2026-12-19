@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { DollarSign, Package, ShoppingBag, Truck } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet } from "@/lib/server-api";
 
@@ -32,31 +33,25 @@ export default function SellerDashboardPage() {
             bffGet<{ stats: SellerDashboardStats }>("/orders/sales/stats"),
     });
     const stats = statsQuery.data?.stats;
-    const tiles = [
-        { label: "My Listings", href: "/dashboard/seller/listings", icon: Package },
-        { label: "Create Listing", href: "/dashboard/seller/listings/create", icon: ShoppingBag },
-        { label: "My Sales", href: "/dashboard/seller/sales", icon: DollarSign },
-        { label: "My Purchases", href: "/dashboard/seller/purchases", icon: Truck },
-    ];
 
     return (
         <main className="space-y-6 p-6">
-            <div>
-                <p className="text-sm text-muted-foreground">Approved seller dashboard</p>
-                <h1 className="font-display text-3xl font-bold">
-                    {user?.businessName || user?.name || "Seller"}
-                </h1>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {tiles.map((tile) => {
-                    const Icon = tile.icon;
-                    return (
-                        <Link key={tile.href} href={tile.href} className="rounded-xl border border-border bg-card p-5 transition hover:border-brand/30 hover:shadow-md">
-                            <Icon className="size-5 text-brand" />
-                            <h2 className="mt-3 font-display font-bold">{tile.label}</h2>
-                        </Link>
-                    );
-                })}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p className="text-sm text-muted-foreground">Approved seller dashboard</p>
+                    <h1 className="font-display text-3xl font-bold">
+                        {user?.businessName || user?.name || "Seller"}
+                    </h1>
+                </div>
+                <Button
+                    nativeButton={false}
+                    size="sm"
+                    variant="accent"
+                    render={<Link href="/dashboard/seller/listings/create" />}
+                >
+                    <Plus aria-hidden="true" />
+                    Create listing
+                </Button>
             </div>
             {statsQuery.isLoading ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -85,7 +80,7 @@ export default function SellerDashboardPage() {
                                 className="rounded-xl border border-border bg-card p-5"
                             >
                                 <p className="text-sm text-muted-foreground">{card.label}</p>
-                                <p className="mt-2 font-display text-2xl font-bold">
+                                <p className="mt-2 font-display text-2xl font-bold tabular-nums">
                                     {card.value}
                                 </p>
                             </article>
@@ -93,7 +88,7 @@ export default function SellerDashboardPage() {
                     </section>
                     <section className="grid gap-6 lg:grid-cols-2">
                         <article className="rounded-xl border border-border bg-card p-5">
-                            <h2 className="font-display text-lg font-bold">Listing status</h2>
+                            <h2 className="font-display text-lg font-semibold">Listing status</h2>
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {stats.listingStatuses.length ? (
                                     stats.listingStatuses.map((status) => (
@@ -114,10 +109,10 @@ export default function SellerDashboardPage() {
                         </article>
                         <article className="rounded-xl border border-border bg-card p-5">
                             <div className="flex items-center justify-between gap-3">
-                                <h2 className="font-display text-lg font-bold">Recent orders</h2>
+                                <h2 className="font-display text-lg font-semibold">Recent orders</h2>
                                 <Link
                                     href="/dashboard/seller/sales"
-                                    className="text-sm font-semibold text-brand"
+                                    className="text-sm font-semibold text-primary"
                                 >
                                     View all
                                 </Link>

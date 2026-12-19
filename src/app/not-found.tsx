@@ -12,14 +12,14 @@ export default function NotFound() {
                     aria-label="Phirivo home"
                 >
                     <PhirivoMark className="size-12" />
-                    <span className="font-display text-2xl font-bold text-brand">
+                    <span className="font-display text-2xl font-medium text-primary">
                         Phirivo
                     </span>
                 </Link>
-                <p className="mt-6 text-sm font-bold uppercase tracking-[0.24em] text-brand-glow">
+                <p className="mt-6 text-sm font-medium tracking-normal text-primary">
                     Error 404
                 </p>
-                <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+                <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl sm:tracking-tight">
                     Page Not Found
                 </h1>
                 <p className="mx-auto mt-4 max-w-md text-muted-foreground">
@@ -29,14 +29,14 @@ export default function NotFound() {
                 <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                     <Link
                         href="/"
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-white px-5 text-sm font-semibold transition hover:border-brand/30 hover:bg-muted"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold transition hover:border-primary/30 hover:bg-muted"
                     >
                         <ArrowLeft className="size-4" />
                         Return Home
                     </Link>
                     <Link
                         href="/browse"
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-brand-foreground transition hover:bg-brand/90"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                     >
                         <Search className="size-4" />
                         Browse Listings

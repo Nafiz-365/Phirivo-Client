@@ -7,7 +7,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
     Clock,
     XCircle,
-    LogOut,
     ShoppingBag,
     RefreshCw,
     Loader2,
@@ -20,7 +19,6 @@ import { queryKeys } from "@/lib/query-keys";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PhirivoMark } from "@/components/common/PhirivoMark";
 
 interface SellerApplication {
     _id: string;
@@ -46,7 +44,7 @@ function formatDate(iso: string | null | undefined): string {
 
 export default function SellerPendingPage() {
     const router = useRouter();
-    const { user, isLoading, logout } = useAuth();
+    const { user, isLoading } = useAuth();
 
     const {
         data: application,
@@ -78,7 +76,7 @@ export default function SellerPendingPage() {
 
     if (isLoading || !user) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-background">
+            <div className="flex min-h-[50vh] items-center justify-center">
                 <Loader2 className="size-6 animate-spin text-muted-foreground" />
             </div>
         );
@@ -96,28 +94,7 @@ export default function SellerPendingPage() {
     };
 
     return (
-        <div className="min-h-screen bg-background">
-            <header className="border-b border-border bg-card">
-                <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-                    <Link href="/" className="flex items-center gap-2.5">
-                        <PhirivoMark className="size-8" />
-                        <span className="font-display text-lg font-bold text-primary">
-                            Phirivo
-                        </span>
-                    </Link>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={logout}
-                        className="text-muted-foreground hover:text-foreground"
-                    >
-                        <LogOut className="size-4" />
-                        Sign out
-                    </Button>
-                </div>
-            </header>
-
-            <main className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6">
+        <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
                 <Card>
                     <CardHeader>
                         <div className="flex items-center gap-3">
@@ -181,7 +158,7 @@ export default function SellerPendingPage() {
                         ) : application ? (
                             <div className="space-y-4">
                                 <div className="space-y-1">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                                         Business name
                                     </p>
                                     <p className="text-sm">
@@ -189,7 +166,7 @@ export default function SellerPendingPage() {
                                     </p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                                         Business description
                                     </p>
                                     <p className="text-sm">
@@ -215,7 +192,7 @@ export default function SellerPendingPage() {
                                 )}
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="space-y-1">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                        <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                                             Submitted
                                         </p>
                                         <p className="text-sm">
@@ -223,7 +200,7 @@ export default function SellerPendingPage() {
                                         </p>
                                     </div>
                                     <div className="space-y-1">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                        <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                                             Reviewed
                                         </p>
                                         <p className="text-sm">
@@ -311,7 +288,6 @@ export default function SellerPendingPage() {
                         </p>
                     </CardContent>
                 </Card>
-            </main>
-        </div>
+        </main>
     );
 }

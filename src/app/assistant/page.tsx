@@ -17,7 +17,7 @@ export default function AssistantPage() {
     const [messages, setMessages] = useState<ChatMessage[]>([
         {
             role: "assistant",
-            text: "Hi! Tell me what you are looking for, and I’ll help you find suitable Phirivo listings.",
+            text: "Tell me what you are looking for, and I’ll help you find suitable Phirivo listings.",
         },
     ]);
 
@@ -56,11 +56,11 @@ export default function AssistantPage() {
     return (
         <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
             <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-full bg-brand text-white">
+                <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <Bot className="size-5" />
                 </span>
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-glow">
+                    <p className="text-xs font-medium tracking-normal text-primary">
                         AI shopping help
                     </p>
                     <h1 className="font-display text-3xl font-bold">
@@ -76,7 +76,7 @@ export default function AssistantPage() {
                             key={`${item.role}-${index}`}
                             className={
                                 item.role === "user"
-                                    ? "ml-auto max-w-[85%] rounded-xl bg-brand px-4 py-3 text-sm text-white"
+                                    ? "ml-auto max-w-[85%] rounded-xl bg-primary px-4 py-3 text-sm text-primary-foreground"
                                     : "max-w-[85%] rounded-xl bg-muted px-4 py-3 text-sm"
                             }
                         >

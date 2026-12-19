@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, Geist } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { PhirivoLoader } from "@/components/common/PhirivoLoader";
@@ -13,8 +13,6 @@ import { Providers } from "./providers";
 import { AuthProvider } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { SiteChrome } from "@/components/common/SiteChrome";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const spaceGrotesk = Space_Grotesk({
     variable: "--font-space-grotesk",
@@ -69,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             lang="en"
             data-scroll-behavior="smooth"
             suppressHydrationWarning
-            className={cn("h-full", "antialiased", "scroll-smooth", spaceGrotesk.variable, inter.variable, "font-sans", geist.variable)}
+            className={cn("h-full", "antialiased", "scroll-smooth", spaceGrotesk.variable, inter.variable, "font-sans")}
         >
             <body
                 suppressHydrationWarning

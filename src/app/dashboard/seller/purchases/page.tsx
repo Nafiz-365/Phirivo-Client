@@ -9,7 +9,7 @@ export default function SellerPurchasesPage() {
             </p>
             <Link
                 href="/dashboard/user/orders"
-                className="mt-5 inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground"
+                className="mt-5 inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
             >
                 View Purchases
             </Link>

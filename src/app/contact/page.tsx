@@ -6,28 +6,28 @@ import { Textarea } from "@/components/ui/textarea";
 export default function ContactPage() {
     return (
         <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-glow">
+            <p className="text-sm font-medium tracking-normal text-primary">
                 Contact
             </p>
             <h1 className="mt-3 font-display text-4xl font-bold">Talk to Phirivo</h1>
             <div className="mt-8 grid gap-8 md:grid-cols-[0.8fr_1.2fr]">
                 <div className="space-y-4">
                     <div className="flex gap-3 rounded-xl border border-border p-4">
-                        <Mail className="mt-0.5 size-5 text-brand" />
+                        <Mail className="mt-0.5 size-5 text-primary" />
                         <div>
                             <p className="font-semibold">Email</p>
                             <p className="text-sm text-muted-foreground">hello@phirivo.com</p>
                         </div>
                     </div>
                     <div className="flex gap-3 rounded-xl border border-border p-4">
-                        <Phone className="mt-0.5 size-5 text-brand" />
+                        <Phone className="mt-0.5 size-5 text-primary" />
                         <div>
                             <p className="font-semibold">Phone</p>
                             <p className="text-sm text-muted-foreground">+880 1700 000000</p>
                         </div>
                     </div>
                     <div className="flex gap-3 rounded-xl border border-border p-4">
-                        <MapPin className="mt-0.5 size-5 text-brand" />
+                        <MapPin className="mt-0.5 size-5 text-primary" />
                         <div>
                             <p className="font-semibold">Office</p>
                             <p className="text-sm text-muted-foreground">Dhaka, Bangladesh</p>

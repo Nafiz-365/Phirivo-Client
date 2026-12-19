@@ -85,7 +85,7 @@ export default function BecomeSellerPage() {
             {application && application.status !== "rejected" ? (
                 <div className="rounded-xl border border-border bg-card p-5">
                     <p className="text-sm text-muted-foreground">Application status</p>
-                    <p className="mt-1 font-display text-xl font-bold capitalize">
+                    <p className="mt-1 font-display text-xl font-medium capitalize">
                         {application.status}
                     </p>
                     <p className="mt-3 text-sm">{application.businessName}</p>

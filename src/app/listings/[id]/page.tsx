@@ -138,7 +138,7 @@ export default function ListingDetailPage() {
                         <MapPin className="size-4" />
                         {listing.location}
                     </p>
-                    <p className="mt-5 font-display text-3xl font-bold text-brand">
+                    <p className="mt-5 font-display text-3xl font-medium text-primary">
                         {listing.price.toLocaleString("en-BD")} BDT
                     </p>
                     {isAuthenticated ? (
@@ -146,15 +146,15 @@ export default function ListingDetailPage() {
                             <DialogPrimitive.Trigger
                                 data-buy-trigger
                                 render={
-                                    <Button className="mt-6 w-full" size="lg">
+                                    <Button className="mt-6 w-full" size="lg" variant="accent">
                                         Buy Now
                                     </Button>
                                 }
                             />
                             <DialogPrimitive.Portal>
                                 <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-white p-6 shadow-xl">
-                                    <h2 className="font-display text-xl font-bold">
+                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
+                                    <h2 className="font-display text-xl font-semibold">
                                         Shipping details
                                     </h2>
                                     <div className="mt-5 space-y-4">
@@ -180,6 +180,7 @@ export default function ListingDetailPage() {
                                         <Button
                                             className="w-full"
                                             size="lg"
+                                            variant="accent"
                                             disabled={
                                                 checkoutMutation.isPending ||
                                                 name.trim().length < 2 ||
@@ -200,17 +201,18 @@ export default function ListingDetailPage() {
                         <Button
                             className="mt-6 w-full"
                             size="lg"
+                            variant="accent"
                             onClick={openCheckout}
                         >
                             Buy Now
                         </Button>
                     )}
                     <div className="mt-5 border-t border-border pt-5">
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                        <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                             Sold by
                         </p>
                         <p className="mt-2 flex items-center gap-2 font-semibold">
-                            <ShieldCheck className="size-4 text-brand" />
+                            <ShieldCheck className="size-4 text-primary" />
                             {listing.seller?.businessName ||
                                 listing.seller?.name ||
                                 "Phirivo Seller"}
@@ -220,7 +222,7 @@ export default function ListingDetailPage() {
             </div>
 
             <section className="mt-8 max-w-3xl">
-                <h2 className="font-display text-xl font-bold">Description</h2>
+                <h2 className="font-display text-xl font-semibold">Description</h2>
                 <p className="mt-3 whitespace-pre-wrap leading-7 text-muted-foreground">
                     {listing.description}
                 </p>

@@ -43,7 +43,7 @@ function RegisterContent() {
             return "Password must be at least 6 characters.";
         }
         if (!/[A-Z]/.test(password)) {
-            return "Password must include an uppercase letter.";
+            return "Password must include an  letter.";
         }
         if (!/[a-z]/.test(password)) {
             return "Password must include a lowercase letter.";
@@ -111,7 +111,7 @@ function RegisterContent() {
             toast.success(
                 role === "seller"
                     ? "Account created. Your seller application is under review."
-                    : "Account created. Welcome to Phirivo!",
+                    : "Account created",
             );
 
             router.replace(
@@ -141,7 +141,7 @@ function RegisterContent() {
                 <div className="text-center">
                     <Link href="/" className="inline-flex items-center gap-3">
                         <PhirivoMark className="size-12" />
-                        <span className="font-display text-2xl font-bold tracking-tight text-primary">
+                        <span className="font-display text-2xl font-medium text-primary">
                             Phirivo
                         </span>
                     </Link>
@@ -150,7 +150,7 @@ function RegisterContent() {
                 {/* Card */}
                 <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
                     <div className="space-y-1">
-                        <h1 className="text-2xl font-bold tracking-tight">
+                        <h1 className="text-2xl font-bold">
                             Create your account
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -219,7 +219,7 @@ function RegisterContent() {
                             </div>
 
                             {role === "seller" && (
-                                <p className="rounded-lg border border-accent/20 bg-accent/10 px-3 py-2 text-xs text-[#8B3419]">
+                                <p className="rounded-lg border border-accent/20 bg-accent/10 px-3 py-2 text-xs text-accent-foreground">
                                     Your seller account will be reviewed by an
                                     admin before you can create listings. You
                                     can browse and buy immediately.
@@ -306,7 +306,7 @@ function RegisterContent() {
                                 </button>
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                Minimum 6 characters, one uppercase and one
+                                Minimum 6 characters, one  and one
                                 lowercase letter.
                             </p>
                         </div>

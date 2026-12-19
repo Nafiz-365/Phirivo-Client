@@ -69,7 +69,7 @@ function LoginContent() {
                 return;
             }
 
-            toast.success("Welcome back!");
+            toast.success("Signed in");
 
             const dest =
                 callbackUrl ??
@@ -93,7 +93,7 @@ function LoginContent() {
                 <div className="text-center">
                     <Link href="/" className="inline-flex items-center gap-3">
                         <PhirivoMark className="size-12" />
-                        <span className="font-display text-2xl font-bold tracking-tight text-primary">
+                        <span className="font-display text-2xl font-medium text-primary">
                             Phirivo
                         </span>
                     </Link>
@@ -102,8 +102,8 @@ function LoginContent() {
                 {/* Card */}
                 <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
                     <div className="space-y-1">
-                        <h1 className="text-2xl font-bold tracking-tight">
-                            Welcome back
+                        <h1 className="text-2xl font-bold">
+                            Sign in to Phirivo
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             Sign in to continue to your dashboard.

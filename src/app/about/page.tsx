@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 export default function AboutPage() {
     return (
         <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-glow">
+            <p className="text-sm font-medium tracking-normal text-primary">
                 About Phirivo
             </p>
             <h1 className="mt-3 font-display text-4xl font-bold">
-                A trusted second life for good things.
+                A second life for good things.
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground">
                 Phirivo is a community marketplace for pre-owned goods. We
@@ -22,7 +22,7 @@ export default function AboutPage() {
                     ["Community", "Reviews support trust and accountability"],
                 ].map(([title, text]) => (
                     <div key={title} className="rounded-xl border border-border p-5">
-                        <h2 className="font-display font-bold">{title}</h2>
+                        <h2 className="font-display font-semibold">{title}</h2>
                         <p className="mt-2 text-sm text-muted-foreground">{text}</p>
                     </div>
                 ))}

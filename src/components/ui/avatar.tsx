@@ -36,7 +36,7 @@ function AvatarFallback({
     return (
         <span
             className={cn(
-                "flex size-full items-center justify-center rounded-full bg-muted text-sm font-bold text-brand",
+                "flex size-full items-center justify-center rounded-full bg-muted text-sm font-medium text-primary",
                 className,
             )}
             {...props}

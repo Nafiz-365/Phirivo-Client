@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { bffGet } from "@/lib/server-api";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,13 +66,13 @@ export default function AdminDashboardPage() {
                         {cards.map(([label, value]) => (
                             <div key={label} className="rounded-xl border border-border bg-card p-5">
                                 <p className="text-sm text-muted-foreground">{label}</p>
-                                <p className="mt-2 font-display text-2xl font-bold">{value}</p>
+                                <p className="mt-2 font-display text-2xl font-bold tabular-nums">{value}</p>
                             </div>
                         ))}
                     </div>
                     <section className="mt-8 grid gap-4 lg:grid-cols-2">
                         <article className="rounded-xl border border-border bg-card p-5">
-                            <h2 className="font-display text-lg font-bold">Monthly order trends</h2>
+                            <h2 className="font-display text-lg font-semibold">Monthly order trends</h2>
                             {stats.trends.length ? (
                                 <div className="mt-5 space-y-3">
                                     {stats.trends.slice(-6).map((row) => {
@@ -86,7 +85,7 @@ export default function AdminDashboardPage() {
                                                 <span className="text-muted-foreground">{row._id}</span>
                                                 <div className="h-2 overflow-hidden rounded-full bg-muted">
                                                     <div
-                                                        className="h-full rounded-full bg-brand"
+                                                        className="h-full rounded-full bg-primary"
                                                         style={{ width: `${(row.orders / maxOrders) * 100}%` }}
                                                     />
                                                 </div>
@@ -100,7 +99,7 @@ export default function AdminDashboardPage() {
                             )}
                         </article>
                         <article className="rounded-xl border border-border bg-card p-5">
-                            <h2 className="font-display text-lg font-bold">Monthly listing trends</h2>
+                            <h2 className="font-display text-lg font-semibold">Monthly listing trends</h2>
                             {stats.listingTrends.length ? (
                                 <div className="mt-5 space-y-3">
                                     {stats.listingTrends.slice(-6).map((row) => {
@@ -127,7 +126,7 @@ export default function AdminDashboardPage() {
                             )}
                         </article>
                         <article className="rounded-xl border border-border bg-card p-5">
-                            <h2 className="font-display text-lg font-bold">Listing status distribution</h2>
+                            <h2 className="font-display text-lg font-semibold">Listing status distribution</h2>
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {stats.listings.map((row) => (
                                     <span key={row._id} className="rounded-full bg-muted px-3 py-1 text-xs capitalize">
@@ -152,7 +151,7 @@ export default function AdminDashboardPage() {
                             </div>
                         </article>
                         <article className="rounded-xl border border-border bg-card p-5">
-                            <h2 className="font-display text-lg font-bold">Seller application decisions</h2>
+                            <h2 className="font-display text-lg font-semibold">Seller application decisions</h2>
                             {stats.applicationTrends.length ? (
                                 <div className="mt-4 space-y-3">
                                     {stats.applicationTrends.slice(-6).map((row) => (
@@ -172,25 +171,6 @@ export default function AdminDashboardPage() {
                     </section>
                 </>
             ) : null}
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                    ["Users", "/dashboard/admin/users"],
-                    ["Sellers", "/dashboard/admin/sellers"],
-                    ["Listings", "/dashboard/admin/listings"],
-                    ["Categories", "/dashboard/admin/categories"],
-                    ["Orders", "/dashboard/admin/orders"],
-                    ["Transactions", "/dashboard/admin/transactions"],
-                    ["Reviews", "/dashboard/admin/reviews"],
-                ].map(([label, href]) => (
-                    <Link
-                        key={href}
-                        href={href}
-                        className="rounded-xl border border-border bg-card p-5 font-display font-bold transition hover:border-brand/30 hover:shadow-sm"
-                    >
-                        {label}
-                    </Link>
-                ))}
-            </div>
         </main>
     );
 }

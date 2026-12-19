@@ -63,7 +63,7 @@ export default function SellerSalesPage() {
                                 className="aspect-square w-full rounded-lg object-cover"
                             />
                             <div>
-                                <h2 className="font-display font-bold">
+                                <h2 className="font-display font-semibold">
                                     {order.listingTitle}
                                 </h2>
                                 <p className="mt-1 text-sm text-muted-foreground">
@@ -92,7 +92,7 @@ export default function SellerSalesPage() {
                 </div>
             ) : (
                 <div className="rounded-xl border border-dashed border-border p-12 text-center">
-                    <h2 className="font-display text-xl font-bold">No sales yet</h2>
+                    <h2 className="font-display text-xl font-semibold">No sales yet</h2>
                 </div>
             )}
         </main>

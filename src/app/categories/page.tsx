@@ -13,7 +13,7 @@ export default function CategoriesPage() {
 
     return (
         <main className="mx-auto min-h-[70vh] max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-glow">
+            <p className="text-sm font-medium tracking-normal text-primary">
                 Find your category
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
@@ -36,20 +36,20 @@ export default function CategoriesPage() {
                         <Link
                             key={category._id}
                             href={`/browse?categoryId=${category._id}`}
-                            className="group overflow-hidden rounded-xl border border-border bg-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg"
+                            className="group overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/30"
                         >
                             {category.image ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
                                     src={category.image}
                                     alt={category.name}
-                                    className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                                    className="aspect-[16/10] w-full object-cover"
                                 />
                             ) : (
                                 <div className="aspect-[16/10] bg-muted" />
                             )}
                             <div className="p-4">
-                                <h2 className="font-display text-lg font-bold">
+                                <h2 className="font-display text-lg font-semibold">
                                     {category.name}
                                 </h2>
                                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">

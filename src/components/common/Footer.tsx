@@ -6,31 +6,17 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { PhirivoMark } from "./PhirivoMark";
 
-function XLogo({ className }: { className?: string }) {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className={className}
-            aria-hidden="true"
-        >
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817-5.967 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-        </svg>
-    );
-}
-
 export function Footer() {
     const [email, setEmail] = useState("");
 
     function submitNewsletter(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!email.trim()) return;
-        toast.success("You’re on the Phirivo newsletter list.");
-        setEmail("");
+        toast.error("Newsletter signup is unavailable. Try again later.");
     }
 
     return (
-        <footer className="mt-auto bg-brand text-brand-foreground">
+        <footer className="mt-auto bg-muted text-foreground">
             <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:px-8">
                 <div>
                     <Link
@@ -38,86 +24,57 @@ export function Footer() {
                         className="flex items-center gap-3"
                         aria-label="Phirivo home"
                     >
-                        <PhirivoMark className="size-11" tone="light" />
+                        <PhirivoMark className="size-11" />
                         <div>
-                            <p className="font-display text-xl font-bold">
+                            <p className="font-display text-xl font-semibold">
                                 Phirivo
                             </p>
-                            <p className="text-xs text-brand-foreground/70">
+                            <p className="text-xs text-muted-foreground">
                                 Give it a second life.
                             </p>
                         </div>
                     </Link>
-                    <p className="mt-5 max-w-sm text-sm leading-6 text-brand-foreground/75">
-                        Phirivo — the trusted community marketplace for pre-owned
+                    <p className="mt-5 max-w-sm text-sm leading-6 text-muted-foreground">
+                        Phirivo is a community marketplace for pre-owned
                         goods. Give good things a second life.
                     </p>
-                    <div className="mt-5 flex gap-2">
-                        <a
-                            href="https://x.com"
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label="Phirivo on X"
-                            className="flex size-9 items-center justify-center rounded-full border border-brand-foreground/20 transition hover:bg-brand-foreground/10"
-                        >
-                            <XLogo className="size-4" />
-                        </a>
-                        <a
-                            href="https://facebook.com"
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label="Phirivo on Facebook"
-                            className="flex size-9 items-center justify-center rounded-full border border-brand-foreground/20 text-xs font-bold transition hover:bg-brand-foreground/10"
-                        >
-                            f
-                        </a>
-                        <a
-                            href="https://instagram.com"
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label="Phirivo on Instagram"
-                            className="flex size-9 items-center justify-center rounded-full border border-brand-foreground/20 text-xs font-bold transition hover:bg-brand-foreground/10"
-                        >
-                            ig
-                        </a>
-                    </div>
                 </div>
 
                 <div>
-                    <h2 className="font-display text-sm font-bold">Explore</h2>
-                    <div className="mt-4 flex flex-col gap-3 text-sm text-brand-foreground/75">
-                        <Link className="hover:text-brand-foreground" href="/browse">
-                            Browse Listings
+                    <h2 className="font-display text-sm font-semibold">Explore</h2>
+                    <div className="mt-4 flex flex-col gap-3 text-sm text-muted-foreground">
+                        <Link className="hover:text-primary" href="/browse">
+                            Browse listings
                         </Link>
-                        <Link className="hover:text-brand-foreground" href="/categories">
+                        <Link className="hover:text-primary" href="/categories">
                             Categories
                         </Link>
-                        <Link className="hover:text-brand-foreground" href="/register">
-                            Start Selling
+                        <Link className="hover:text-primary" href="/register">
+                            Start selling
                         </Link>
-                        <Link className="hover:text-brand-foreground" href="/dashboard">
+                        <Link className="hover:text-primary" href="/dashboard">
                             Dashboard
                         </Link>
                     </div>
                 </div>
 
                 <div>
-                    <h2 className="font-display text-sm font-bold">Company</h2>
-                    <div className="mt-4 flex flex-col gap-3 text-sm text-brand-foreground/75">
-                        <Link className="hover:text-brand-foreground" href="/about">
-                            About Us
+                    <h2 className="font-display text-sm font-semibold">Company</h2>
+                    <div className="mt-4 flex flex-col gap-3 text-sm text-muted-foreground">
+                        <Link className="hover:text-primary" href="/about">
+                            About us
                         </Link>
-                        <Link className="hover:text-brand-foreground" href="/contact">
+                        <Link className="hover:text-primary" href="/contact">
                             Contact
                         </Link>
-                        <Link className="hover:text-brand-foreground" href="/terms">
+                        <Link className="hover:text-primary" href="/terms">
                             Terms
                         </Link>
-                        <Link className="hover:text-brand-foreground" href="/privacy">
+                        <Link className="hover:text-primary" href="/privacy">
                             Privacy
                         </Link>
                     </div>
-                    <div className="mt-5 space-y-2 text-xs text-brand-foreground/65">
+                    <div className="mt-5 space-y-2 text-xs text-muted-foreground">
                         <p className="flex items-center gap-2">
                             <Mail className="size-3.5" /> hello@phirivo.com
                         </p>
@@ -131,8 +88,8 @@ export function Footer() {
                 </div>
 
                 <div>
-                    <h2 className="font-display text-sm font-bold">Marketplace notes</h2>
-                    <p className="mt-4 text-sm text-brand-foreground/75">
+                    <h2 className="font-display text-sm font-semibold">Marketplace notes</h2>
+                    <p className="mt-4 text-sm text-muted-foreground">
                         Get product picks and community updates.
                     </p>
                     <form
@@ -147,20 +104,20 @@ export function Footer() {
                             onChange={(event) => setEmail(event.target.value)}
                             placeholder="Email address"
                             aria-label="Email address"
-                            className="h-10 min-w-0 flex-1 rounded-lg border border-brand-foreground/20 bg-brand-foreground/10 px-3 text-sm text-white outline-none placeholder:text-brand-foreground/50 focus:border-brand-glow"
+                            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
                             required
                         />
                         <button
                             type="submit"
-                            className="h-10 rounded-lg bg-brand-glow px-4 text-sm font-bold text-white transition hover:brightness-95"
+                            className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                         >
                             Join
                         </button>
                     </form>
                 </div>
             </div>
-            <div className="border-t border-brand-foreground/10">
-                <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-brand-foreground/60 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <div className="border-t border-border">
+                <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                     <p>© 2026 Phirivo. All rights reserved.</p>
                     <p>Good things deserve another turn.</p>
                 </div>

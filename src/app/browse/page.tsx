@@ -80,7 +80,7 @@ function BrowseContent() {
         <main className="mx-auto min-h-[70vh] max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-glow">
+                    <p className="text-sm font-medium tracking-normal text-primary">
                         Community marketplace
                     </p>
                     <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
@@ -94,7 +94,7 @@ function BrowseContent() {
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
                 <aside className="h-fit rounded-xl border border-border bg-card p-4">
-                    <div className="flex items-center gap-2 font-display font-bold">
+                    <div className="flex items-center gap-2 font-display font-medium">
                         <SlidersHorizontal className="size-4" />
                         Filters
                     </div>
@@ -262,7 +262,7 @@ function BrowseContent() {
                         </>
                     ) : (
                         <div className="mt-6 rounded-xl border border-border bg-card p-10 text-center">
-                            <h2 className="font-display text-xl font-bold">No listings found</h2>
+                            <h2 className="font-display text-xl font-semibold">No listings found</h2>
                             <p className="mt-2 text-sm text-muted-foreground">
                                 Try broadening your search or clearing the filters.
                             </p>

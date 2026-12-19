@@ -17,15 +17,17 @@ type PhirivoMarkProps = {
  */
 export function PhirivoMark({ className, tone = "dark" }: PhirivoMarkProps) {
     const stemColor =
-        tone === "on-brand" || tone === "light" ? "#F5F3F0" : "#0F3D2E";
+        tone === "on-brand" || tone === "light"
+            ? "var(--primary-foreground)"
+            : "var(--primary)";
     const bowlColor = stemColor;
-    const arrowColor = "#FF6B4A";
+    const arrowColor = "var(--accent)";
     const bgColor =
         tone === "on-brand"
             ? "transparent"
             : tone === "light"
-              ? "#0F3D2E"
-              : "#F5F3F0";
+              ? "var(--primary)"
+              : "var(--card)";
 
     return (
         <svg
