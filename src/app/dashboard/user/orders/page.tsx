@@ -76,6 +76,7 @@ export default function UserOrdersPage() {
                                 </div>
                             </div>
                             <Button
+                                nativeButton={false}
                                 variant="outline"
                                 size="sm"
                                 render={

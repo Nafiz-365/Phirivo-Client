@@ -176,16 +176,19 @@ export function Navbar() {
                         <DropdownMenu>
                             <DropdownMenuTrigger
                                 render={
-                                    <Avatar
-                                        className="cursor-pointer border border-border transition hover:border-brand/40"
+                                    <button
+                                        type="button"
+                                        className="cursor-pointer rounded-full border border-border bg-transparent p-0 transition hover:border-brand/40"
                                         aria-label="Open account menu"
                                     >
-                                        {user.image ? (
-                                            <AvatarImage src={user.image} alt="" />
-                                        ) : (
-                                            <AvatarFallback>{initials}</AvatarFallback>
-                                        )}
-                                    </Avatar>
+                                        <Avatar>
+                                            {user.image ? (
+                                                <AvatarImage src={user.image} alt="" />
+                                            ) : (
+                                                <AvatarFallback>{initials}</AvatarFallback>
+                                            )}
+                                        </Avatar>
+                                    </button>
                                 }
                             />
                             <DropdownMenuPortal>
@@ -244,12 +247,14 @@ export function Navbar() {
                     ) : (
                         <>
                             <Button
+                                nativeButton={false}
                                 variant="ghost"
                                 render={<Link href="/login" />}
                             >
                                 Login
                             </Button>
                             <Button
+                                nativeButton={false}
                                 className="bg-brand text-brand-foreground hover:bg-brand/90"
                                 render={<Link href="/register" />}
                             >

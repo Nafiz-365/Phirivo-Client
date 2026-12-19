@@ -36,7 +36,11 @@ export default function EditListingPage() {
         return (
             <main className="mx-auto max-w-xl p-8 text-center">
                 <h1 className="font-display text-2xl font-bold">Listing unavailable</h1>
-                <Button render={<Link href="/dashboard/seller/listings" />} className="mt-5">
+                <Button
+                    nativeButton={false}
+                    render={<Link href="/dashboard/seller/listings" />}
+                    className="mt-5"
+                >
                     Back to Listings
                 </Button>
             </main>
@@ -189,6 +193,7 @@ function EditListingForm({ listing, id }: { listing: Listing; id: string }) {
                 </div>
                 <div className="flex justify-end gap-2">
                     <Button
+                        nativeButton={false}
                         type="button"
                         variant="outline"
                         render={<Link href="/dashboard/seller/listings" />}

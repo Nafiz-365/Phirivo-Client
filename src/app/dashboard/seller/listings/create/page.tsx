@@ -163,6 +163,7 @@ export default function CreateListingPage() {
                 </div>
                 <div className="flex justify-end gap-2">
                     <Button
+                        nativeButton={false}
                         type="button"
                         variant="outline"
                         render={<Link href="/dashboard/seller/listings" />}

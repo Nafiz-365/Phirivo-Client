@@ -54,6 +54,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
                         </p>
                     </div>
                     <Button
+                        nativeButton={false}
                         size="sm"
                         variant="outline"
                         render={<Link href={`/listings/${listing._id}`} />}

@@ -84,7 +84,11 @@ export default function ListingDetailPage() {
                 <p className="mt-3 text-muted-foreground">
                     This listing may have been removed or is not approved yet.
                 </p>
-                <Button render={<Link href="/browse" />} className="mt-6">
+                <Button
+                    nativeButton={false}
+                    render={<Link href="/browse" />}
+                    className="mt-6"
+                >
                     Browse Listings
                 </Button>
             </main>

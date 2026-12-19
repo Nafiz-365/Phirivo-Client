@@ -27,7 +27,11 @@ export default function AboutPage() {
                     </div>
                 ))}
             </div>
-            <Button render={<Link href="/browse" />} className="mt-8">
+            <Button
+                nativeButton={false}
+                render={<Link href="/browse" />}
+                className="mt-8"
+            >
                 Explore Listings
             </Button>
         </main>

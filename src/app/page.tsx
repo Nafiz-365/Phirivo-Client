@@ -53,6 +53,7 @@ export default function Home() {
                         </p>
                         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                             <Button
+                                nativeButton={false}
                                 size="lg"
                                 className="bg-brand text-brand-foreground hover:bg-brand/90"
                                 render={<Link href="/register" />}
@@ -61,6 +62,7 @@ export default function Home() {
                                 Start Selling
                             </Button>
                             <Button
+                                nativeButton={false}
                                 size="lg"
                                 variant="outline"
                                 render={<Link href="/browse" />}

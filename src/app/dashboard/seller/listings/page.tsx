@@ -38,7 +38,10 @@ export default function SellerListingsPage() {
                     <p className="text-sm text-muted-foreground">Seller inventory</p>
                     <h1 className="font-display text-3xl font-bold">My Listings</h1>
                 </div>
-                <Button render={<Link href="/dashboard/seller/listings/create" />}>
+                <Button
+                    nativeButton={false}
+                    render={<Link href="/dashboard/seller/listings/create" />}
+                >
                     <Plus />
                     Create Listing
                 </Button>
@@ -96,6 +99,7 @@ export default function SellerListingsPage() {
                             </div>
                             <div className="flex items-end gap-2 sm:flex-col sm:justify-center">
                                 <Button
+                                    nativeButton={false}
                                     variant="outline"
                                     size="sm"
                                     render={

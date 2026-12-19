@@ -35,6 +35,10 @@ future, and any valid CVC.
 
 ## Client setup
 
+Use Node.js 20 or newer. Copy `.env.example` to `.env.local` and fill in the
+values. Copy the server's `.env.example` to `../phirivo-server/.env`.
+Both applications must use the same `MONGODB_URI` and `MONGODB_DB_NAME`.
+
 ```bash
 npm install
 npm run dev
@@ -52,13 +56,17 @@ npm run dev
 
 The API runs on `http://localhost:8000`.
 
-## Environment
+## Client/server boundary
 
-Use the `.env.example` and `.env.local` files for local configuration. Never
-commit secrets or live MongoDB credentials.
+- The browser calls public category and listing endpoints directly.
+- Authenticated requests go through the Next.js `/api/backend` proxy.
+- The proxy gets a BetterAuth JWT; Express verifies it using the client's JWKS
+  endpoint and refreshes role and seller status from MongoDB.
+- Stripe webhooks go directly to the Express `/payments/webhook` endpoint.
 
-Required server variables include MongoDB, BetterAuth client URL, Stripe,
-Stripe webhook signing, and OpenAI credentials.
+Keep real credentials in ignored `.env.local` and `.env` files. Never commit
+MongoDB credentials, BetterAuth secrets, Stripe keys, or OpenAI keys. See the
+Phirivo server repository README for backend routes and setup.
 
 ## Main npm packages
 
