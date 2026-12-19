@@ -38,6 +38,11 @@ future, and any valid CVC.
 Use Node.js 20 or newer. Copy `.env.example` to `.env.local` and fill in the
 values. Copy the server's `.env.example` to `../phirivo-server/.env`.
 Both applications must use the same `MONGODB_URI` and `MONGODB_DB_NAME`.
+Set `IMGBB_API_KEY` in the client `.env.local` to enable authenticated public
+profile and listing image uploads. Set `CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` for private identity-document
+uploads and admin-only viewing. Keep these values server-only; never use a
+`NEXT_PUBLIC_` prefix.
 
 ```bash
 npm install

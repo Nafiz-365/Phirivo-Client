@@ -2,17 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageUploader } from "@/components/common/ImageUploader";
 import { bffPost, fetchCategories } from "@/lib/server-api";
 import { listingCreateSchema, type ListingCreateInput } from "@/lib/schemas/listing";
 
 export default function CreateListingPage() {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const [form, setForm] = useState<ListingCreateInput>({
         title: "",
         description: "",
@@ -34,6 +36,9 @@ export default function CreateListingPage() {
             bffPost<{ listing: { _id: string } }>("/listings", body),
         onSuccess: () => {
             toast.success("Listing submitted for admin review.");
+            void queryClient.invalidateQueries({
+                queryKey: ["listings", "mine"],
+            });
             router.replace("/dashboard/seller/listings");
         },
         onError: (error: Error) => toast.error(error.message),
@@ -150,6 +155,14 @@ export default function CreateListingPage() {
                 </div>
                 <div className="space-y-1.5">
                     <label className="text-sm font-medium" htmlFor="listing-images">Image URLs</label>
+                    <ImageUploader
+                        purpose="listing"
+                        onUploaded={(urls) =>
+                            setImageUrls((current) =>
+                                [...current.split("\n").filter(Boolean), ...urls].join("\n"),
+                            )
+                        }
+                    />
                     <Textarea
                         id="listing-images"
                         value={imageUrls}

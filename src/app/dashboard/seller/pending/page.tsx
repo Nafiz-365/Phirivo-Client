@@ -27,6 +27,7 @@ interface SellerApplication {
     userId: string;
     businessName: string;
     businessDescription: string;
+    nidOrDocument?: string;
     status: "pending" | "approved" | "rejected";
     reviewedAt: string | null;
     createdAt: string;
@@ -50,6 +51,7 @@ export default function SellerPendingPage() {
     const {
         data: application,
         isLoading: isLoadingApp,
+        isError: isApplicationError,
         refetch,
         isRefetching,
     } = useQuery({
@@ -172,6 +174,10 @@ export default function SellerPendingPage() {
                             <div className="flex items-center justify-center py-8">
                                 <Loader2 className="size-5 animate-spin text-muted-foreground" />
                             </div>
+                        ) : isApplicationError ? (
+                            <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+                                Could not load your application status. Use “Check status” to retry.
+                            </p>
                         ) : application ? (
                             <div className="space-y-4">
                                 <div className="space-y-1">
@@ -190,6 +196,23 @@ export default function SellerPendingPage() {
                                         {application.businessDescription}
                                     </p>
                                 </div>
+                                {isPending && !application.nidOrDocument && (
+                                    <div className="rounded-lg border border-accent/30 bg-accent/5 p-4">
+                                        <p className="text-sm">
+                                            Upload an identity document before an admin can approve your application.
+                                        </p>
+                                        <Button
+                                            nativeButton={false}
+                                            className="mt-3"
+                                            render={
+                                                <Link href="/dashboard/user/become-seller" />
+                                            }
+                                        >
+                                            Upload document
+                                            <ArrowRight className="size-4" />
+                                        </Button>
+                                    </div>
+                                )}
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="space-y-1">
                                         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">

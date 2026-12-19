@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ImageUploader } from "@/components/common/ImageUploader";
 import { bffGet, bffPatch, fetchCategories } from "@/lib/server-api";
 import { listingPatchSchema, type ListingPatchInput } from "@/lib/schemas/listing";
 import type { Listing } from "@/lib/listings";
@@ -52,6 +53,7 @@ export default function EditListingPage() {
 
 function EditListingForm({ listing, id }: { listing: Listing; id: string }) {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const [form, setForm] = useState<ListingPatchInput>({
         title: listing.title,
         description: listing.description,
@@ -75,6 +77,9 @@ function EditListingForm({ listing, id }: { listing: Listing; id: string }) {
             bffPatch<{ listing: Listing }>(`/listings/${id}`, body),
         onSuccess: () => {
             toast.success("Listing updated.");
+            void queryClient.invalidateQueries({
+                queryKey: ["listings", "mine"],
+            });
             router.replace("/dashboard/seller/listings");
         },
         onError: (error: Error) => toast.error(error.message),
@@ -184,6 +189,14 @@ function EditListingForm({ listing, id }: { listing: Listing; id: string }) {
                 </div>
                 <div className="space-y-1.5">
                     <label className="text-sm font-medium" htmlFor="listing-images">Image URLs</label>
+                    <ImageUploader
+                        purpose="listing"
+                        onUploaded={(urls) =>
+                            setImageUrls((current) =>
+                                [...current.split("\n").filter(Boolean), ...urls].join("\n"),
+                            )
+                        }
+                    />
                     <Textarea
                         id="listing-images"
                         value={imageUrls}

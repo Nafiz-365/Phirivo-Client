@@ -142,6 +142,7 @@ export function Footer() {
                     >
                         <input
                             type="email"
+                            suppressHydrationWarning
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                             placeholder="Email address"

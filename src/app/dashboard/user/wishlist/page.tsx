@@ -1,15 +1,27 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/common/ListingCard";
 import { ListingCardSkeleton } from "@/components/common/ListingCardSkeleton";
-import { bffGet } from "@/lib/server-api";
+import { bffDelete, bffGet } from "@/lib/server-api";
 import type { Listing } from "@/lib/listings";
 
 export default function WishlistPage() {
+    const queryClient = useQueryClient();
     const wishlistQuery = useQuery({
         queryKey: ["wishlist"],
         queryFn: () => bffGet<{ listings: Listing[] }>("/users/wishlist"),
+    });
+    const removeMutation = useMutation({
+        mutationFn: (listingId: string) =>
+            bffDelete<{ success: boolean }>(`/users/wishlist/${listingId}`),
+        onSuccess: () => {
+            toast.success("Removed from your wishlist.");
+            void queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+        },
+        onError: (error: Error) => toast.error(error.message),
     });
 
     return (
@@ -28,7 +40,20 @@ export default function WishlistPage() {
             ) : wishlistQuery.data?.listings.length ? (
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {wishlistQuery.data.listings.map((listing) => (
-                        <ListingCard key={listing._id} listing={listing} />
+                        <div key={listing._id} className="space-y-3">
+                            <ListingCard listing={listing} />
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full"
+                                disabled={removeMutation.isPending}
+                                onClick={() =>
+                                    removeMutation.mutate(listing._id)
+                                }
+                            >
+                                Remove from wishlist
+                            </Button>
+                        </div>
                     ))}
                 </div>
             ) : (

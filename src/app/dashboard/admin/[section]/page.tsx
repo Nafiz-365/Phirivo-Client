@@ -2,11 +2,15 @@
 
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { bffDelete, bffGet, bffPatch } from "@/lib/server-api";
+import { Textarea } from "@/components/ui/textarea";
+import { bffDelete, bffGet, bffPatch, bffPost } from "@/lib/server-api";
 
 interface NamedRecord {
     _id: string;
@@ -15,7 +19,6 @@ interface NamedRecord {
     title?: string;
     status?: string;
     isBanned?: boolean;
-    role?: string;
     sellerStatus?: string;
     amount?: number;
     transactionId?: string;
@@ -25,6 +28,9 @@ interface NamedRecord {
     comment?: string;
     image?: string;
     businessName?: string;
+    nidOrDocument?: string;
+    description?: string;
+    isActive?: boolean;
 }
 
 const titles: Record<string, string> = {
@@ -41,6 +47,12 @@ export default function AdminSectionPage() {
     const params = useParams<{ section: string }>();
     const section = params.section;
     const queryClient = useQueryClient();
+    const [userSearch, setUserSearch] = useState("");
+    const [sellerStatusFilter, setSellerStatusFilter] = useState("pending");
+    const [categoryName, setCategoryName] = useState("");
+    const [categoryDescription, setCategoryDescription] = useState("");
+    const [categoryImage, setCategoryImage] = useState("");
+    const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
 
     const endpoint =
         section === "sellers"
@@ -52,13 +64,24 @@ export default function AdminSectionPage() {
                 : `/admin/${section}`;
 
     const sectionQuery = useQuery({
-        queryKey: ["admin", section],
+        queryKey: ["admin", section, userSearch, sellerStatusFilter],
         queryFn: async () => {
+            const searchParams = new URLSearchParams();
+            if (section === "users" && userSearch.trim()) {
+                searchParams.set("search", userSearch.trim());
+            }
+            if (section === "sellers" && sellerStatusFilter !== "all") {
+                searchParams.set("status", sellerStatusFilter);
+            }
+            const suffix = searchParams.size
+                ? `?${searchParams.toString()}`
+                : "";
+            const requestEndpoint = `${endpoint}${suffix}`;
             if (section === "sellers") {
-                return bffGet<{ applications: NamedRecord[] }>(endpoint);
+                return bffGet<{ applications: NamedRecord[] }>(requestEndpoint);
             }
             if (section === "users") {
-                return bffGet<{ users: NamedRecord[] }>(endpoint);
+                return bffGet<{ users: NamedRecord[] }>(requestEndpoint);
             }
             if (section === "listings") {
                 return bffGet<{ listings: NamedRecord[] }>(endpoint);
@@ -74,6 +97,48 @@ export default function AdminSectionPage() {
             }
             return bffGet<{ reviews: NamedRecord[] }>(endpoint);
         },
+    });
+
+    const categoryMutation = useMutation({
+        mutationFn: (category: {
+            id?: string;
+            name: string;
+            description: string;
+            image: string;
+            isActive: boolean;
+        }) => {
+            const body = {
+                name: category.name.trim(),
+                description: category.description.trim(),
+                image: category.image.trim(),
+                isActive: category.isActive,
+            };
+            return category.id
+                ? bffPatch(`/admin/categories/${category.id}`, body)
+                : bffPost("/admin/categories", body);
+        },
+        onSuccess: () => {
+            toast.success(editingCategoryId ? "Category updated." : "Category created.");
+            setCategoryName("");
+            setCategoryDescription("");
+            setCategoryImage("");
+            setEditingCategoryId(null);
+            void queryClient.invalidateQueries({ queryKey: ["categories"] });
+            void queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+            void queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+        },
+        onError: (error: Error) => toast.error(error.message),
+    });
+
+    const deleteCategoryMutation = useMutation({
+        mutationFn: (id: string) => bffDelete(`/admin/categories/${id}`),
+        onSuccess: () => {
+            toast.success("Category deleted.");
+            void queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+            void queryClient.invalidateQueries({ queryKey: ["categories"] });
+            void queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+        },
+        onError: (error: Error) => toast.error(error.message),
     });
 
     const records: NamedRecord[] =
@@ -103,15 +168,14 @@ export default function AdminSectionPage() {
                     isBanned: false,
                 });
             }
-            if (section === "users" && action.kind === "seller") {
-                return bffPatch("/admin/users/" + action.recordId, {
-                    role: "seller",
-                    sellerStatus: "approved",
-                });
-            }
             if (section === "sellers") {
                 return bffPatch("/seller-applications/" + action.recordId, {
                     status: action.kind,
+                });
+            }
+            if (section === "categories") {
+                return bffPatch("/admin/categories/" + action.recordId, {
+                    isActive: action.kind === "activate",
                 });
             }
             if (section === "listings") {
@@ -134,6 +198,10 @@ export default function AdminSectionPage() {
         onSuccess: () => {
             toast.success("Admin action completed.");
             void queryClient.invalidateQueries({ queryKey: ["admin", section] });
+            void queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+            if (section === "categories") {
+                void queryClient.invalidateQueries({ queryKey: ["categories"] });
+            }
         },
         onError: (error: Error) => toast.error(error.message),
     });
@@ -146,6 +214,91 @@ export default function AdminSectionPage() {
                     {titles[section] || "Admin"}
                 </h1>
             </div>
+            {section === "users" && (
+                <Input
+                    value={userSearch}
+                    onChange={(event) => setUserSearch(event.target.value)}
+                    placeholder="Search users by name or email"
+                    aria-label="Search users by name or email"
+                    className="max-w-md"
+                />
+            )}
+            {section === "sellers" && (
+                <select
+                    value={sellerStatusFilter}
+                    onChange={(event) => setSellerStatusFilter(event.target.value)}
+                    aria-label="Filter seller applications by status"
+                    className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                >
+                    <option value="all">All applications</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            )}
+            {section === "categories" && (
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        categoryMutation.mutate({
+                            id: editingCategoryId ?? undefined,
+                            name: categoryName,
+                            description: categoryDescription,
+                            image: categoryImage,
+                            isActive:
+                                records.find((record) => record._id === editingCategoryId)
+                                    ?.isActive ?? true,
+                        });
+                    }}
+                    className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2"
+                >
+                    <Input
+                        value={categoryName}
+                        onChange={(event) => setCategoryName(event.target.value)}
+                        placeholder="Category name"
+                        aria-label="Category name"
+                        minLength={2}
+                        required
+                    />
+                    <Input
+                        value={categoryImage}
+                        onChange={(event) => setCategoryImage(event.target.value)}
+                        placeholder="Image URL (optional)"
+                        aria-label="Category image URL"
+                        type="url"
+                    />
+                    <Textarea
+                        value={categoryDescription}
+                        onChange={(event) => setCategoryDescription(event.target.value)}
+                        placeholder="Description (optional)"
+                        aria-label="Category description"
+                        className="sm:col-span-2"
+                    />
+                    <div className="flex gap-2 sm:col-span-2">
+                        <Button type="submit" disabled={categoryMutation.isPending}>
+                            {categoryMutation.isPending
+                                ? "Saving..."
+                                : editingCategoryId
+                                  ? "Save Category"
+                                  : "Create Category"}
+                        </Button>
+                        {editingCategoryId && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                    setEditingCategoryId(null);
+                                    setCategoryName("");
+                                    setCategoryDescription("");
+                                    setCategoryImage("");
+                                }}
+                            >
+                                Cancel
+                            </Button>
+                        )}
+                    </div>
+                </form>
+            )}
             {sectionQuery.isLoading ? (
                 <div className="space-y-3">
                     {Array.from({ length: 6 }).map((_, index) => (
@@ -172,6 +325,11 @@ export default function AdminSectionPage() {
                                         record.transactionId ||
                                         record._id}
                                 </p>
+                                {section === "categories" && record.description && (
+                                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                                        {record.description}
+                                    </p>
+                                )}
                                 <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
                                     {record.email && <span>{record.email}</span>}
                                     {record.status && (
@@ -184,6 +342,14 @@ export default function AdminSectionPage() {
                                             {record.sellerStatus}
                                         </Badge>
                                     )}
+                                    {section === "categories" &&
+                                        record.isActive !== undefined && (
+                                            <Badge
+                                                variant={record.isActive ? "secondary" : "outline"}
+                                            >
+                                                {record.isActive ? "Active" : "Inactive"}
+                                            </Badge>
+                                        )}
                                     {record.amount !== undefined && (
                                         <span>{record.amount.toLocaleString("en-BD")} BDT</span>
                                     )}
@@ -193,6 +359,22 @@ export default function AdminSectionPage() {
                                 </div>
                             </div>
                             <div className="flex flex-wrap gap-2">
+                                {section === "sellers" && record.nidOrDocument && (
+                                    <Button
+                                        nativeButton={false}
+                                        size="sm"
+                                        variant="outline"
+                                        render={
+                                            <a
+                                                href={`/api/admin/seller-applications/${record._id}/document`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            />
+                                        }
+                                    >
+                                        View Document
+                                    </Button>
+                                )}
                                 {section === "users" && (
                                     <>
                                         <Button
@@ -208,27 +390,17 @@ export default function AdminSectionPage() {
                                         >
                                             {record.isBanned ? "Unban" : "Ban"}
                                         </Button>
-                                        {record.role !== "seller" && (
-                                            <Button
-                                                size="sm"
-                                                disabled={actionMutation.isPending}
-                                                onClick={() =>
-                                                    actionMutation.mutate({
-                                                        recordId: record._id,
-                                                        kind: "seller",
-                                                    })
-                                                }
-                                            >
-                                                Promote
-                                            </Button>
-                                        )}
                                     </>
                                 )}
-                                {section === "sellers" && (
+                                {section === "sellers" &&
+                                    record.status === "pending" && (
                                     <>
                                         <Button
                                             size="sm"
-                                            disabled={actionMutation.isPending}
+                                            disabled={
+                                                actionMutation.isPending ||
+                                                !record.nidOrDocument
+                                            }
                                             onClick={() =>
                                                 actionMutation.mutate({
                                                     recordId: record._id,
@@ -236,7 +408,9 @@ export default function AdminSectionPage() {
                                                 })
                                             }
                                         >
-                                            Approve
+                                            {record.nidOrDocument
+                                                ? "Approve"
+                                                : "Document Required"}
                                         </Button>
                                         <Button
                                             size="sm"
@@ -253,33 +427,129 @@ export default function AdminSectionPage() {
                                         </Button>
                                     </>
                                 )}
-                                {section === "listings" && (
+                                {section === "categories" && (
                                     <>
-                                        {record.status === "pending" && (
-                                            <Button
-                                                size="sm"
-                                                onClick={() =>
-                                                    actionMutation.mutate({
-                                                        recordId: record._id,
-                                                        kind: "approved",
-                                                    })
-                                                }
-                                            >
-                                                Approve
-                                            </Button>
-                                        )}
                                         <Button
                                             size="sm"
                                             variant="outline"
+                                            disabled={actionMutation.isPending}
+                                            onClick={() => {
+                                                setEditingCategoryId(record._id);
+                                                setCategoryName(record.name || "");
+                                                setCategoryDescription(record.description || "");
+                                                setCategoryImage(record.image || "");
+                                            }}
+                                        >
+                                            Edit
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={actionMutation.isPending}
                                             onClick={() =>
                                                 actionMutation.mutate({
                                                     recordId: record._id,
-                                                    kind: record.isFeatured ? "unfeature" : "feature",
+                                                    kind: record.isActive
+                                                        ? "deactivate"
+                                                        : "activate",
                                                 })
                                             }
                                         >
-                                            {record.isFeatured ? "Unfeature" : "Feature"}
+                                            {record.isActive ? "Deactivate" : "Activate"}
                                         </Button>
+                                        <DialogPrimitive.Root>
+                                            <DialogPrimitive.Trigger
+                                                render={
+                                                    <Button
+                                                        size="sm"
+                                                        variant="destructive"
+                                                        disabled={deleteCategoryMutation.isPending}
+                                                    >
+                                                        Delete
+                                                    </Button>
+                                                }
+                                            />
+                                            <DialogPrimitive.Portal>
+                                                <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
+                                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-white p-6 shadow-xl">
+                                                    <h2 className="font-display text-xl font-bold">
+                                                        Delete {record.name}?
+                                                    </h2>
+                                                    <p className="mt-2 text-sm text-muted-foreground">
+                                                        Categories with listings cannot be deleted.
+                                                    </p>
+                                                    <div className="mt-6 flex justify-end gap-2">
+                                                        <DialogPrimitive.Close
+                                                            render={<Button variant="outline">Cancel</Button>}
+                                                        />
+                                                        <DialogPrimitive.Close
+                                                            render={
+                                                                <Button
+                                                                    variant="destructive"
+                                                                    disabled={deleteCategoryMutation.isPending}
+                                                                    onClick={() =>
+                                                                        deleteCategoryMutation.mutate(record._id)
+                                                                    }
+                                                                >
+                                                                    Delete
+                                                                </Button>
+                                                            }
+                                                        />
+                                                    </div>
+                                                </DialogPrimitive.Popup>
+                                            </DialogPrimitive.Portal>
+                                        </DialogPrimitive.Root>
+                                    </>
+                                )}
+                                {section === "listings" && (
+                                    <>
+                                        {record.status === "pending" && (
+                                            <>
+                                                <Button
+                                                    size="sm"
+                                                    disabled={actionMutation.isPending}
+                                                    onClick={() =>
+                                                        actionMutation.mutate({
+                                                            recordId: record._id,
+                                                            kind: "approved",
+                                                        })
+                                                    }
+                                                >
+                                                    Approve
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="destructive"
+                                                    disabled={actionMutation.isPending}
+                                                    onClick={() =>
+                                                        actionMutation.mutate({
+                                                            recordId: record._id,
+                                                            kind: "rejected",
+                                                        })
+                                                    }
+                                                >
+                                                    Reject
+                                                </Button>
+                                            </>
+                                        )}
+                                        {(record.status === "approved" ||
+                                            record.isFeatured) && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={actionMutation.isPending}
+                                                onClick={() =>
+                                                    actionMutation.mutate({
+                                                        recordId: record._id,
+                                                        kind: record.isFeatured
+                                                            ? "unfeature"
+                                                            : "feature",
+                                                    })
+                                                }
+                                            >
+                                                {record.isFeatured ? "Unfeature" : "Feature"}
+                                            </Button>
+                                        )}
                                     </>
                                 )}
                                 {section === "reviews" && (

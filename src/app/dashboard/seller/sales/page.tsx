@@ -31,7 +31,7 @@ export default function SellerSalesPage() {
         onSuccess: () => {
             toast.success("Order marked as shipped.");
             void queryClient.invalidateQueries({
-                queryKey: ["orders", "sales"],
+                queryKey: ["orders"],
             });
         },
         onError: (error: Error) => toast.error(error.message),

@@ -26,6 +26,10 @@ interface Order {
     createdAt: string;
 }
 
+interface Review {
+    orderId: string;
+}
+
 export default function UserOrderDetailPage() {
     const params = useParams<{ id: string }>();
     const id = params.id;
@@ -37,6 +41,11 @@ export default function UserOrderDetailPage() {
         queryFn: () => bffGet<{ order: Order }>(`/orders/${id}`),
         enabled: Boolean(id),
     });
+    const reviewsQuery = useQuery({
+        queryKey: ["reviews", "mine"],
+        queryFn: () => bffGet<{ reviews: Review[] }>("/reviews/mine"),
+        enabled: orderQuery.data?.order.status === "delivered",
+    });
 
     const deliveredMutation = useMutation({
         mutationFn: () =>
@@ -46,7 +55,7 @@ export default function UserOrderDetailPage() {
         onSuccess: () => {
             toast.success("Order marked as delivered.");
             void queryClient.invalidateQueries({
-                queryKey: ["orders", "detail", id],
+                queryKey: ["orders"],
             });
         },
         onError: (error: Error) => toast.error(error.message),
@@ -63,14 +72,26 @@ export default function UserOrderDetailPage() {
 
     const reviewMutation = useMutation({
         mutationFn: () =>
-            bffPost<{ review: { _id: string } }>("/reviews", {
+            bffPost<{ review: Review }>("/reviews", {
                 orderId: id,
                 rating: Number(rating),
                 comment,
             }),
-        onSuccess: () => {
+        onSuccess: ({ review }) => {
             toast.success("Review submitted.");
             setComment("");
+            queryClient.setQueryData<{ reviews: Review[] }>(
+                ["reviews", "mine"],
+                (current) =>
+                    current
+                        ? {
+                              reviews: [review, ...current.reviews],
+                          }
+                        : current,
+            );
+            void queryClient.invalidateQueries({
+                queryKey: ["reviews", "mine"],
+            });
         },
         onError: (error: Error) => toast.error(error.message),
     });
@@ -156,7 +177,29 @@ export default function UserOrderDetailPage() {
                             Mark as Delivered
                         </Button>
                     )}
-                    {order.status === "delivered" && (
+                    {order.status === "delivered" && reviewsQuery.isLoading && (
+                        <p className="mt-5 text-sm text-muted-foreground">
+                            Checking review status...
+                        </p>
+                    )}
+                    {order.status === "delivered" && reviewsQuery.isError && (
+                        <p className="mt-5 text-sm text-destructive">
+                            Could not check whether this order has already been reviewed.
+                        </p>
+                    )}
+                    {order.status === "delivered" &&
+                        reviewsQuery.data?.reviews.some(
+                            (review) => review.orderId === id,
+                        ) && (
+                            <p className="mt-5 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+                                You have already reviewed this order.
+                            </p>
+                        )}
+                    {order.status === "delivered" &&
+                        reviewsQuery.isSuccess &&
+                        !reviewsQuery.data.reviews.some(
+                            (review) => review.orderId === id,
+                        ) && (
                         <DialogPrimitive.Root>
                             <DialogPrimitive.Trigger
                                 render={

@@ -1,12 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Heart, MapPin } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { bffPost } from "@/lib/server-api";
 import type { Listing } from "@/lib/listings";
 
 export function ListingCard({ listing }: { listing: Listing }) {
+    const { isAuthenticated } = useAuth();
+    const queryClient = useQueryClient();
+    const saveMutation = useMutation({
+        mutationFn: () =>
+            bffPost<{ success: boolean }>("/users/wishlist", {
+                listingId: listing._id,
+            }),
+        onSuccess: () => {
+            toast.success("Saved to your wishlist.");
+            void queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+        },
+        onError: (error: Error) => toast.error(error.message),
+    });
     const image = listing.images?.[0] || "/file.svg";
 
     return (
@@ -53,14 +70,40 @@ export function ListingCard({ listing }: { listing: Listing }) {
                             {listing.location}
                         </p>
                     </div>
-                    <Button
-                        nativeButton={false}
-                        size="sm"
-                        variant="outline"
-                        render={<Link href={`/listings/${listing._id}`} />}
-                    >
-                        View Details
-                    </Button>
+                    <div className="flex items-center gap-1">
+                        {isAuthenticated ? (
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant="ghost"
+                                aria-label="Save to wishlist"
+                                title="Save to wishlist"
+                                disabled={saveMutation.isPending}
+                                onClick={() => saveMutation.mutate()}
+                            >
+                                <Heart className="size-4" />
+                            </Button>
+                        ) : (
+                            <Button
+                                nativeButton={false}
+                                size="icon"
+                                variant="ghost"
+                                aria-label="Sign in to save to wishlist"
+                                title="Sign in to save"
+                                render={<Link href="/login" />}
+                            >
+                                <Heart className="size-4" />
+                            </Button>
+                        )}
+                        <Button
+                            nativeButton={false}
+                            size="sm"
+                            variant="outline"
+                            render={<Link href={`/listings/${listing._id}`} />}
+                        >
+                            View Details
+                        </Button>
+                    </div>
                 </div>
             </div>
         </article>
