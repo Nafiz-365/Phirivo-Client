@@ -10,6 +10,8 @@ const PUBLIC_ROUTES = new Set([
     "GET /categories",
     "GET /listings",
     "GET /listings/featured",
+    "POST /payments/webhook",
+    "POST /ai/chat",
 ]);
 
 async function handleRequest(
@@ -56,11 +58,19 @@ async function handleRequest(
     const forwardHeaders = new Headers();
     const contentType = request.headers.get("content-type");
     if (contentType) forwardHeaders.set("content-type", contentType);
+    const stripeSignature = request.headers.get("stripe-signature");
+    if (stripeSignature) {
+        forwardHeaders.set("stripe-signature", stripeSignature);
+    }
     if (jwt) forwardHeaders.set("authorization", `Bearer ${jwt}`);
 
-    let body: string | undefined;
+    let body: BodyInit | undefined;
     if (method !== "GET" && method !== "HEAD") {
-        body = await request.text();
+        body =
+            method === "POST" &&
+            apiPath === "/payments/webhook"
+                ? await request.arrayBuffer()
+                : await request.text();
     }
 
     try {

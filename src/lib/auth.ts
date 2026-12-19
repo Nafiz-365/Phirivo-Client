@@ -77,41 +77,49 @@ export const auth = betterAuth({
             role: {
                 type: "string",
                 defaultValue: "user",
+                required: false,
                 input: false,
             },
             sellerStatus: {
                 type: "string",
                 defaultValue: "",
+                required: false,
                 input: false,
             },
             wantToSell: {
                 type: "boolean",
                 defaultValue: false,
+                required: false,
                 input: true, // client can send at signup
             },
             isBanned: {
                 type: "boolean",
                 defaultValue: false,
+                required: false,
                 input: false,
             },
             phone: {
                 type: "string",
                 defaultValue: "",
+                required: false,
                 input: true,
             },
             address: {
                 type: "string",
                 defaultValue: "",
+                required: false,
                 input: true,
             },
             businessName: {
                 type: "string",
                 defaultValue: "",
+                required: false,
                 input: true,
             },
             businessDescription: {
                 type: "string",
                 defaultValue: "",
+                required: false,
                 input: true,
             },
         },
@@ -132,6 +140,21 @@ export const auth = betterAuth({
                         message:
                             "Password must be at least 6 characters and include one uppercase and one lowercase letter.",
                     });
+                }
+
+                if (ctx.body?.wantToSell === true) {
+                    const businessName = (
+                        ctx.body?.businessName as string | undefined
+                    )?.trim();
+                    const businessDescription = (
+                        ctx.body?.businessDescription as string | undefined
+                    )?.trim();
+                    if (!businessName || !businessDescription) {
+                        throw new APIError("BAD_REQUEST", {
+                            message:
+                                "Business name and description are required for seller registration.",
+                        });
+                    }
                 }
             }
 

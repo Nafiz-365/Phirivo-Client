@@ -49,8 +49,8 @@ export function Footer() {
                         </div>
                     </Link>
                     <p className="mt-5 max-w-sm text-sm leading-6 text-brand-foreground/75">
-                        A trusted community marketplace for pre-owned goods,
-                        connecting buyers and verified sellers.
+                        Phirivo — the trusted community marketplace for pre-owned
+                        goods. Give good things a second life.
                     </p>
                     <div className="mt-5 flex gap-2">
                         <a
@@ -160,7 +160,7 @@ export function Footer() {
             </div>
             <div className="border-t border-brand-foreground/10">
                 <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-brand-foreground/60 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-                    <p>© {new Date().getFullYear()} Phirivo. All rights reserved.</p>
+                    <p>© 2026 Phirivo. All rights reserved.</p>
                     <p>Good things deserve another turn.</p>
                 </div>
             </div>

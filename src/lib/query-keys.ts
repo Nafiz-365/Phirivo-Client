@@ -4,7 +4,7 @@ export const queryKeys = {
     },
     listings: {
         all: ["listings"] as const,
-        browse: (filters: Record<string, unknown>) =>
+        browse: (filters: object) =>
             ["listings", "browse", filters] as const,
         detail: (id: string) => ["listings", "detail", id] as const,
         featured: ["listings", "featured"] as const,

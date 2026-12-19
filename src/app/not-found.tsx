@@ -6,12 +6,21 @@ export default function NotFound() {
     return (
         <section className="flex min-h-[calc(100vh-16rem)] items-center justify-center px-4 py-16">
             <div className="mx-auto max-w-xl text-center">
-                <PhirivoMark className="mx-auto size-20" />
+                <Link
+                    href="/"
+                    className="inline-flex items-center gap-3"
+                    aria-label="Phirivo home"
+                >
+                    <PhirivoMark className="size-12" />
+                    <span className="font-display text-2xl font-bold text-brand">
+                        Phirivo
+                    </span>
+                </Link>
                 <p className="mt-6 text-sm font-bold uppercase tracking-[0.24em] text-brand-glow">
                     Error 404
                 </p>
                 <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-                    Page not found
+                    Page Not Found
                 </h1>
                 <p className="mx-auto mt-4 max-w-md text-muted-foreground">
                     This item may have moved, but there are plenty of good things

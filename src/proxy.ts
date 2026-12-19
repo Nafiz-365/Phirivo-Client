@@ -12,9 +12,9 @@ import { auth } from "@/lib/auth";
  */
 
 type SessionUser = {
-    role?: string;
-    sellerStatus?: string;
-    isBanned?: boolean;
+    role?: string | null;
+    sellerStatus?: string | null;
+    isBanned?: boolean | null;
 };
 
 function redirectToLogin(request: NextRequest, pathname: string) {

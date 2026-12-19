@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
     Clock,
-    CheckCircle2,
     XCircle,
     LogOut,
     ShoppingBag,

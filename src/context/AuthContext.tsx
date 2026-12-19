@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export type UserRole = "user" | "seller" | "admin";
@@ -30,14 +31,22 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: session, isPending } = authClient.useSession();
+    const router = useRouter();
 
     const rawUser = session?.user as
-        | (Record<string, unknown> & {
+        | {
               id: string;
               name?: string | null;
               email: string;
               image?: string | null;
-          })
+              role?: UserRole | null;
+              sellerStatus?: string | null;
+              isBanned?: boolean | null;
+              phone?: string | null;
+              address?: string | null;
+              businessName?: string | null;
+              businessDescription?: string | null;
+          }
         | undefined;
 
     const user: SessionUser | null = rawUser
@@ -46,14 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               name: rawUser.name ?? rawUser.email,
               email: rawUser.email,
               image: rawUser.image,
-              role: ((rawUser.role as UserRole) ?? "user") as UserRole,
-              sellerStatus: (rawUser.sellerStatus as string) ?? "",
+              role: rawUser.role ?? "user",
+              sellerStatus: rawUser.sellerStatus ?? "",
               isBanned: Boolean(rawUser.isBanned),
-              phone: (rawUser.phone as string) ?? "",
-              address: (rawUser.address as string) ?? "",
-              businessName: (rawUser.businessName as string) ?? "",
-              businessDescription:
-                  (rawUser.businessDescription as string) ?? "",
+              phone: rawUser.phone ?? "",
+              address: rawUser.address ?? "",
+              businessName: rawUser.businessName ?? "",
+              businessDescription: rawUser.businessDescription ?? "",
           }
         : null;
 
@@ -61,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
             await authClient.signOut();
         } finally {
-            window.location.href = "/";
+            router.replace("/");
         }
     };
 

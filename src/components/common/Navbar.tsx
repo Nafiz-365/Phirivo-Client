@@ -1,10 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useDeferredValue, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import {
     LayoutDashboard,
     LogOut,
@@ -17,15 +15,97 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { roleRedirectPath } from "@/lib/auth-utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuLink,
+    DropdownMenuPortal,
+    DropdownMenuPositioner,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
+    Sheet,
+    SheetBackdrop,
+    SheetClose,
+    SheetContent,
+    SheetPortal,
+    SheetTrigger,
+} from "@/components/ui/sheet";
 import { PhirivoMark } from "./PhirivoMark";
 
 const navLinks = [
     { label: "Home", href: "/" },
     { label: "Browse Listings", href: "/browse" },
     { label: "Categories", href: "/categories" },
-    { label: "About", href: "/about" },
+    { label: "About Us", href: "/about" },
     { label: "Contact", href: "/contact" },
 ];
+
+function SearchSuggestions({
+    search,
+    setSearch,
+    submitSearch,
+    compact = false,
+    onSuggestion,
+}: {
+    search: string;
+    setSearch: (value: string) => void;
+    submitSearch: (event: FormEvent<HTMLFormElement>) => void;
+    compact?: boolean;
+    onSuggestion?: () => void;
+}) {
+    const deferredSearch = useDeferredValue(search);
+    const query = deferredSearch.trim();
+
+    return (
+        <form
+            onSubmit={submitSearch}
+            className={
+                compact
+                    ? "relative mt-5 flex h-10 items-center gap-2 rounded-lg border border-border bg-white px-3"
+                    : "relative ml-auto hidden w-full max-w-56 items-center gap-2 rounded-lg border border-border bg-white px-3 md:flex lg:max-w-64"
+            }
+            role="search"
+        >
+            <Search className="size-4 shrink-0 text-muted-foreground" />
+            <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search listings"
+                aria-label="Search listings"
+                role="combobox"
+                aria-expanded={query.length >= 2}
+                aria-autocomplete="list"
+                className="h-9 min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+                autoComplete="off"
+            />
+
+            {query.length >= 2 && (
+                <div
+                    role="listbox"
+                    className="absolute left-0 right-0 top-[calc(100%+8px)] z-[65] overflow-hidden rounded-xl border border-border bg-white shadow-xl"
+                >
+                    <div className="px-3 py-3 text-sm text-muted-foreground">
+                        No suggestions yet
+                    </div>
+                    <Link
+                        href={`/browse?q=${encodeURIComponent(query)}`}
+                        onClick={onSuggestion}
+                        className="block border-t border-border px-3 py-2.5 text-sm font-semibold text-brand hover:bg-muted"
+                    >
+                        View all results
+                    </Link>
+                </div>
+            )}
+        </form>
+    );
+}
 
 export function Navbar() {
     const router = useRouter();
@@ -34,16 +114,6 @@ export function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const dashboardHref = user ? roleRedirectPath(user) : "/dashboard";
-    const profileHref =
-        user?.role === "seller"
-            ? "/dashboard/seller/profile"
-            : user?.role === "admin"
-              ? "/dashboard/admin"
-              : "/dashboard/user/profile";
-    const ordersHref =
-        user?.role === "seller"
-            ? "/dashboard/seller/purchases"
-            : "/dashboard/user/orders";
     const initials =
         user?.name
             ?.split(" ")
@@ -93,135 +163,121 @@ export function Navbar() {
                     ))}
                 </nav>
 
-                <form
-                    onSubmit={submitSearch}
-                    className="ml-auto hidden w-full max-w-56 items-center gap-2 rounded-lg border border-border bg-white px-3 md:flex lg:max-w-64"
-                    role="search"
-                >
-                    <Search className="size-4 shrink-0 text-muted-foreground" />
-                    <input
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search listings"
-                        aria-label="Search listings"
-                        className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                    />
-                </form>
+                <SearchSuggestions
+                    search={search}
+                    setSearch={setSearch}
+                    submitSearch={submitSearch}
+                />
 
                 <div className="hidden items-center gap-2 md:flex">
                     {isLoading ? (
                         <div className="size-9 animate-pulse rounded-full bg-muted" />
                     ) : isAuthenticated && user ? (
-                        <MenuPrimitive.Root>
-                            <MenuPrimitive.Trigger
-                                className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-sm font-bold text-brand outline-none transition hover:border-brand/40"
-                                aria-label="Open account menu"
-                            >
-                                {user.image ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
-                                        src={user.image}
-                                        alt=""
-                                        className="size-full object-cover"
-                                    />
-                                ) : (
-                                    initials
-                                )}
-                            </MenuPrimitive.Trigger>
-                            <MenuPrimitive.Portal>
-                                <MenuPrimitive.Positioner
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                render={
+                                    <Avatar
+                                        className="cursor-pointer border border-border transition hover:border-brand/40"
+                                        aria-label="Open account menu"
+                                    >
+                                        {user.image ? (
+                                            <AvatarImage src={user.image} alt="" />
+                                        ) : (
+                                            <AvatarFallback>{initials}</AvatarFallback>
+                                        )}
+                                    </Avatar>
+                                }
+                            />
+                            <DropdownMenuPortal>
+                                <DropdownMenuPositioner
                                     align="end"
                                     sideOffset={8}
                                 >
-                                    <MenuPrimitive.Popup className="z-[70] min-w-56 rounded-xl border border-border bg-white p-1.5 shadow-xl">
-                                        <div className="border-b border-border px-3 py-2.5">
+                                    <DropdownMenuContent>
+                                        <DropdownMenuLabel>
                                             <p className="truncate text-sm font-semibold">
                                                 {user.name}
                                             </p>
                                             <p className="truncate text-xs text-muted-foreground">
                                                 {user.email}
                                             </p>
-                                        </div>
+                                        </DropdownMenuLabel>
 
-                                        <MenuPrimitive.LinkItem
+                                        <DropdownMenuLink
                                             href={dashboardHref}
-                                            className="mt-1 flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted"
                                         >
                                             <LayoutDashboard className="size-4" />
                                             Dashboard
-                                        </MenuPrimitive.LinkItem>
+                                        </DropdownMenuLink>
 
-                                        {user.role === "seller" && (
-                                            <MenuPrimitive.LinkItem
+                                        {user.role === "seller" && user.sellerStatus === "approved" && (
+                                            <DropdownMenuLink
                                                 href="/dashboard/seller/listings"
-                                                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted"
                                             >
                                                 <Package className="size-4" />
                                                 My Listings
-                                            </MenuPrimitive.LinkItem>
+                                            </DropdownMenuLink>
                                         )}
 
-                                        {user.role !== "admin" && (
-                                            <MenuPrimitive.LinkItem
-                                                href={ordersHref}
-                                                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted"
-                                            >
-                                                <ShoppingBag className="size-4" />
-                                                My Orders
-                                            </MenuPrimitive.LinkItem>
-                                        )}
+                                        <DropdownMenuLink href="/dashboard/user/orders">
+                                            <ShoppingBag className="size-4" />
+                                            My Orders
+                                        </DropdownMenuLink>
 
-                                        <MenuPrimitive.LinkItem
-                                            href={profileHref}
-                                            className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted"
-                                        >
+                                        <DropdownMenuLink href="/dashboard/user/profile">
                                             <Settings className="size-4" />
                                             Profile Settings
-                                        </MenuPrimitive.LinkItem>
+                                        </DropdownMenuLink>
 
-                                        <div className="my-1 h-px bg-border" />
-                                        <MenuPrimitive.Item
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
                                             onClick={handleLogout}
-                                            className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive outline-none data-highlighted:bg-destructive/10"
+                                            className="text-destructive data-highlighted:bg-destructive/10"
                                         >
                                             <LogOut className="size-4" />
                                             Logout
-                                        </MenuPrimitive.Item>
-                                    </MenuPrimitive.Popup>
-                                </MenuPrimitive.Positioner>
-                            </MenuPrimitive.Portal>
-                        </MenuPrimitive.Root>
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenuPositioner>
+                            </DropdownMenuPortal>
+                        </DropdownMenu>
                     ) : (
                         <>
-                            <Link
-                                href="/login"
-                                className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-brand transition hover:bg-muted"
+                            <Button
+                                variant="ghost"
+                                render={<Link href="/login" />}
                             >
                                 Login
-                            </Link>
-                            <Link
-                                href="/register"
-                                className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground transition hover:bg-brand/90"
+                            </Button>
+                            <Button
+                                className="bg-brand text-brand-foreground hover:bg-brand/90"
+                                render={<Link href="/register" />}
                             >
                                 Register
-                            </Link>
+                            </Button>
                         </>
                     )}
                 </div>
 
-                <DialogPrimitive.Root
+                <Sheet
                     open={mobileOpen}
                     onOpenChange={setMobileOpen}
                 >
-                    <DialogPrimitive.Trigger
-                        className="ml-auto flex size-9 items-center justify-center rounded-lg border border-border md:hidden"
-                        aria-label="Open navigation menu"
-                    >
-                        <Menu className="size-5" />
-                    </DialogPrimitive.Trigger>
-                    <DialogPrimitive.Portal>
-                        <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                        <DialogPrimitive.Popup className="fixed right-0 top-0 z-[90] h-full w-[min(88vw,22rem)] bg-background p-5 shadow-2xl">
+                    <SheetTrigger
+                        render={
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="ml-auto md:hidden"
+                                aria-label="Open navigation menu"
+                            >
+                                <Menu />
+                            </Button>
+                        }
+                    />
+                    <SheetPortal>
+                        <SheetBackdrop />
+                        <SheetContent>
                             <div className="flex items-center justify-between">
                                 <Link
                                     href="/"
@@ -233,30 +289,26 @@ export function Navbar() {
                                         Phirivo
                                     </span>
                                 </Link>
-                                <DialogPrimitive.Close
-                                    className="flex size-9 items-center justify-center rounded-lg hover:bg-muted"
-                                    aria-label="Close navigation menu"
-                                >
-                                    <X className="size-5" />
-                                </DialogPrimitive.Close>
+                                <SheetClose
+                                    render={
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            aria-label="Close navigation menu"
+                                        >
+                                            <X />
+                                        </Button>
+                                    }
+                                />
                             </div>
 
-                            <form
-                                onSubmit={submitSearch}
-                                className="mt-5 flex h-10 items-center gap-2 rounded-lg border border-border bg-white px-3"
-                                role="search"
-                            >
-                                <Search className="size-4 text-muted-foreground" />
-                                <input
-                                    value={search}
-                                    onChange={(event) =>
-                                        setSearch(event.target.value)
-                                    }
-                                    placeholder="Search listings"
-                                    aria-label="Search listings"
-                                    className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-                                />
-                            </form>
+                            <SearchSuggestions
+                                search={search}
+                                setSearch={setSearch}
+                                submitSearch={submitSearch}
+                                compact
+                                onSuggestion={() => setMobileOpen(false)}
+                            />
 
                             <nav className="mt-5 flex flex-col" aria-label="Mobile navigation">
                                 {navLinks.map((link) => (
@@ -285,7 +337,7 @@ export function Navbar() {
                                                 <LayoutDashboard className="size-4" />
                                                 Dashboard
                                             </Link>
-                                            {user.role === "seller" && (
+                                            {user.role === "seller" && user.sellerStatus === "approved" && (
                                                 <Link
                                                     href="/dashboard/seller/listings"
                                                     onClick={() =>
@@ -297,18 +349,26 @@ export function Navbar() {
                                                     My Listings
                                                 </Link>
                                             )}
-                                            {user.role !== "admin" && (
-                                                <Link
-                                                    href={ordersHref}
-                                                    onClick={() =>
-                                                        setMobileOpen(false)
-                                                    }
-                                                    className="flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold"
-                                                >
-                                                    <ShoppingBag className="size-4" />
-                                                    My Orders
-                                                </Link>
-                                            )}
+                                            <Link
+                                                href="/dashboard/user/orders"
+                                                onClick={() =>
+                                                    setMobileOpen(false)
+                                                }
+                                                className="flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold"
+                                            >
+                                                <ShoppingBag className="size-4" />
+                                                My Orders
+                                            </Link>
+                                            <Link
+                                                href="/dashboard/user/profile"
+                                                onClick={() =>
+                                                    setMobileOpen(false)
+                                                }
+                                                className="flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold"
+                                            >
+                                                <Settings className="size-4" />
+                                                Profile Settings
+                                            </Link>
                                             <button
                                                 type="button"
                                                 onClick={handleLogout}
@@ -341,9 +401,9 @@ export function Navbar() {
                                         </div>
                                     ))}
                             </div>
-                        </DialogPrimitive.Popup>
-                    </DialogPrimitive.Portal>
-                </DialogPrimitive.Root>
+                        </SheetContent>
+                    </SheetPortal>
+                </Sheet>
             </div>
         </header>
     );
