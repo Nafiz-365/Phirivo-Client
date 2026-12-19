@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
     ArrowUpRight,
+    Bot,
     ClipboardList,
     CreditCard,
     DollarSign,
@@ -137,14 +138,24 @@ const pendingSellerGroups: DashboardNavGroup[] = [
     },
 ];
 
+const assistantGroup: DashboardNavGroup = {
+    label: "Marketplace",
+    items: [
+        { label: "Phirivo Assistant", href: "/assistant", icon: Bot },
+    ],
+};
+
 function getNavigation(user: SessionUser | null): DashboardNavGroup[] {
-    if (user?.role === "admin") return adminGroups;
-    if (user?.role === "seller") {
-        return user.sellerStatus === "approved"
-            ? sellerGroups
-            : pendingSellerGroups;
+    let roleGroups = buyerGroups;
+    if (user?.role === "admin") {
+        roleGroups = adminGroups;
+    } else if (user?.role === "seller") {
+        roleGroups =
+            user.sellerStatus === "approved"
+                ? sellerGroups
+                : pendingSellerGroups;
     }
-    return buyerGroups;
+    return [assistantGroup, ...roleGroups];
 }
 
 function getWorkspaceLabel(user: SessionUser | null): string {

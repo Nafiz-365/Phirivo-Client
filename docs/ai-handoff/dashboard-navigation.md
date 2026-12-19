@@ -4,6 +4,8 @@
 
 ## Role-specific links
 
+All roles also have a **Phirivo Assistant** link to `/assistant` in the Marketplace group.
+
 ### Buyer (`user`)
 
 | Label | Route |

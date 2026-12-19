@@ -10,18 +10,6 @@ AI-assisted shopping flows help users give good things a second life.
 - Client repository: **TBD**
 - Server repository: **TBD**
 
-## Test accounts
-
-Create or promote accounts using the production database. Use the following
-credentials format before submission:
-
-- Admin: `TBD`
-- Seller: `TBD`
-- Buyer: `TBD`
-
-For local Stripe testing, use card `4242 4242 4242 4242`, an expiry date in the
-future, and any valid CVC.
-
 ## Core features
 
 - BetterAuth registration, login, MongoDB sessions, JWT, and role protection
@@ -31,7 +19,7 @@ future, and any valid CVC.
 - Delivered-order reviews with database uniqueness
 - Wishlist and seller application workflows
 - MongoDB aggregation analytics for platform administration
-- Bechedaw Assistant AI shopping chat routed through the Express backend
+- Phirivo AI shopping assistant routed through the Express backend
 
 ## Client setup
 
@@ -70,7 +58,7 @@ The API runs on `http://localhost:8000`.
 - Stripe webhooks go directly to the Express `/payments/webhook` endpoint.
 
 Keep real credentials in ignored `.env.local` and `.env` files. Never commit
-MongoDB credentials, BetterAuth secrets, Stripe keys, or OpenAI keys. See the
+MongoDB credentials, BetterAuth secrets, Stripe keys, or Gemini keys. See the
 Phirivo server repository README for backend routes and setup.
 
 ## Main npm packages
@@ -93,5 +81,5 @@ Phirivo server repository README for backend routes and setup.
 - BetterAuth-compatible jose JWKS verification
 - Zod 4
 - Stripe 17
-- OpenAI 4
+- Gemini API via server-side REST
 - CORS and express-rate-limit

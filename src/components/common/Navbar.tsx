@@ -40,8 +40,8 @@ import {
 import { PhirivoMark } from "./PhirivoMark";
 
 const navLinks = [
-    { label: "Home", href: "/" },
     { label: "Browse listings", href: "/browse" },
+    { label: "AI assistant", href: "/assistant" },
     { label: "Categories", href: "/categories" },
     { label: "About us", href: "/about" },
     { label: "Contact", href: "/contact" },
@@ -152,7 +152,7 @@ export function Navbar() {
                     className="hidden items-center gap-5 lg:flex"
                     aria-label="Primary navigation"
                 >
-                    {navLinks.slice(0, 5).map((link) => (
+                    {navLinks.map((link) => (
                         <Link
                             key={link.href}
                             href={link.href}

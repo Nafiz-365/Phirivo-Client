@@ -46,6 +46,9 @@ export function Footer() {
                         <Link className="hover:text-primary" href="/browse">
                             Browse listings
                         </Link>
+                        <Link className="hover:text-primary" href="/assistant">
+                            AI shopping assistant
+                        </Link>
                         <Link className="hover:text-primary" href="/categories">
                             Categories
                         </Link>

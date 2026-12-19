@@ -47,7 +47,7 @@ const marketplaceBenefits = [
     { icon: ShieldCheck, label: "Moderated listings" },
     { icon: CreditCard, label: "Secure payments" },
     { icon: MessageSquareText, label: "Community reviews" },
-    { icon: Bot, label: "AI shopping assistant" },
+    { icon: Bot, label: "AI shopping assistant", href: "/assistant" },
 ];
 
 export default function Home() {
@@ -216,7 +216,7 @@ export default function Home() {
 
             <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-20">
                 <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-5">
-                    {marketplaceBenefits.map(({ icon: Icon, label }) => (
+                    {marketplaceBenefits.map(({ icon: Icon, label, href }) => (
                         <li
                             key={label}
                             className="flex items-center gap-3 border-t border-border py-4"
@@ -226,7 +226,16 @@ export default function Home() {
                                 className="size-4 shrink-0 text-muted-foreground"
                                 strokeWidth={1.5}
                             />
-                            <span className="text-sm font-medium">{label}</span>
+                            {href ? (
+                                <Link
+                                    href={href}
+                                    className="text-sm font-medium transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    {label}
+                                </Link>
+                            ) : (
+                                <span className="text-sm font-medium">{label}</span>
+                            )}
                         </li>
                     ))}
                 </ul>
