@@ -33,7 +33,7 @@ export default function AssistantPage() {
     const [messages, setMessages] = useState<ChatMessage[]>([
         {
             role: "assistant",
-            text: "Tell me what you are looking for, and I’ll help you find suitable Phirivo listings.",
+            text: "Ask about Phirivo, get help with the marketplace, or ask a general question.",
         },
     ]);
 
@@ -97,7 +97,7 @@ export default function AssistantPage() {
                 </span>
                 <div>
                     <p className="text-xs font-medium tracking-normal text-primary">
-                        AI shopping help
+                        Marketplace and general help
                     </p>
                     <h1 className="font-display text-3xl font-bold">
                         Phirivo Assistant
@@ -152,7 +152,7 @@ export default function AssistantPage() {
                 <Input
                     value={message}
                     onChange={(event) => setMessage(event.target.value)}
-                    placeholder="I need a used iPhone under 30000 BDT in Dhaka..."
+                    placeholder="Ask about Phirivo or anything else..."
                     disabled={chatMutation.isPending}
                 />
                 <Button type="submit" size="icon" disabled={chatMutation.isPending}>

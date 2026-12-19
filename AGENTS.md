@@ -37,6 +37,40 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- END:nextjs-agent-feedback -->
 
+## Commands
+
+- `npm run dev` — dev server on :3000. Needs `../phirivo-server` running (:8000) plus MongoDB for data; static pages work without them.
+- `npm run lint` — eslint over the whole repo (flat config, `eslint.config.mjs`).
+- `npx tsc --noEmit` — typecheck; there is no `typecheck` script.
+- `npm run build` — production build.
+
+No test runner and no CI workflows exist. Verify changes locally: `npm run lint` → `npx tsc --noEmit` → `npm run build`. All three pass on a clean tree. Node 20+, npm only (`package-lock.json`).
+
+## Shape
+
+Single-package Next.js 16 App Router client, not a monorepo. Companion Express API lives in the sibling directory `../phirivo-server` (:8000). `docs/architecture/` is accurate and current — read it before touching auth, routing, or API integration.
+
+- `src/proxy.ts` is the route guard. Next.js 16 renamed middleware to proxy: the file exports `proxy`, not `middleware`, and there is no `middleware.ts`. It protects `/dashboard/*` only; Express independently enforces every API permission. Hiding a nav link is not access control.
+- `src/app/api/backend/[...path]/route.ts` is the BFF for authenticated API calls: session check → public-route allowlist → BetterAuth JWT → forward to `API_BASE_URL`. A new public API path must be added to `PUBLIC_ROUTES` there or it returns 401.
+- Public catalog reads bypass the BFF: browser calls `NEXT_PUBLIC_API_BASE_URL` directly from `src/lib/listings.ts` / `src/lib/server-api.ts`.
+- Route handlers: `/api/auth/[...all]` (BetterAuth), `/api/upload/image` (ImgBB), `/api/upload/identity-document` (Cloudinary), `/api/admin/seller-applications/[id]/document`. Stripe webhooks go straight to Express — keep `stripe-signature` forwarding and raw-body handling intact.
+- Dashboard pages share `src/app/dashboard/layout.tsx` + `src/components/dashboard/DashboardShell.tsx`. Role→route map: `docs/ai-handoff/dashboard-navigation.md`. Dashboard data queries stay in their owning page.
+
+## Environment
+
+- Template: `.env.example`. Local config lives in `.env` / `.env.local` (both gitignored). Both apps must use the same `MONGODB_URI` and `MONGODB_DB_NAME`.
+- Server-only secrets (`MONGODB_*`, `BETTER_AUTH_SECRET`, `IMGBB_API_KEY`, `CLOUDINARY_*`) must never get a `NEXT_PUBLIC_` prefix. `API_BASE_URL` (server runtime) and `NEXT_PUBLIC_API_BASE_URL` (browser) both default to `http://localhost:8000`.
+
+## Conventions
+
+- Path alias `@/*` → `./src/*`.
+- Tailwind CSS 4 loads through the `@tailwindcss/turbopack` rule in `next.config.ts`; there is no `tailwind.config`. React Compiler is on (`reactCompiler: true`).
+- shadcn style is `base-nova` on Base UI (not Radix); primitives live in `src/components/ui/`. Use semantic tokens from `src/app/globals.css` (`bg-primary`, `text-muted-foreground`, `border-border`); no hardcoded colors.
+- Shared query keys: `src/lib/query-keys.ts`. Listing form schema: `src/lib/schemas/listing.ts` (API validates independently).
+- `docs/ai-handoff/` records completed dashboard work and its constraints — read it before changing dashboard navigation or layouts.
+
+## Caveman block
+
 <!-- caveman-begin -->
 Respond terse like smart caveman. All technical substance stay. Only fluff die.
 
