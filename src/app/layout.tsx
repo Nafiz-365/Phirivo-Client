@@ -12,6 +12,7 @@ import {
 import { Providers } from "./providers";
 import { AuthProvider } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import { SiteChrome } from "@/components/common/SiteChrome";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -76,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
                 <Providers>
                     <AuthProvider>
-                        {children}
+                        <SiteChrome>{children}</SiteChrome>
                         <Toaster position="top-right" richColors closeButton />
                         <PhirivoLoader />
                     </AuthProvider>

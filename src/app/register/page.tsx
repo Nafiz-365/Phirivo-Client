@@ -91,7 +91,12 @@ function RegisterContent() {
                     : await authClient.signUp.email(base);
 
             if (error) {
-                toast.error(error.message || "Registration failed.");
+                console.error("[register] auth error:", error);
+                toast.error(
+                    error.message ||
+                        error.code ||
+                        "Registration failed.",
+                );
                 return;
             }
 
@@ -117,8 +122,13 @@ function RegisterContent() {
                         (role === "seller" ? "pending" : ""),
                 }),
             );
-        } catch {
-            toast.error("Registration failed. Please try again.");
+        } catch (err) {
+            console.error("[register] caught:", err);
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : "Registration failed. Please try again.",
+            );
         } finally {
             setIsSubmitting(false);
         }

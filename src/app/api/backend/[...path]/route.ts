@@ -6,7 +6,11 @@ const API_BASE = process.env.API_BASE_URL || "http://localhost:8000";
 const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 
 // Public routes — don't require a session
-const PUBLIC_ROUTES = new Set(["GET /categories"]);
+const PUBLIC_ROUTES = new Set([
+    "GET /categories",
+    "GET /listings",
+    "GET /listings/featured",
+]);
 
 async function handleRequest(
     request: NextRequest,
@@ -18,7 +22,10 @@ async function handleRequest(
 
     const headerStore = await headers();
     const session = await auth.api.getSession({ headers: headerStore });
-    const isPublic = PUBLIC_ROUTES.has(`${method} ${apiPath}`);
+    const isListingDetail =
+        method === "GET" && /^\/listings\/[0-9a-fA-F]{24}$/.test(apiPath);
+    const isPublic =
+        PUBLIC_ROUTES.has(`${method} ${apiPath}`) || isListingDetail;
 
     if (!session?.user && !isPublic) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

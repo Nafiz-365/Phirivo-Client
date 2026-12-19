@@ -34,8 +34,7 @@ const database = mongoClient.db(dbName);
 
 // Export collections for use by hooks.after
 const usersCollection = database.collection("user");
-const sellerApplicationsCollection =
-    database.collection("sellerApplications");
+const sellerApplicationsCollection = database.collection("sellerApplications");
 
 export const auth = betterAuth({
     database: mongodbAdapter(database, { client: mongoClient }),
