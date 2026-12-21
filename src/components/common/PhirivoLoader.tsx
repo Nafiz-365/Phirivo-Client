@@ -19,7 +19,7 @@ export function PhirivoLoader() {
                     key="phirivo-loader"
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-primary"
+                    className="fixed inset-0 z-9999 flex flex-col items-center justify-center bg-primary"
                     aria-hidden="true"
                 >
                     <PhirivoMark className="size-20" tone="on-brand" />

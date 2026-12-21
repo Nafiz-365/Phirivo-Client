@@ -105,7 +105,7 @@ export default function AssistantPage() {
                 </div>
             </div>
 
-            <div className="mt-6 h-[32rem] overflow-y-auto rounded-xl border border-border bg-card p-4">
+            <div className="mt-6 h-128 overflow-y-auto rounded-xl border border-border bg-card p-4">
                 <div className="space-y-3">
                     {messages.map((item, index) => (
                         <div
@@ -129,10 +129,15 @@ export default function AssistantPage() {
                                                 {listing.title}
                                             </span>
                                             <span className="mt-1 block font-medium text-primary">
-                                                {listing.price.toLocaleString("en-BD")} BDT
+                                                {listing.price.toLocaleString(
+                                                    "en-BD",
+                                                )}{" "}
+                                                BDT
                                             </span>
                                             <span className="mt-1 block text-xs text-muted-foreground">
-                                                {listing.condition} · {listing.category} · {listing.location}
+                                                {listing.condition} ·{" "}
+                                                {listing.category} ·{" "}
+                                                {listing.location}
                                             </span>
                                         </Link>
                                     ))}
@@ -155,7 +160,11 @@ export default function AssistantPage() {
                     placeholder="Ask about Phirivo or anything else..."
                     disabled={chatMutation.isPending}
                 />
-                <Button type="submit" size="icon" disabled={chatMutation.isPending}>
+                <Button
+                    type="submit"
+                    size="icon"
+                    disabled={chatMutation.isPending}
+                >
                     <Send />
                 </Button>
             </form>

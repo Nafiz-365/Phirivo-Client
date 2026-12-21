@@ -66,7 +66,7 @@ export default function ListingDetailPage() {
         return (
             <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                 <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr]">
-                    <Skeleton className="aspect-[4/3] w-full" />
+                    <Skeleton className="aspect-4/3 w-full" />
                     <div className="space-y-4">
                         <Skeleton className="h-8 w-3/4" />
                         <Skeleton className="h-20 w-full" />
@@ -105,7 +105,7 @@ export default function ListingDetailPage() {
                     <img
                         src={listing.images?.[0] || "/file.svg"}
                         alt={listing.title}
-                        className="aspect-[4/3] w-full object-cover"
+                        className="aspect-4/3 w-full object-cover"
                     />
                     {listing.images?.length > 1 && (
                         <div className="grid grid-cols-4 gap-2 p-3">
@@ -152,8 +152,8 @@ export default function ListingDetailPage() {
                                 }
                             />
                             <DialogPrimitive.Portal>
-                                <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
+                                <DialogPrimitive.Backdrop className="fixed inset-0 z-80 bg-black/30" />
+                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-90 w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
                                     <h2 className="font-display text-xl font-semibold">
                                         Shipping details
                                     </h2>

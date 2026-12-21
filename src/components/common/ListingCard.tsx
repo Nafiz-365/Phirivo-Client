@@ -30,7 +30,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         <article className="group overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/30">
             <Link
                 href={`/listings/${listing._id}`}
-                className="block aspect-[4/3] overflow-hidden bg-muted"
+                className="block aspect-4/3 overflow-hidden bg-muted"
             >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -39,15 +39,12 @@ export function ListingCard({ listing }: { listing: Listing }) {
                     className="size-full object-cover"
                 />
             </Link>
-            <div className="flex h-[15.5rem] flex-col p-4">
+            <div className="flex h-62 flex-col p-4">
                 <div className="flex items-center justify-between gap-2">
                     <Badge variant="secondary">
                         {listing.category?.name || "Uncategorized"}
                     </Badge>
-                    <Badge
-                        variant="outline"
-                        className="capitalize"
-                    >
+                    <Badge variant="outline" className="capitalize">
                         {listing.condition.replace("-", " ")}
                     </Badge>
                 </div>

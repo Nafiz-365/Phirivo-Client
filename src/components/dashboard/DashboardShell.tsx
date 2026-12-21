@@ -348,7 +348,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <aside
                 className={cn(
                     "sticky top-0 hidden h-svh shrink-0 border-r border-border bg-card transition-[width] duration-200 lg:block",
-                    collapsed ? "w-[4.5rem]" : "w-64",
+                    collapsed ? "w-18" : "w-64",
                 )}
             >
                 <DashboardSidebarContent
@@ -387,7 +387,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                         variant="ghost"
                         size="icon"
                         className="hidden lg:inline-flex"
-                        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        aria-label={
+                            collapsed ? "Expand sidebar" : "Collapse sidebar"
+                        }
                         onClick={() => setCollapsed((value) => !value)}
                     >
                         <PanelLeft aria-hidden="true" />
@@ -432,7 +434,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                                     >
                                         <Avatar className="size-8">
                                             {user?.image && (
-                                                <AvatarImage src={user.image} alt="" />
+                                                <AvatarImage
+                                                    src={user.image}
+                                                    alt=""
+                                                />
                                             )}
                                             <AvatarFallback>
                                                 {(user?.name || "P")
@@ -448,27 +453,43 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                                 }
                             />
                             <DropdownMenuPortal>
-                                <DropdownMenuPositioner align="end" sideOffset={8}>
+                                <DropdownMenuPositioner
+                                    align="end"
+                                    sideOffset={8}
+                                >
                                     <DropdownMenuContent>
                                         <DropdownMenuLabel>
                                             <p className="truncate text-sm font-semibold">
-                                                {user?.businessName || user?.name || "Account"}
+                                                {user?.businessName ||
+                                                    user?.name ||
+                                                    "Account"}
                                             </p>
                                             <p className="truncate text-xs text-muted-foreground">
                                                 {user?.email}
                                             </p>
                                         </DropdownMenuLabel>
                                         <DropdownMenuLink href={profileHref}>
-                                            <UserRound aria-hidden="true" className="size-4" />
+                                            <UserRound
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
                                             Profile
                                         </DropdownMenuLink>
                                         <DropdownMenuLink href="/">
-                                            <Store aria-hidden="true" className="size-4" />
+                                            <Store
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
                                             View marketplace
                                         </DropdownMenuLink>
                                         <DropdownMenuSeparator />
-                                        <DropdownMenuItem onClick={handleLogout}>
-                                            <LogOut aria-hidden="true" className="size-4" />
+                                        <DropdownMenuItem
+                                            onClick={handleLogout}
+                                        >
+                                            <LogOut
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
                                             Sign out
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>

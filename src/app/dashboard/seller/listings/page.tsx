@@ -123,8 +123,8 @@ export default function SellerListingsPage() {
                                         }
                                     />
                                     <DialogPrimitive.Portal>
-                                        <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                                        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
+                                        <DialogPrimitive.Backdrop className="fixed inset-0 z-80 bg-black/30" />
+                                        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-90 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
                                             <h2 className="font-display text-xl font-semibold">
                                                 Remove this listing?
                                             </h2>

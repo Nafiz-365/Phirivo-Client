@@ -43,10 +43,10 @@ export default function CategoriesPage() {
                                 <img
                                     src={category.image}
                                     alt={category.name}
-                                    className="aspect-[16/10] w-full object-cover"
+                                    className="aspect-16/10 w-full object-cover"
                                 />
                             ) : (
-                                <div className="aspect-[16/10] bg-muted" />
+                                <div className="aspect-16/10 bg-muted" />
                             )}
                             <div className="p-4">
                                 <h2 className="font-display text-lg font-semibold">

@@ -63,18 +63,20 @@ export default function Home() {
     return (
         <main>
             <section className="border-b border-border bg-background">
-                <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-12 sm:px-6 lg:min-h-[34rem] lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-6">
+                <div className="mx-auto grid max-w-360 items-center gap-10 px-4 py-12 sm:px-6 lg:min-h-136 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-6">
                     <div className="max-w-xl">
                         <p className="text-sm font-medium text-muted-foreground">
                             Community marketplace
                         </p>
                         <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] text-foreground sm:text-5xl sm:tracking-tight lg:text-[3.25rem]">
                             Give good things
-                            <span className="block text-primary">another life</span>
+                            <span className="block text-primary">
+                                another life
+                            </span>
                         </h1>
                         <p className="mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                            Browse pre-owned goods from verified sellers, or list something
-                            you no longer need.
+                            Browse pre-owned goods from verified sellers, or
+                            list something you no longer need.
                         </p>
                         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                             <Button
@@ -99,7 +101,7 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="relative min-h-[24rem] overflow-hidden rounded-2xl bg-muted sm:min-h-[30rem] lg:min-h-[32rem]">
+                    <div className="relative min-h-96 overflow-hidden rounded-2xl bg-muted sm:min-h-120 lg:min-h-128">
                         <Image
                             src="/images/phirivo-clothing-racks.jpg"
                             alt="Clothing displayed on wooden racks inside a clothing shop"
@@ -140,9 +142,14 @@ export default function Home() {
                     </div>
                 ) : featuredQuery.data?.listings.length ? (
                     <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {featuredQuery.data.listings.slice(0, 4).map((listing) => (
-                            <ListingCard key={listing._id} listing={listing} />
-                        ))}
+                        {featuredQuery.data.listings
+                            .slice(0, 4)
+                            .map((listing) => (
+                                <ListingCard
+                                    key={listing._id}
+                                    listing={listing}
+                                />
+                            ))}
                     </div>
                 ) : (
                     <div className="mt-8 rounded-xl border border-border bg-card p-6">
@@ -163,7 +170,10 @@ export default function Home() {
                     </h2>
                     <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                         {processSteps.map((step) => (
-                            <li key={step.number} className="border-t border-border pt-5">
+                            <li
+                                key={step.number}
+                                className="border-t border-border pt-5"
+                            >
                                 <span className="font-mono text-sm tabular-nums text-muted-foreground">
                                     {step.number}
                                 </span>
@@ -186,7 +196,10 @@ export default function Home() {
                 {categoriesQuery.isLoading ? (
                     <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
                         {Array.from({ length: 6 }).map((_, index) => (
-                            <Skeleton key={index} className="h-24 w-full rounded-xl" />
+                            <Skeleton
+                                key={index}
+                                className="h-24 w-full rounded-xl"
+                            />
                         ))}
                     </div>
                 ) : categoriesQuery.isError ? (
@@ -234,7 +247,9 @@ export default function Home() {
                                     {label}
                                 </Link>
                             ) : (
-                                <span className="text-sm font-medium">{label}</span>
+                                <span className="text-sm font-medium">
+                                    {label}
+                                </span>
                             )}
                         </li>
                     ))}

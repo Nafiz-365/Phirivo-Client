@@ -127,7 +127,7 @@ export default function UserOrderDetailPage() {
                     <img
                         src={order.listingImage || "/file.svg"}
                         alt=""
-                        className="aspect-[16/8] w-full rounded-lg object-cover"
+                        className="aspect-16/8 w-full rounded-lg object-cover"
                     />
                     <div className="mt-5 flex flex-wrap gap-2">
                         <Badge variant="outline" className="capitalize">
@@ -209,8 +209,8 @@ export default function UserOrderDetailPage() {
                                 }
                             />
                             <DialogPrimitive.Portal>
-                                <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-black/30" />
-                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[90] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
+                                <DialogPrimitive.Backdrop className="fixed inset-0 z-80 bg-black/30" />
+                                <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-90 w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl">
                                     <h2 className="font-display text-xl font-semibold">
                                         Leave a review
                                     </h2>

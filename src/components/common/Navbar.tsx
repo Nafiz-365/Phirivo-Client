@@ -89,7 +89,7 @@ function SearchSuggestions({
             {query.length >= 2 && (
                 <div
                     role="listbox"
-                    className="absolute left-0 right-0 top-[calc(100%+8px)] z-[65] overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+                    className="absolute left-0 right-0 top-[calc(100%+8px)] z-65 overflow-hidden rounded-xl border border-border bg-card shadow-xl"
                 >
                     <div className="px-3 py-3 text-sm text-muted-foreground">
                         No suggestions yet
