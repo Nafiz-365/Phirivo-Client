@@ -1,9 +1,17 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { ShoppingBag, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet, bffPatch } from "@/lib/server-api";
 
@@ -14,6 +22,10 @@ interface Order {
     amount: number;
     status: string;
     paymentStatus: string;
+    shippingAddress: {
+        name: string;
+        phone: string;
+    };
 }
 
 export default function SellerSalesPage() {
@@ -52,15 +64,15 @@ export default function SellerSalesPage() {
             ) : salesQuery.data?.orders.length ? (
                 <div className="grid gap-4">
                     {salesQuery.data.orders.map((order) => (
-                        <article
+                        <Card
                             key={order._id}
-                            className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-[88px_1fr_auto]"
+                            className="grid grid-cols-[80px_1fr] gap-4 rounded-xl p-4 sm:grid-cols-[96px_1fr_auto] sm:items-center"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={order.listingImage || "/file.svg"}
                                 alt=""
-                                className="aspect-square w-full rounded-lg object-cover"
+                                className="aspect-square size-20 rounded-lg object-cover sm:size-24"
                             />
                             <div>
                                 <h2 className="font-display font-semibold">
@@ -68,6 +80,11 @@ export default function SellerSalesPage() {
                                 </h2>
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     {order.amount.toLocaleString("en-BD")} BDT
+                                </p>
+                                <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                                    <UserRound className="size-3" />
+                                    {order.shippingAddress.name} ·{" "}
+                                    {order.shippingAddress.phone}
                                 </p>
                                 <div className="mt-2 flex gap-2">
                                     <Badge variant="outline" className="capitalize">
@@ -83,17 +100,39 @@ export default function SellerSalesPage() {
                                     size="sm"
                                     disabled={shippedMutation.isPending}
                                     onClick={() => shippedMutation.mutate(order._id)}
+                                    className="col-span-2 w-full sm:col-span-1 sm:w-auto"
                                 >
                                     Mark Shipped
                                 </Button>
                             )}
-                        </article>
+                        </Card>
                     ))}
                 </div>
             ) : (
-                <div className="rounded-xl border border-dashed border-border p-12 text-center">
-                    <h2 className="font-display text-xl font-semibold">No sales yet</h2>
-                </div>
+                <Card className="rounded-xl border-dashed">
+                    <CardContent className="flex flex-col items-center px-6 py-12 text-center">
+                        <ShoppingBag
+                            aria-hidden="true"
+                            className="size-6 text-muted-foreground"
+                        />
+                        <CardTitle className="mt-4 font-display text-xl">
+                            No sales yet
+                        </CardTitle>
+                        <CardDescription className="mt-2 max-w-sm">
+                            Paid orders for your listings will appear here.
+                        </CardDescription>
+                        <Button
+                            nativeButton={false}
+                            variant="outline"
+                            render={
+                                <Link href="/dashboard/seller/listings" />
+                            }
+                            className="mt-5"
+                        >
+                            View listings
+                        </Button>
+                    </CardContent>
+                </Card>
             )}
         </main>
     );

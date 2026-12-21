@@ -59,6 +59,25 @@ export default function Home() {
         queryKey: ["categories"],
         queryFn: fetchCategories,
     });
+    const testimonialsQuery = useQuery({
+        queryKey: ["reviews", "featured"],
+        queryFn: async () => {
+            const apiBase =
+                process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+            const response = await fetch(`${apiBase}/reviews/featured?limit=3`, {
+                cache: "no-store",
+            });
+            if (!response.ok) throw new Error("Failed to fetch testimonials");
+            return (await response.json()) as {
+                reviews: Array<{
+                    _id: string;
+                    rating: number;
+                    comment: string;
+                    reviewerName?: string;
+                }>;
+            };
+        },
+    });
 
     return (
         <main>
@@ -255,6 +274,34 @@ export default function Home() {
                     ))}
                 </ul>
             </section>
+
+            {testimonialsQuery.data?.reviews.length ? (
+                <section className="border-t border-border bg-muted/40">
+                    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+                        <h2 className="font-display text-2xl font-bold sm:text-3xl">
+                            Community reviews
+                        </h2>
+                        <div className="mt-8 grid gap-4 md:grid-cols-3">
+                            {testimonialsQuery.data.reviews.map((review) => (
+                                <article
+                                    key={review._id}
+                                    className="rounded-xl border border-border bg-card p-5"
+                                >
+                                    <p className="text-sm font-semibold text-primary">
+                                        {review.rating}/5
+                                    </p>
+                                    <p className="mt-3 text-sm leading-6">
+                                        &ldquo;{review.comment}&rdquo;
+                                    </p>
+                                    <p className="mt-4 text-xs font-medium text-muted-foreground">
+                                        {review.reviewerName || "Phirivo buyer"}
+                                    </p>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            ) : null}
         </main>
     );
 }

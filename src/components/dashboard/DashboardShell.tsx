@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
     ArrowUpRight,
+    Bell,
     Bot,
     ClipboardList,
     CreditCard,
@@ -33,6 +35,7 @@ import { roleRedirectPath } from "@/lib/auth-utils";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { bffGet, bffPatch } from "@/lib/server-api";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -219,7 +222,7 @@ function DashboardNavigation({
                                         aria-label={collapsed ? label : undefined}
                                         aria-current={isActive ? "page" : undefined}
                                         className={cn(
-                                            "flex h-10 items-center gap-3 rounded-lg border border-transparent px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                                            "flex h-9 items-center gap-3 rounded-lg border border-transparent px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                                             isActive &&
                                                 "border-primary/10 bg-primary/5 font-semibold text-primary hover:bg-primary/5 hover:text-primary",
                                             collapsed && "justify-center px-0",
@@ -338,6 +341,29 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     const groups = getNavigation(user);
     const workspaceLabel = getWorkspaceLabel(user);
     const profileHref = getProfileHref(user);
+    const queryClient = useQueryClient();
+    const notificationsQuery = useQuery({
+        queryKey: ["notifications", "mine"],
+        queryFn: () =>
+            bffGet<{
+                notifications: Array<{
+                    _id: string;
+                    title: string;
+                    message: string;
+                    isRead: boolean;
+                }>;
+                unreadCount: number;
+            }>("/users/notifications"),
+        enabled: Boolean(user),
+    });
+    const markNotificationsRead = useMutation({
+        mutationFn: () => bffPatch("/users/notifications/read", {}),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({
+                queryKey: ["notifications", "mine"],
+            });
+        },
+    });
 
     async function handleLogout() {
         await logout();
@@ -413,6 +439,50 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     </div>
 
                     <div className="ml-auto flex items-center gap-2">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label="Open notifications"
+                                        onClick={() =>
+                                            void markNotificationsRead.mutate()
+                                        }
+                                    >
+                                        <Bell aria-hidden="true" />
+                                        {!!notificationsQuery.data?.unreadCount && (
+                                            <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent" />
+                                        )}
+                                    </Button>
+                                }
+                            />
+                            <DropdownMenuPortal>
+                                <DropdownMenuPositioner align="end" sideOffset={8}>
+                                    <DropdownMenuContent className="w-[min(22rem,calc(100vw-2rem))]">
+                                        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+                                        {notificationsQuery.data?.notifications.length ? (
+                                            notificationsQuery.data.notifications.slice(0, 8).map((notification) => (
+                                                <DropdownMenuItem key={notification._id} disabled>
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-sm font-semibold">
+                                                            {notification.title}
+                                                        </p>
+                                                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                                            {notification.message}
+                                                        </p>
+                                                    </div>
+                                                </DropdownMenuItem>
+                                            ))
+                                        ) : (
+                                            <DropdownMenuItem disabled>
+                                                No notifications yet.
+                                            </DropdownMenuItem>
+                                        )}
+                                    </DropdownMenuContent>
+                                </DropdownMenuPositioner>
+                            </DropdownMenuPortal>
+                        </DropdownMenu>
                         <Button
                             nativeButton={false}
                             variant="outline"
@@ -499,7 +569,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     </div>
                 </header>
 
-                <div className="min-w-0 flex-1">{children}</div>
+                <div className="min-w-0 flex-1">
+                    <div className="mx-auto w-full max-w-[1440px]">
+                        {children}
+                    </div>
+                </div>
             </div>
         </div>
     );

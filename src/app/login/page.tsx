@@ -10,8 +10,43 @@ import { useAuth } from "@/context/AuthContext";
 import { getSafeCallbackPath } from "@/lib/safe-redirect";
 import { roleRedirectPath } from "@/lib/auth-utils";
 import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PhirivoMark } from "@/components/common/PhirivoMark";
+
+function GoogleIcon() {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-4"
+        >
+            <path
+                fill="#4285F4"
+                d="M21.6 12.227c0-.709-.064-1.391-.182-2.045H12v3.868h5.382a4.6 4.6 0 0 1-1.996 3.018v2.51h3.232c1.891-1.742 2.982-4.309 2.982-7.351z"
+            />
+            <path
+                fill="#34A853"
+                d="M12 22c2.7 0 4.964-.895 6.618-2.422l-3.232-2.51c-.895.6-2.04.955-3.386.955-2.608 0-4.818-1.762-5.609-4.131H3.063v2.59A9.996 9.996 0 0 0 12 22z"
+            />
+            <path
+                fill="#FBBC05"
+                d="M6.391 13.892A6.009 6.009 0 0 1 6.077 12c0-.657.113-1.295.314-1.892V7.518H3.063A9.996 9.996 0 0 0 2 12c0 1.612.386 3.14 1.063 4.482l3.328-2.59z"
+            />
+            <path
+                fill="#EA4335"
+                d="M12 5.977c1.468 0 2.786.505 3.823 1.491l2.869-2.869C16.96 2.995 14.696 2 12 2a9.996 9.996 0 0 0-8.937 5.518l3.328 2.59C7.182 7.739 9.392 5.977 12 5.977z"
+            />
+        </svg>
+    );
+}
 
 export default function LoginPage() {
     return (
@@ -31,6 +66,7 @@ function LoginContent() {
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
     // Safety net: if user arrives at /login while already signed in
     // (e.g., clicked a stale bookmark), send them to their dashboard.
@@ -86,9 +122,28 @@ function LoginContent() {
         }
     };
 
+    const handleGoogleSignIn = async () => {
+        setIsGoogleSubmitting(true);
+        try {
+            const { error } = await authClient.signIn.social({
+                provider: "google",
+                callbackURL: callbackUrl ?? "/dashboard",
+            });
+            if (error) {
+                toast.error(
+                    error.message || "Google sign-in failed. Please try again.",
+                );
+            }
+        } catch {
+            toast.error("Google sign-in failed. Please try again.");
+        } finally {
+            setIsGoogleSubmitting(false);
+        }
+    };
+
     return (
-        <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-            <div className="w-full max-w-md space-y-8">
+        <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 sm:px-6 lg:py-12">
+            <div className="w-full max-w-md space-y-6">
                 {/* Brand */}
                 <div className="text-center">
                     <Link href="/" className="inline-flex items-center gap-3">
@@ -99,18 +154,17 @@ function LoginContent() {
                     </Link>
                 </div>
 
-                {/* Card */}
-                <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-                    <div className="space-y-1">
-                        <h1 className="text-2xl font-bold">
+                <Card className="rounded-xl">
+                    <CardHeader>
+                        <CardTitle className="font-display text-2xl">
                             Sign in to Phirivo
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
+                        </CardTitle>
+                        <CardDescription>
                             Sign in to continue to your dashboard.
-                        </p>
-                    </div>
-
-                    <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="email"
@@ -186,18 +240,43 @@ function LoginContent() {
                                 "Sign in"
                             )}
                         </Button>
-                    </form>
-
-                    <p className="mt-6 text-center text-sm text-muted-foreground">
-                        Don&apos;t have an account?{" "}
-                        <Link
-                            href="/register"
-                            className="font-medium text-primary hover:underline"
+                        </form>
+                    </CardContent>
+                    <CardFooter className="flex-col gap-4">
+                        <div className="flex w-full items-center gap-3">
+                            <span className="h-px flex-1 bg-border" />
+                            <span className="text-xs text-muted-foreground">
+                                or
+                            </span>
+                            <span className="h-px flex-1 bg-border" />
+                        </div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full"
+                            disabled={isSubmitting || isGoogleSubmitting}
+                            onClick={() => void handleGoogleSignIn()}
                         >
-                            Create one
-                        </Link>
-                    </p>
-                </div>
+                            {isGoogleSubmitting ? (
+                                <Loader2 className="size-4 animate-spin" />
+                            ) : (
+                                <GoogleIcon />
+                            )}
+                            Continue with Google
+                        </Button>
+                    </CardFooter>
+                    <CardFooter className="justify-center">
+                        <p className="text-center text-sm text-muted-foreground">
+                            Don&apos;t have an account?{" "}
+                            <Link
+                                href="/register"
+                                className="font-medium text-primary hover:underline"
+                            >
+                                Create one
+                            </Link>
+                        </p>
+                    </CardFooter>
+                </Card>
             </div>
         </main>
     );

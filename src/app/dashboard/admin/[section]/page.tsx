@@ -28,6 +28,8 @@ interface NamedRecord {
     comment?: string;
     image?: string;
     businessName?: string;
+    userId?: string;
+    role?: string;
     nidOrDocument?: string;
     description?: string;
     isActive?: boolean;
@@ -52,6 +54,11 @@ export default function AdminSectionPage() {
     const [categoryName, setCategoryName] = useState("");
     const [categoryDescription, setCategoryDescription] = useState("");
     const [categoryImage, setCategoryImage] = useState("");
+    const [orderSearch, setOrderSearch] = useState("");
+    const [orderStatusFilter, setOrderStatusFilter] = useState("");
+    const [paymentStatusFilter, setPaymentStatusFilter] = useState("");
+    const [transactionSearch, setTransactionSearch] = useState("");
+    const [transactionStatusFilter, setTransactionStatusFilter] = useState("");
     const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
 
     const endpoint =
@@ -72,6 +79,15 @@ export default function AdminSectionPage() {
             }
             if (section === "sellers" && sellerStatusFilter !== "all") {
                 searchParams.set("status", sellerStatusFilter);
+            }
+            if (section === "orders") {
+                if (orderSearch.trim()) searchParams.set("search", orderSearch.trim());
+                if (orderStatusFilter) searchParams.set("status", orderStatusFilter);
+                if (paymentStatusFilter) searchParams.set("paymentStatus", paymentStatusFilter);
+            }
+            if (section === "transactions") {
+                if (transactionSearch.trim()) searchParams.set("search", transactionSearch.trim());
+                if (transactionStatusFilter) searchParams.set("status", transactionStatusFilter);
             }
             const suffix = searchParams.size
                 ? `?${searchParams.toString()}`
@@ -168,7 +184,32 @@ export default function AdminSectionPage() {
                     isBanned: false,
                 });
             }
+            if (section === "users" && action.kind === "promote") {
+                return bffPatch("/admin/users/" + action.recordId, {
+                    role: "seller",
+                    sellerStatus: "approved",
+                });
+            }
+            if (section === "users" && action.kind === "suspend") {
+                return bffPatch("/admin/users/" + action.recordId, {
+                    sellerStatus: "suspended",
+                    status: "suspended",
+                });
+            }
+            if (section === "users" && action.kind === "unsuspend") {
+                return bffPatch("/admin/users/" + action.recordId, {
+                    sellerStatus: "approved",
+                    status: "active",
+                });
+            }
             if (section === "sellers") {
+                if (action.kind === "suspend" || action.kind === "unsuspend") {
+                    return bffPatch("/admin/users/" + action.recordId, {
+                        sellerStatus:
+                            action.kind === "suspend" ? "suspended" : "approved",
+                        status: action.kind === "suspend" ? "suspended" : "active",
+                    });
+                }
                 return bffPatch("/seller-applications/" + action.recordId, {
                     status: action.kind,
                 });
@@ -192,6 +233,12 @@ export default function AdminSectionPage() {
             }
             if (section === "reviews") {
                 return bffDelete("/reviews/" + action.recordId);
+            }
+            if (section === "orders" && action.kind === "refund") {
+                return bffPatch(
+                    "/admin/orders/" + action.recordId + "/refund",
+                    {},
+                );
             }
             return bffPatch("/admin/" + section + "/" + action.recordId, {});
         },
@@ -235,6 +282,59 @@ export default function AdminSectionPage() {
                     <option value="approved">Approved</option>
                     <option value="rejected">Rejected</option>
                 </select>
+            )}
+            {section === "orders" && (
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <Input
+                        value={orderSearch}
+                        onChange={(event) => setOrderSearch(event.target.value)}
+                        placeholder="Search order ID or user"
+                        aria-label="Search orders"
+                    />
+                    <select
+                        value={orderStatusFilter}
+                        onChange={(event) => setOrderStatusFilter(event.target.value)}
+                        aria-label="Filter order status"
+                        className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                    >
+                        <option value="">All order statuses</option>
+                        {["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"].map((status) => (
+                            <option key={status} value={status}>{status}</option>
+                        ))}
+                    </select>
+                    <select
+                        value={paymentStatusFilter}
+                        onChange={(event) => setPaymentStatusFilter(event.target.value)}
+                        aria-label="Filter payment status"
+                        className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                    >
+                        <option value="">All payment statuses</option>
+                        {["unpaid", "paid", "failed", "refunded"].map((status) => (
+                            <option key={status} value={status}>{status}</option>
+                        ))}
+                    </select>
+                </div>
+            )}
+            {section === "transactions" && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <Input
+                        value={transactionSearch}
+                        onChange={(event) => setTransactionSearch(event.target.value)}
+                        placeholder="Search transaction or order ID"
+                        aria-label="Search transactions"
+                    />
+                    <select
+                        value={transactionStatusFilter}
+                        onChange={(event) => setTransactionStatusFilter(event.target.value)}
+                        aria-label="Filter transaction status"
+                        className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                    >
+                        <option value="">All transaction statuses</option>
+                        {["pending", "paid", "failed", "refunded"].map((status) => (
+                            <option key={status} value={status}>{status}</option>
+                        ))}
+                    </select>
+                </div>
             )}
             {section === "categories" && (
                 <form
@@ -390,6 +490,41 @@ export default function AdminSectionPage() {
                                         >
                                             {record.isBanned ? "Unban" : "Ban"}
                                         </Button>
+                                        {record.role === "user" && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={actionMutation.isPending}
+                                                onClick={() =>
+                                                    actionMutation.mutate({
+                                                        recordId: record._id,
+                                                        kind: "promote",
+                                                    })
+                                                }
+                                            >
+                                                Promote to Seller
+                                            </Button>
+                                        )}
+                                        {record.role === "seller" && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={actionMutation.isPending}
+                                                onClick={() =>
+                                                    actionMutation.mutate({
+                                                        recordId: record._id,
+                                                        kind:
+                                                            record.sellerStatus === "suspended"
+                                                                ? "unsuspend"
+                                                                : "suspend",
+                                                    })
+                                                }
+                                            >
+                                                {record.sellerStatus === "suspended"
+                                                    ? "Unsuspend"
+                                                    : "Suspend"}
+                                            </Button>
+                                        )}
                                     </>
                                 )}
                                 {section === "sellers" &&
@@ -424,6 +559,52 @@ export default function AdminSectionPage() {
                                             }
                                         >
                                             Reject
+                                        </Button>
+                                    </>
+                                )}
+                                {section === "sellers" && record.status !== "pending" && (
+                                    <>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={actionMutation.isPending}
+                                            onClick={() =>
+                                                actionMutation.mutate({
+                                                    recordId: record.userId || record._id,
+                                                    kind:
+                                                        record.sellerStatus === "suspended"
+                                                            ? "unsuspend"
+                                                            : "suspend",
+                                                })
+                                            }
+                                        >
+                                            {record.sellerStatus === "suspended"
+                                                ? "Unsuspend Seller"
+                                                : "Suspend Seller"}
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={async () => {
+                                                if (!record.userId) return;
+                                                try {
+                                                    const details = await bffGet<{
+                                                        listings: unknown[];
+                                                        sales: unknown[];
+                                                    }>(`/admin/sellers/${record.userId}/details`);
+                                                    toast.info(
+                                                        `${details.listings.length} listings · ${details.sales.length} sales`,
+                                                    );
+                                                } catch (error) {
+                                                    toast.error(
+                                                        error instanceof Error
+                                                            ? error.message
+                                                            : "Could not load seller activity.",
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            View Listings & Sales
                                         </Button>
                                     </>
                                 )}
@@ -501,6 +682,23 @@ export default function AdminSectionPage() {
                                         </DialogPrimitive.Root>
                                     </>
                                 )}
+                                {section === "orders" &&
+                                    record.paymentStatus === "paid" &&
+                                    record.status !== "refunded" && (
+                                        <Button
+                                            size="sm"
+                                            variant="destructive"
+                                            disabled={actionMutation.isPending}
+                                            onClick={() =>
+                                                actionMutation.mutate({
+                                                    recordId: record._id,
+                                                    kind: "refund",
+                                                })
+                                            }
+                                        >
+                                            Refund
+                                        </Button>
+                                    )}
                                 {section === "listings" && (
                                     <>
                                         {record.status === "pending" && (

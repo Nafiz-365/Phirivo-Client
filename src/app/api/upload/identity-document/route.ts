@@ -24,6 +24,26 @@ const documentUploadResponseSchema = z.object({
     resource_type: z.literal("image"),
 });
 
+function getCloudinaryErrorMessage(error: unknown) {
+    if (typeof error !== "object" || error === null) return "";
+    if (
+        "message" in error &&
+        typeof error.message === "string"
+    ) {
+        return error.message;
+    }
+    if (
+        "error" in error &&
+        typeof error.error === "object" &&
+        error.error !== null &&
+        "message" in error.error &&
+        typeof error.error.message === "string"
+    ) {
+        return error.error.message;
+    }
+    return "";
+}
+
 export async function POST(request: NextRequest) {
     const origin = request.headers.get("origin");
     if (origin && origin !== request.nextUrl.origin) {
@@ -101,6 +121,16 @@ export async function POST(request: NextRequest) {
         });
         return NextResponse.json({ reference });
     } catch (error) {
+        const cloudinaryMessage = getCloudinaryErrorMessage(error);
+        if (cloudinaryMessage.includes("Invalid cloud_name")) {
+            return NextResponse.json(
+                {
+                    error:
+                        "Cloudinary cloud name is invalid. Check CLOUDINARY_CLOUD_NAME.",
+                },
+                { status: 502 },
+            );
+        }
         console.error("Cloudinary identity document upload failed:", error);
         return NextResponse.json(
             { error: "Could not store the identity document securely." },

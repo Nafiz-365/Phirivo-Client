@@ -87,6 +87,16 @@ export function Footer() {
                         <p className="flex items-center gap-2">
                             <MapPin className="size-3.5" /> Dhaka, Bangladesh
                         </p>
+                        <a
+                            href="https://x.com"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex h-8 items-center gap-2 rounded-lg border border-border px-3 transition-colors hover:border-primary/40 hover:text-primary"
+                            aria-label="Phirivo on X"
+                        >
+                            <span aria-hidden="true" className="font-sans font-bold">𝕏</span>
+                            Follow on X
+                        </a>
                     </div>
                 </div>
 

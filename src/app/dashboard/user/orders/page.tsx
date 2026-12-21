@@ -2,8 +2,15 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { Search, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet } from "@/lib/server-api";
 
@@ -42,18 +49,21 @@ export default function UserOrdersPage() {
             ) : ordersQuery.data?.orders.length ? (
                 <div className="grid gap-4">
                     {ordersQuery.data.orders.map((order) => (
-                        <article
+                        <Card
                             key={order._id}
-                            className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-[88px_1fr_auto]"
+                            className="grid grid-cols-[80px_1fr] gap-4 rounded-xl p-4 sm:grid-cols-[96px_1fr_auto] sm:items-center"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={order.listingImage || "/file.svg"}
                                 alt=""
-                                className="aspect-square w-full rounded-lg object-cover"
+                                className="aspect-square size-20 rounded-lg object-cover sm:size-24"
                             />
-                            <div>
-                                <h2 className="font-display font-semibold">
+                            <div className="min-w-0">
+                                <p className="text-xs text-muted-foreground">
+                                    Order #{order._id.slice(-8).toUpperCase()}
+                                </p>
+                                <h2 className="mt-1 truncate font-display font-semibold">
                                     {order.listingTitle}
                                 </h2>
                                 <p className="mt-1 text-sm text-muted-foreground">
@@ -82,19 +92,39 @@ export default function UserOrdersPage() {
                                 render={
                                     <Link href={`/dashboard/user/orders/${order._id}`} />
                                 }
+                                className="col-span-2 w-full sm:col-span-1 sm:w-auto"
                             >
                                 View Details
                             </Button>
-                        </article>
+                        </Card>
                     ))}
                 </div>
             ) : (
-                <div className="rounded-xl border border-dashed border-border p-12 text-center">
-                    <h2 className="font-display text-xl font-semibold">No orders yet</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        Listings you purchase will appear here.
-                    </p>
-                </div>
+                <Card className="rounded-xl border-dashed">
+                    <CardContent className="flex flex-col items-center px-6 py-12 text-center">
+                        <span className="flex size-12 items-center justify-center rounded-full bg-muted">
+                            <ShoppingBag
+                                aria-hidden="true"
+                                className="size-5 text-muted-foreground"
+                            />
+                        </span>
+                        <CardTitle className="mt-4 font-display text-xl">
+                            No orders yet
+                        </CardTitle>
+                        <CardDescription className="mt-2 max-w-sm">
+                            Listings you purchase will appear here with payment
+                            and delivery status.
+                        </CardDescription>
+                        <Button
+                            nativeButton={false}
+                            render={<Link href="/browse" />}
+                            className="mt-5"
+                        >
+                            <Search aria-hidden="true" />
+                            Browse listings
+                        </Button>
+                    </CardContent>
+                </Card>
             )}
         </main>
     );

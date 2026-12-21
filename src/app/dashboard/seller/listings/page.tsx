@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Eye, PackageOpen, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardTitle,
+} from "@/components/ui/card";
 import { bffDelete, bffGet } from "@/lib/server-api";
 import type { Listing, ListingListResponse } from "@/lib/listings";
 
@@ -60,15 +66,15 @@ export default function SellerListingsPage() {
             ) : listingsQuery.data?.listings.length ? (
                 <div className="grid gap-4">
                     {listingsQuery.data.listings.map((listing) => (
-                        <article
+                        <Card
                             key={listing._id}
-                            className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-[96px_1fr_auto]"
+                            className="grid grid-cols-[80px_1fr] gap-4 rounded-xl p-4 sm:grid-cols-[96px_1fr_auto] sm:items-center"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={listing.images?.[0] || "/file.svg"}
                                 alt=""
-                                className="aspect-square w-full rounded-lg object-cover"
+                                className="aspect-square size-20 rounded-lg object-cover sm:size-24"
                             />
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
@@ -96,8 +102,19 @@ export default function SellerListingsPage() {
                                     <Eye className="size-3" />
                                     {listing.views} views
                                 </p>
+                                <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                                    <CalendarDays className="size-3" />
+                                    {new Date(listing.createdAt).toLocaleDateString(
+                                        "en-US",
+                                        {
+                                            year: "numeric",
+                                            month: "short",
+                                            day: "numeric",
+                                        },
+                                    )}
+                                </p>
                             </div>
-                            <div className="flex items-end gap-2 sm:flex-col sm:justify-center">
+                            <div className="col-span-2 flex gap-2 sm:col-span-1 sm:flex-col sm:items-end sm:justify-center">
                                 <Button
                                     nativeButton={false}
                                     variant="outline"
@@ -156,16 +173,34 @@ export default function SellerListingsPage() {
                                     </DialogPrimitive.Portal>
                                 </DialogPrimitive.Root>
                             </div>
-                        </article>
+                        </Card>
                     ))}
                 </div>
             ) : (
-                <div className="rounded-xl border border-dashed border-border p-12 text-center">
-                    <h2 className="font-display text-xl font-semibold">No listings yet</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        Create your first listing for admin review.
-                    </p>
-                </div>
+                <Card className="rounded-xl border-dashed">
+                    <CardContent className="flex flex-col items-center px-6 py-12 text-center">
+                        <PackageOpen
+                            aria-hidden="true"
+                            className="size-6 text-muted-foreground"
+                        />
+                        <CardTitle className="mt-4 font-display text-xl">
+                            No listings yet
+                        </CardTitle>
+                        <CardDescription className="mt-2 max-w-sm">
+                            Create your first listing for admin review.
+                        </CardDescription>
+                        <Button
+                            nativeButton={false}
+                            render={
+                                <Link href="/dashboard/seller/listings/create" />
+                            }
+                            className="mt-5"
+                        >
+                            <Plus aria-hidden="true" />
+                            Create listing
+                        </Button>
+                    </CardContent>
+                </Card>
             )}
         </main>
     );

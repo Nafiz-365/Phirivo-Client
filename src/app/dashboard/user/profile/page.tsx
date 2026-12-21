@@ -4,7 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -76,53 +84,183 @@ export default function UserProfilePage() {
     if (!profile) return null;
 
     return (
-        <main className="mx-auto max-w-2xl space-y-6 p-6">
-            <h1 className="font-display text-3xl font-bold">Profile Settings</h1>
-            <form
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    updateMutation.mutate();
-                }}
-                className="space-y-4 rounded-xl border border-border bg-card p-5"
-            >
-                <Input
-                    value={name ?? profile.name ?? ""}
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder="Full name"
-                    aria-label="Full name"
-                    minLength={2}
-                    required
-                />
-                <Input
-                    value={profile.email || user?.email || ""}
-                    disabled
-                    aria-label="Email"
-                />
-                <ImageUploader
-                    purpose="profile"
-                    multiple={false}
-                    onUploaded={(urls) => setImage(urls[0])}
-                />
-                <Input
-                    value={phone ?? profile.phone ?? ""}
-                    onChange={(event) => setPhone(event.target.value)}
-                    placeholder="Phone"
-                    aria-label="Phone"
-                />
-                <Textarea
-                    value={address ?? profile.address ?? ""}
-                    onChange={(event) => setAddress(event.target.value)}
-                    placeholder="Address"
-                    aria-label="Address"
-                    className="min-h-24"
-                />
-                <Button
-                    type="submit"
-                    disabled={updateMutation.isPending || (name ?? profile.name ?? user?.name ?? "").trim().length < 2}
-                >
-                    Save Changes
-                </Button>
-            </form>
+        <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+            <div>
+                <p className="text-sm text-muted-foreground">Account</p>
+                <h1 className="font-display text-3xl font-bold">
+                    Profile Settings
+                </h1>
+                <p className="mt-2 text-sm text-muted-foreground">
+                    Update your personal details and contact information.
+                </p>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-[minmax(240px,0.65fr)_minmax(0,1.35fr)]">
+                <Card className="h-fit rounded-xl">
+                    <CardHeader>
+                        <CardTitle className="font-display text-lg">
+                            Account summary
+                        </CardTitle>
+                        <CardDescription>
+                            Your current Phirivo profile
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex items-center gap-4">
+                            <Avatar className="size-16">
+                                {(image ?? profile.image ?? user?.image) && (
+                                    <AvatarImage
+                                        src={
+                                            image ??
+                                            profile.image ??
+                                            user?.image ??
+                                            ""
+                                        }
+                                        alt=""
+                                    />
+                                )}
+                                <AvatarFallback>
+                                    {(name ??
+                                        profile.name ??
+                                        user?.name ??
+                                        "P")
+                                        .split(/\s+/)
+                                        .filter(Boolean)
+                                        .slice(0, 2)
+                                        .map((part) => part[0])
+                                        .join("")
+                                        .toUpperCase()}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0">
+                                <p className="truncate font-display font-semibold">
+                                    {name ??
+                                        profile.name ??
+                                        user?.name ??
+                                        "Phirivo member"}
+                                </p>
+                                <p className="mt-1 truncate text-sm text-muted-foreground">
+                                    {profile.email || user?.email}
+                                </p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card className="rounded-xl">
+                    <CardHeader>
+                        <CardTitle className="font-display text-lg">
+                            Personal information
+                        </CardTitle>
+                        <CardDescription>
+                            These details appear on your account.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                updateMutation.mutate();
+                            }}
+                            className="space-y-5"
+                        >
+                            <div className="space-y-1.5">
+                                <label
+                                    htmlFor="profile-name"
+                                    className="text-sm font-medium"
+                                >
+                                    Full name
+                                </label>
+                                <Input
+                                    id="profile-name"
+                                    value={name ?? profile.name ?? ""}
+                                    onChange={(event) =>
+                                        setName(event.target.value)
+                                    }
+                                    minLength={2}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label
+                                    htmlFor="profile-email"
+                                    className="text-sm font-medium"
+                                >
+                                    Email
+                                </label>
+                                <Input
+                                    id="profile-email"
+                                    value={profile.email || user?.email || ""}
+                                    disabled
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <p className="text-sm font-medium">
+                                    Profile image
+                                </p>
+                                <ImageUploader
+                                    purpose="profile"
+                                    multiple={false}
+                                    onUploaded={(urls) =>
+                                        setImage(urls[0])
+                                    }
+                                />
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <label
+                                        htmlFor="profile-phone"
+                                        className="text-sm font-medium"
+                                    >
+                                        Phone
+                                    </label>
+                                    <Input
+                                        id="profile-phone"
+                                        value={phone ?? profile.phone ?? ""}
+                                        onChange={(event) =>
+                                            setPhone(event.target.value)
+                                        }
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <label
+                                        htmlFor="profile-address"
+                                        className="text-sm font-medium"
+                                    >
+                                        Address
+                                    </label>
+                                    <Textarea
+                                        id="profile-address"
+                                        value={
+                                            address ?? profile.address ?? ""
+                                        }
+                                        onChange={(event) =>
+                                            setAddress(event.target.value)
+                                        }
+                                        className="min-h-24"
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex justify-end">
+                                <Button
+                                    type="submit"
+                                    disabled={
+                                        updateMutation.isPending ||
+                                        (
+                                            name ??
+                                            profile.name ??
+                                            user?.name ??
+                                            ""
+                                        ).trim().length < 2
+                                    }
+                                >
+                                    {updateMutation.isPending
+                                        ? "Saving..."
+                                        : "Save Changes"}
+                                </Button>
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
+            </div>
         </main>
     );
 }
