@@ -51,12 +51,17 @@ export default function AdminSectionPage() {
     const queryClient = useQueryClient();
     const [userSearch, setUserSearch] = useState("");
     const [sellerStatusFilter, setSellerStatusFilter] = useState("pending");
+    const [listingSearch, setListingSearch] = useState("");
+    const [listingStatusFilter, setListingStatusFilter] = useState("");
+    const [listingSort, setListingSort] = useState("newest");
     const [categoryName, setCategoryName] = useState("");
     const [categoryDescription, setCategoryDescription] = useState("");
     const [categoryImage, setCategoryImage] = useState("");
     const [orderSearch, setOrderSearch] = useState("");
     const [orderStatusFilter, setOrderStatusFilter] = useState("");
     const [paymentStatusFilter, setPaymentStatusFilter] = useState("");
+    const [orderDateFrom, setOrderDateFrom] = useState("");
+    const [orderDateTo, setOrderDateTo] = useState("");
     const [transactionSearch, setTransactionSearch] = useState("");
     const [transactionStatusFilter, setTransactionStatusFilter] = useState("");
     const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
@@ -71,7 +76,22 @@ export default function AdminSectionPage() {
                 : `/admin/${section}`;
 
     const sectionQuery = useQuery({
-        queryKey: ["admin", section, userSearch, sellerStatusFilter],
+        queryKey: [
+            "admin",
+            section,
+            userSearch,
+            sellerStatusFilter,
+            listingSearch,
+            listingStatusFilter,
+            listingSort,
+            orderSearch,
+            orderStatusFilter,
+            paymentStatusFilter,
+            orderDateFrom,
+            orderDateTo,
+            transactionSearch,
+            transactionStatusFilter,
+        ],
         queryFn: async () => {
             const searchParams = new URLSearchParams();
             if (section === "users" && userSearch.trim()) {
@@ -80,10 +100,21 @@ export default function AdminSectionPage() {
             if (section === "sellers" && sellerStatusFilter !== "all") {
                 searchParams.set("status", sellerStatusFilter);
             }
+            if (section === "listings") {
+                if (listingSearch.trim()) {
+                    searchParams.set("search", listingSearch.trim());
+                }
+                if (listingStatusFilter) {
+                    searchParams.set("status", listingStatusFilter);
+                }
+                searchParams.set("sort", listingSort);
+            }
             if (section === "orders") {
                 if (orderSearch.trim()) searchParams.set("search", orderSearch.trim());
                 if (orderStatusFilter) searchParams.set("status", orderStatusFilter);
                 if (paymentStatusFilter) searchParams.set("paymentStatus", paymentStatusFilter);
+                if (orderDateFrom) searchParams.set("from", orderDateFrom);
+                if (orderDateTo) searchParams.set("to", orderDateTo);
             }
             if (section === "transactions") {
                 if (transactionSearch.trim()) searchParams.set("search", transactionSearch.trim());
@@ -100,7 +131,7 @@ export default function AdminSectionPage() {
                 return bffGet<{ users: NamedRecord[] }>(requestEndpoint);
             }
             if (section === "listings") {
-                return bffGet<{ listings: NamedRecord[] }>(endpoint);
+                return bffGet<{ listings: NamedRecord[] }>(requestEndpoint);
             }
             if (section === "categories") {
                 return bffGet<{ categories: NamedRecord[] }>(endpoint);
@@ -283,36 +314,142 @@ export default function AdminSectionPage() {
                     <option value="rejected">Rejected</option>
                 </select>
             )}
-            {section === "orders" && (
-                <div className="grid gap-3 sm:grid-cols-3">
+            {section === "listings" && (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                     <Input
-                        value={orderSearch}
-                        onChange={(event) => setOrderSearch(event.target.value)}
-                        placeholder="Search order ID or user"
-                        aria-label="Search orders"
+                        value={listingSearch}
+                        onChange={(event) =>
+                            setListingSearch(event.target.value)
+                        }
+                        placeholder="Search listing title or description"
+                        aria-label="Search listings"
                     />
                     <select
-                        value={orderStatusFilter}
-                        onChange={(event) => setOrderStatusFilter(event.target.value)}
-                        aria-label="Filter order status"
+                        value={listingStatusFilter}
+                        onChange={(event) =>
+                            setListingStatusFilter(event.target.value)
+                        }
+                        aria-label="Filter listing status"
                         className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
                     >
-                        <option value="">All order statuses</option>
-                        {["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"].map((status) => (
-                            <option key={status} value={status}>{status}</option>
+                        <option value="">All listing statuses</option>
+                        {[
+                            "pending",
+                            "approved",
+                            "rejected",
+                            "sold",
+                            "active",
+                        ].map((status) => (
+                            <option key={status} value={status}>
+                                {status}
+                            </option>
                         ))}
                     </select>
                     <select
-                        value={paymentStatusFilter}
-                        onChange={(event) => setPaymentStatusFilter(event.target.value)}
-                        aria-label="Filter payment status"
+                        value={listingSort}
+                        onChange={(event) =>
+                            setListingSort(event.target.value)
+                        }
+                        aria-label="Sort listings"
                         className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
                     >
-                        <option value="">All payment statuses</option>
-                        {["unpaid", "paid", "failed", "refunded"].map((status) => (
-                            <option key={status} value={status}>{status}</option>
-                        ))}
+                        <option value="newest">Newest</option>
+                        <option value="priceAsc">Price: low to high</option>
+                        <option value="priceDesc">Price: high to low</option>
+                        <option value="popularity">Most popular</option>
                     </select>
+                </div>
+            )}
+            {section === "orders" && (
+                <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+                        Search
+                        <Input
+                            value={orderSearch}
+                            onChange={(event) =>
+                                setOrderSearch(event.target.value)
+                            }
+                            placeholder="Order ID or user"
+                            aria-label="Search orders"
+                            className="h-10"
+                        />
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+                        Order status
+                        <select
+                            value={orderStatusFilter}
+                            onChange={(event) =>
+                                setOrderStatusFilter(event.target.value)
+                            }
+                            aria-label="Filter order status"
+                            className="h-10 rounded-lg border border-border bg-background px-3 text-sm text-foreground"
+                        >
+                            <option value="">All order statuses</option>
+                            {[
+                                "pending",
+                                "confirmed",
+                                "shipped",
+                                "delivered",
+                                "cancelled",
+                                "refunded",
+                            ].map((status) => (
+                                <option key={status} value={status}>
+                                    {status}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+                        Payment status
+                        <select
+                            value={paymentStatusFilter}
+                            onChange={(event) =>
+                                setPaymentStatusFilter(event.target.value)
+                            }
+                            aria-label="Filter payment status"
+                            className="h-10 rounded-lg border border-border bg-background px-3 text-sm text-foreground"
+                        >
+                            <option value="">All payment statuses</option>
+                            {["unpaid", "paid", "failed", "refunded"].map(
+                                (status) => (
+                                    <option key={status} value={status}>
+                                        {status}
+                                    </option>
+                                ),
+                            )}
+                        </select>
+                    </label>
+                    <fieldset className="min-w-0 space-y-1.5">
+                        <legend className="text-xs font-medium text-muted-foreground">
+                            Date range
+                        </legend>
+                        <div className="grid grid-cols-2 gap-2">
+                            <label className="min-w-0 space-y-1 text-[11px] text-muted-foreground">
+                                From
+                                <Input
+                                    type="date"
+                                    value={orderDateFrom}
+                                    onChange={(event) =>
+                                        setOrderDateFrom(event.target.value)
+                                    }
+                                    aria-label="Filter orders from date"
+                                    className="h-10 min-w-0 px-2"
+                                />
+                            </label>
+                            <label className="min-w-0 space-y-1 text-[11px] text-muted-foreground">
+                                To
+                                <Input
+                                    type="date"
+                                    value={orderDateTo}
+                                    onChange={(event) =>
+                                        setOrderDateTo(event.target.value)
+                                    }
+                                    aria-label="Filter orders to date"
+                                    className="h-10 min-w-0 px-2"
+                                />
+                            </label>
+                        </div>
+                    </fieldset>
                 </div>
             )}
             {section === "transactions" && (
