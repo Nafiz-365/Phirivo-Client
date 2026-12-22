@@ -3,13 +3,154 @@
 import { Suspense, useDeferredValue, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+    Sheet,
+    SheetBackdrop,
+    SheetClose,
+    SheetContent,
+    SheetPortal,
+    SheetTrigger,
+} from "@/components/ui/sheet";
 import { ListingCard } from "@/components/common/ListingCard";
 import { ListingCardSkeleton } from "@/components/common/ListingCardSkeleton";
 import { fetchListings, type ListingListResponse } from "@/lib/listings";
 import { fetchCategories, type ApiCategory } from "@/lib/server-api";
+
+function FilterPanel({
+    categories,
+    categoryId,
+    condition,
+    location,
+    minPrice,
+    maxPrice,
+    updateFilter,
+    clearFilters,
+    idPrefix,
+}: {
+    categories?: ApiCategory[];
+    categoryId: string;
+    condition: string;
+    location: string;
+    minPrice: string;
+    maxPrice: string;
+    updateFilter: (name: string, value: string) => void;
+    clearFilters: () => void;
+    idPrefix: string;
+}) {
+    return (
+        <div className="space-y-4">
+            <div className="space-y-1.5">
+                <label
+                    className="text-xs font-semibold"
+                    htmlFor={`${idPrefix}-category`}
+                >
+                    Category
+                </label>
+                <select
+                    id={`${idPrefix}-category`}
+                    value={categoryId}
+                    onChange={(event) =>
+                        updateFilter("categoryId", event.target.value)
+                    }
+                    className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                >
+                    <option value="">All categories</option>
+                    {categories?.map((category) => (
+                        <option key={category._id} value={category._id}>
+                            {category.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className="space-y-1.5">
+                <label
+                    className="text-xs font-semibold"
+                    htmlFor={`${idPrefix}-condition`}
+                >
+                    Condition
+                </label>
+                <select
+                    id={`${idPrefix}-condition`}
+                    value={condition}
+                    onChange={(event) =>
+                        updateFilter("condition", event.target.value)
+                    }
+                    className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                >
+                    <option value="">Any condition</option>
+                    <option value="new">New</option>
+                    <option value="like-new">Like new</option>
+                    <option value="used">Used</option>
+                    <option value="refurbished">Refurbished</option>
+                </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1.5">
+                    <label
+                        className="text-xs font-semibold"
+                        htmlFor={`${idPrefix}-min-price`}
+                    >
+                        Min price
+                    </label>
+                    <Input
+                        id={`${idPrefix}-min-price`}
+                        type="number"
+                        min="0"
+                        value={minPrice}
+                        onChange={(event) =>
+                            updateFilter("minPrice", event.target.value)
+                        }
+                    />
+                </div>
+                <div className="space-y-1.5">
+                    <label
+                        className="text-xs font-semibold"
+                        htmlFor={`${idPrefix}-max-price`}
+                    >
+                        Max price
+                    </label>
+                    <Input
+                        id={`${idPrefix}-max-price`}
+                        type="number"
+                        min="0"
+                        value={maxPrice}
+                        onChange={(event) =>
+                            updateFilter("maxPrice", event.target.value)
+                        }
+                    />
+                </div>
+            </div>
+            <div className="space-y-1.5">
+                <label
+                    className="text-xs font-semibold"
+                    htmlFor={`${idPrefix}-location`}
+                >
+                    Location
+                </label>
+                <Input
+                    id={`${idPrefix}-location`}
+                    value={location}
+                    onChange={(event) =>
+                        updateFilter("location", event.target.value)
+                    }
+                    placeholder="Dhaka"
+                />
+            </div>
+            <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={clearFilters}
+            >
+                Clear filters
+            </Button>
+        </div>
+    );
+}
 
 function BrowseContent() {
     const router = useRouter();
@@ -75,6 +216,17 @@ function BrowseContent() {
     const data = listingsQuery.data as ListingListResponse | undefined;
     const categories =
         categoriesQuery.data as ApiCategory[] | undefined;
+    const activeFilterCount = [
+        categoryId,
+        condition,
+        location,
+        minPrice,
+        maxPrice,
+    ].filter(Boolean).length;
+
+    function clearFilters() {
+        router.push("/browse");
+    }
 
     return (
         <main className="mx-auto min-h-[70vh] max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -93,107 +245,28 @@ function BrowseContent() {
             </div>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
-                <aside className="h-fit rounded-xl border border-border bg-card p-4">
+                <aside className="hidden h-fit rounded-xl border border-border bg-card p-4 lg:block">
                     <div className="flex items-center gap-2 font-display font-medium">
                         <SlidersHorizontal className="size-4" />
                         Filters
                     </div>
-                    <div className="mt-5 space-y-4">
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-semibold" htmlFor="category-filter">
-                                Category
-                            </label>
-                            <select
-                                id="category-filter"
-                                value={categoryId}
-                                onChange={(event) =>
-                                    updateFilter("category", event.target.value)
-                                }
-                                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-                            >
-                                <option value="">All categories</option>
-                                {categories?.map((category) => (
-                                    <option key={category._id} value={category._id}>
-                                        {category.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-semibold" htmlFor="condition-filter">
-                                Condition
-                            </label>
-                            <select
-                                id="condition-filter"
-                                value={condition}
-                                onChange={(event) =>
-                                    updateFilter("condition", event.target.value)
-                                }
-                                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-                            >
-                                <option value="">Any condition</option>
-                                <option value="new">New</option>
-                                <option value="like-new">Like new</option>
-                                <option value="used">Used</option>
-                                <option value="refurbished">Refurbished</option>
-                            </select>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-semibold" htmlFor="min-price">
-                                    Min price
-                                </label>
-                                <Input
-                                    id="min-price"
-                                    type="number"
-                                    min="0"
-                                    value={minPrice}
-                                    onChange={(event) =>
-                                        updateFilter("minPrice", event.target.value)
-                                    }
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-semibold" htmlFor="max-price">
-                                    Max price
-                                </label>
-                                <Input
-                                    id="max-price"
-                                    type="number"
-                                    min="0"
-                                    value={maxPrice}
-                                    onChange={(event) =>
-                                        updateFilter("maxPrice", event.target.value)
-                                    }
-                                />
-                            </div>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-semibold" htmlFor="location-filter">
-                                Location
-                            </label>
-                            <Input
-                                id="location-filter"
-                                value={location}
-                                onChange={(event) =>
-                                    updateFilter("location", event.target.value)
-                                }
-                                placeholder="Dhaka"
-                            />
-                        </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="w-full"
-                            onClick={() => router.push("/browse")}
-                        >
-                            Clear filters
-                        </Button>
+                    <div className="mt-5">
+                        <FilterPanel
+                            categories={categories}
+                            categoryId={categoryId}
+                            condition={condition}
+                            location={location}
+                            minPrice={minPrice}
+                            maxPrice={maxPrice}
+                            updateFilter={updateFilter}
+                            clearFilters={clearFilters}
+                            idPrefix="desktop"
+                        />
                     </div>
                 </aside>
 
                 <div>
-                    <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                         <form onSubmit={submitSearch} className="flex flex-1 gap-2">
                             <div className="relative flex-1">
                                 <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -206,17 +279,76 @@ function BrowseContent() {
                             </div>
                             <Button type="submit">Search</Button>
                         </form>
-                        <select
-                            value={sort}
-                            onChange={(event) => updateFilter("sort", event.target.value)}
-                            aria-label="Sort listings"
-                            className="h-9 rounded-lg border border-border bg-background px-3 text-sm"
-                        >
-                            <option value="newest">Newest</option>
-                            <option value="popularity">Most popular</option>
-                            <option value="priceAsc">Price: low to high</option>
-                            <option value="priceDesc">Price: high to low</option>
-                        </select>
+                        <div className="flex gap-2">
+                            <Sheet>
+                                <SheetTrigger
+                                    render={
+                                        <Button
+                                            variant="outline"
+                                            className="lg:hidden"
+                                        >
+                                            <SlidersHorizontal />
+                                            Filters
+                                            {activeFilterCount > 0 &&
+                                                ` (${activeFilterCount})`}
+                                        </Button>
+                                    }
+                                />
+                                <SheetPortal>
+                                    <SheetBackdrop />
+                                    <SheetContent
+                                        side="left"
+                                        className="w-[min(92vw,22rem)] p-5"
+                                    >
+                                        <DialogPrimitive.Title className="sr-only">
+                                            Listing filters
+                                        </DialogPrimitive.Title>
+                                        <div className="flex items-center justify-between">
+                                            <p className="font-display font-semibold">
+                                                Filters
+                                            </p>
+                                            <SheetClose
+                                                render={
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        aria-label="Close filters"
+                                                    >
+                                                        <X />
+                                                    </Button>
+                                                }
+                                            />
+                                        </div>
+                                        <div className="mt-5">
+                                            <FilterPanel
+                                                categories={categories}
+                                                categoryId={categoryId}
+                                                condition={condition}
+                                                location={location}
+                                                minPrice={minPrice}
+                                                maxPrice={maxPrice}
+                                                updateFilter={updateFilter}
+                                                clearFilters={clearFilters}
+                                                idPrefix="mobile"
+                                            />
+                                        </div>
+                                    </SheetContent>
+                                </SheetPortal>
+                            </Sheet>
+                            <select
+                                value={sort}
+                                onChange={(event) =>
+                                    updateFilter("sort", event.target.value)
+                                }
+                                aria-label="Sort listings"
+                                className="h-9 flex-1 rounded-lg border border-border bg-background px-3 text-sm sm:flex-none"
+                            >
+                                <option value="newest">Newest</option>
+                                <option value="popularity">Most popular</option>
+                                <option value="priceAsc">Price: low to high</option>
+                                <option value="priceDesc">Price: high to low</option>
+                            </select>
+                        </div>
                     </div>
 
                     {listingsQuery.isLoading ? (

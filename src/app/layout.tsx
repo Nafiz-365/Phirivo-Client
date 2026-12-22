@@ -13,6 +13,7 @@ import { Providers } from "./providers";
 import { AuthProvider } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { SiteChrome } from "@/components/common/SiteChrome";
+import { FloatingAssistant } from "@/components/common/FloatingAssistant";
 
 const spaceGrotesk = Space_Grotesk({
     variable: "--font-space-grotesk",
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Providers>
                     <AuthProvider>
                         <SiteChrome>{children}</SiteChrome>
+                        <FloatingAssistant />
                         <Toaster position="top-right" richColors closeButton />
                         <PhirivoLoader />
                     </AuthProvider>

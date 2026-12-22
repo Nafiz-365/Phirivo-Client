@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import {
     ArrowUpRight,
     Bell,
-    Bot,
     ClipboardList,
     CreditCard,
     DollarSign,
@@ -141,13 +140,6 @@ const pendingSellerGroups: DashboardNavGroup[] = [
     },
 ];
 
-const assistantGroup: DashboardNavGroup = {
-    label: "Marketplace",
-    items: [
-        { label: "Phirivo Assistant", href: "/assistant", icon: Bot },
-    ],
-};
-
 function getNavigation(user: SessionUser | null): DashboardNavGroup[] {
     let roleGroups = buyerGroups;
     if (user?.role === "admin") {
@@ -158,7 +150,7 @@ function getNavigation(user: SessionUser | null): DashboardNavGroup[] {
                 ? sellerGroups
                 : pendingSellerGroups;
     }
-    return [assistantGroup, ...roleGroups];
+    return roleGroups;
 }
 
 function getWorkspaceLabel(user: SessionUser | null): string {
@@ -451,29 +443,45 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                                         }
                                     >
                                         <Bell aria-hidden="true" />
-                                        {!!notificationsQuery.data?.unreadCount && (
+                                        {!!notificationsQuery.data
+                                            ?.unreadCount && (
                                             <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent" />
                                         )}
                                     </Button>
                                 }
                             />
                             <DropdownMenuPortal>
-                                <DropdownMenuPositioner align="end" sideOffset={8}>
+                                <DropdownMenuPositioner
+                                    align="end"
+                                    sideOffset={8}
+                                >
                                     <DropdownMenuContent className="w-[min(22rem,calc(100vw-2rem))]">
-                                        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-                                        {notificationsQuery.data?.notifications.length ? (
-                                            notificationsQuery.data.notifications.slice(0, 8).map((notification) => (
-                                                <DropdownMenuItem key={notification._id} disabled>
-                                                    <div className="min-w-0">
-                                                        <p className="truncate text-sm font-semibold">
-                                                            {notification.title}
-                                                        </p>
-                                                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                                            {notification.message}
-                                                        </p>
-                                                    </div>
-                                                </DropdownMenuItem>
-                                            ))
+                                        <DropdownMenuLabel>
+                                            Notifications
+                                        </DropdownMenuLabel>
+                                        {notificationsQuery.data?.notifications
+                                            .length ? (
+                                            notificationsQuery.data.notifications
+                                                .slice(0, 8)
+                                                .map((notification) => (
+                                                    <DropdownMenuItem
+                                                        key={notification._id}
+                                                        disabled
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-sm font-semibold">
+                                                                {
+                                                                    notification.title
+                                                                }
+                                                            </p>
+                                                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                                                {
+                                                                    notification.message
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                    </DropdownMenuItem>
+                                                ))
                                         ) : (
                                             <DropdownMenuItem disabled>
                                                 No notifications yet.
@@ -570,9 +578,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 </header>
 
                 <div className="min-w-0 flex-1">
-                    <div className="mx-auto w-full max-w-[1440px]">
-                        {children}
-                    </div>
+                    <div className="mx-auto w-full max-w-360">{children}</div>
                 </div>
             </div>
         </div>
