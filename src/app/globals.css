@@ -132,6 +132,26 @@
     .hide-scrollbar::-webkit-scrollbar {
         display: none;
     }
+    .animate-marquee {
+        animation: phirivo-marquee 32s linear infinite;
+    }
+    .group\/marquee:hover .animate-marquee {
+        animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .animate-marquee {
+            animation: none;
+        }
+    }
+}
+
+@keyframes phirivo-marquee {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
 }
 
 .dark {

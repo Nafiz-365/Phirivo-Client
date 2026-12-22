@@ -2,6 +2,7 @@
 
 import { MessageSquareText, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -18,40 +19,56 @@ export function FloatingAssistant() {
         <Sheet>
             <SheetTrigger
                 render={
-                    <Button
-                        size="lg"
-                        className="fixed right-5 bottom-5 z-50 h-auto gap-2.5 rounded-full bg-primary py-2 pr-5 pl-2 text-sm font-semibold text-accent shadow-xl shadow-primary/25 hover:bg-primary/95"
+                    <motion.button
+                        type="button"
+                        initial={{ opacity: 0, scale: 0.9, y: 12 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.25 }}
+                        whileHover={{ y: -2, scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                        aria-label="Open Phirivo AI assistant"
+                        className="fixed right-4 bottom-4 z-50 flex cursor-pointer items-center gap-2.5 rounded-full bg-primary p-2 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 ring-1 ring-primary-foreground/15 transition-colors hover:bg-primary/95 sm:right-5 sm:bottom-5 sm:pr-5"
                     >
-                        <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
                             <MessageSquareText
                                 aria-hidden="true"
                                 className="size-4.5"
-                                strokeWidth={1.5}
+                                strokeWidth={1.9}
                             />
                         </span>
-                        Ask Phirivo AI
-                    </Button>
+                        <span className="hidden sm:inline">Ask Phirivo AI</span>
+                    </motion.button>
                 }
             />
             <SheetPortal>
-                <SheetBackdrop />
-                <SheetContent side="right" className="w-[min(92vw,28rem)] p-0">
+                <SheetBackdrop className="bg-black/30 backdrop-blur-[2px]" />
+                <SheetContent
+                    side="right"
+                    className="h-dvh w-full max-w-full border-l border-border p-0 sm:w-[27rem] sm:rounded-l-2xl"
+                >
                     <DialogPrimitive.Title className="sr-only">
-                        Phirivo Assistant
+                        Phirivo AI Assistant
                     </DialogPrimitive.Title>
-                    <SheetClose
-                        render={
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label="Close Phirivo Assistant"
-                                className="absolute top-3 right-3 z-10"
-                            >
-                                <X aria-hidden="true" />
-                            </Button>
+                    <AssistantChat
+                        className="sm:rounded-l-2xl"
+                        closeAction={
+                            <SheetClose
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label="Close Phirivo AI assistant"
+                                        className="size-8 rounded-full text-primary-foreground/85 hover:bg-primary-foreground/15 hover:text-primary-foreground"
+                                    >
+                                        <X
+                                            aria-hidden="true"
+                                            className="size-4"
+                                        />
+                                    </Button>
+                                }
+                            />
                         }
                     />
-                    <AssistantChat className="h-full min-h-0 rounded-none border-0" />
                 </SheetContent>
             </SheetPortal>
         </Sheet>

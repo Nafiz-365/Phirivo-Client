@@ -1,8 +1,8 @@
 "use client";
 
-import { useDeferredValue, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
     LayoutDashboard,
     LogOut,
@@ -11,10 +11,12 @@ import {
     Search,
     Settings,
     ShoppingBag,
+    Store,
     X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { roleRedirectPath } from "@/lib/auth-utils";
+import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,74 +42,70 @@ import {
 import { PhirivoMark } from "./PhirivoMark";
 
 const navLinks = [
-    { label: "Browse listings", href: "/browse" },
+    { label: "Browse", href: "/browse" },
     { label: "Categories", href: "/categories" },
-    { label: "About us", href: "/about" },
+    { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
 ];
 
-function SearchSuggestions({
+function NavbarSearchForm({
     search,
     setSearch,
     submitSearch,
     compact = false,
-    onSuggestion,
 }: {
     search: string;
     setSearch: (value: string) => void;
     submitSearch: (event: FormEvent<HTMLFormElement>) => void;
     compact?: boolean;
-    onSuggestion?: () => void;
 }) {
-    const deferredSearch = useDeferredValue(search);
-    const query = deferredSearch.trim();
-
     return (
         <form
             onSubmit={submitSearch}
-            className={
+            className={cn(
+                "relative flex items-center gap-1.5 rounded-full border border-border bg-muted/60 pl-3 pr-1 transition-colors focus-within:border-primary/40 focus-within:bg-card",
                 compact
-                    ? "relative mt-5 flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-3"
-                    : "relative ml-auto hidden w-full max-w-52 items-center gap-2 rounded-lg border border-border bg-card px-3 xl:flex xl:max-w-60"
-            }
+                    ? "mt-5 h-10 w-full"
+                    : "ml-auto hidden h-9 w-full max-w-52 lg:flex xl:max-w-64",
+            )}
             role="search"
         >
-            <Search className="size-4 shrink-0 text-muted-foreground" />
+            <Search
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground"
+            />
             <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search listings"
+                placeholder="Search listings..."
                 aria-label="Search listings"
-                role="combobox"
-                aria-expanded={query.length >= 2}
-                aria-autocomplete="list"
-                className="h-9 min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
                 autoComplete="off"
+                className="h-8 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm shadow-none focus-visible:ring-0"
             />
-
-            {query.length >= 2 && (
-                <div
-                    role="listbox"
-                    className="absolute left-0 right-0 top-[calc(100%+8px)] z-65 overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+            {search.trim().length > 0 && (
+                <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
-                    <div className="px-3 py-3 text-sm text-muted-foreground">
-                        No suggestions yet
-                    </div>
-                    <Link
-                        href={`/browse?q=${encodeURIComponent(query)}`}
-                        onClick={onSuggestion}
-                        className="block border-t border-border px-3 py-2.5 text-sm font-semibold text-primary hover:bg-muted"
-                    >
-                        View all results
-                    </Link>
-                </div>
+                    <X aria-hidden="true" className="size-3.5" />
+                </button>
             )}
+            <Button
+                type="submit"
+                size="sm"
+                className="h-7 shrink-0 rounded-full px-3 text-xs"
+            >
+                Go
+            </Button>
         </form>
     );
 }
 
 export function Navbar() {
     const router = useRouter();
+    const pathname = usePathname();
     const { user, isAuthenticated, isLoading, logout } = useAuth();
     const [search, setSearch] = useState("");
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -134,136 +132,177 @@ export function Navbar() {
     }
 
     return (
-        <header className="sticky top-0 z-50 border-b border-border bg-background">
-            <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
+            <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
                 <Link
                     href="/"
-                    className="flex shrink-0 items-center gap-2"
+                    className="flex shrink-0 items-center gap-2.5"
                     aria-label="Phirivo home"
                 >
                     <PhirivoMark className="size-9" />
-                    <span className="hidden font-display text-xl font-medium text-primary sm:inline">
+                    <span className="hidden font-display text-xl font-semibold tracking-tight text-primary sm:inline">
                         Phirivo
                     </span>
                 </Link>
 
                 <nav
-                    className="hidden items-center gap-3 xl:flex"
+                    className="ml-2 hidden items-center gap-1 lg:flex"
                     aria-label="Primary navigation"
                 >
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.href}
-                            href={link.href}
-                            className="whitespace-nowrap text-xs font-medium text-muted-foreground transition-colors hover:text-primary xl:text-sm"
-                        >
-                            {link.label}
-                        </Link>
-                    ))}
+                    {navLinks.map((link) => {
+                        const isActive =
+                            pathname === link.href ||
+                            pathname.startsWith(`${link.href}/`);
+                        return (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                aria-current={isActive ? "page" : undefined}
+                                className={cn(
+                                    "whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+                                    isActive
+                                        ? "bg-primary/10 text-primary"
+                                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                                )}
+                            >
+                                {link.label}
+                            </Link>
+                        );
+                    })}
                 </nav>
 
-                <SearchSuggestions
+                <NavbarSearchForm
                     search={search}
                     setSearch={setSearch}
                     submitSearch={submitSearch}
                 />
 
-                <div className="hidden items-center gap-2 xl:flex">
+                <div className="hidden shrink-0 items-center gap-2 lg:flex">
                     {isLoading ? (
                         <div className="size-9 animate-pulse rounded-full bg-muted" />
                     ) : isAuthenticated && user ? (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger
+                        <>
+                            <Button
+                                nativeButton={false}
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full"
                                 render={
-                                    <button
-                                        type="button"
-                                        className="cursor-pointer rounded-full border border-border bg-transparent p-0 transition hover:border-primary/40"
-                                        aria-label="Open account menu"
-                                    >
-                                        <Avatar>
-                                            {user.image ? (
-                                                <AvatarImage src={user.image} alt="" />
-                                            ) : (
-                                                <AvatarFallback>{initials}</AvatarFallback>
-                                            )}
-                                        </Avatar>
-                                    </button>
+                                    <Link
+                                        href={
+                                            user.role === "seller" &&
+                                            user.sellerStatus === "approved"
+                                                ? "/dashboard/seller/listings/create"
+                                                : "/dashboard/user/become-seller"
+                                        }
+                                    />
                                 }
-                            />
-                            <DropdownMenuPortal>
-                                <DropdownMenuPositioner
-                                    align="end"
-                                    sideOffset={8}
-                                >
-                                    <DropdownMenuContent>
-                                        <DropdownMenuLabel>
-                                            <p className="truncate text-sm font-semibold">
-                                                {user.name}
-                                            </p>
-                                            <p className="truncate text-xs text-muted-foreground">
-                                                {user.email}
-                                            </p>
-                                        </DropdownMenuLabel>
-
-                                        <DropdownMenuLink
-                                            href={dashboardHref}
+                            >
+                                <Store aria-hidden="true" className="size-3.5" />
+                                Sell
+                            </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger
+                                    render={
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-full border border-border bg-transparent p-0 transition hover:border-primary/40"
+                                            aria-label="Open account menu"
                                         >
-                                            <LayoutDashboard className="size-4" />
-                                            Dashboard
-                                        </DropdownMenuLink>
+                                            <Avatar>
+                                                {user.image ? (
+                                                    <AvatarImage
+                                                        src={user.image}
+                                                        alt=""
+                                                    />
+                                                ) : (
+                                                    <AvatarFallback>
+                                                        {initials}
+                                                    </AvatarFallback>
+                                                )}
+                                            </Avatar>
+                                        </button>
+                                    }
+                                />
+                                <DropdownMenuPortal>
+                                    <DropdownMenuPositioner
+                                        align="end"
+                                        sideOffset={8}
+                                    >
+                                        <DropdownMenuContent>
+                                            <DropdownMenuLabel>
+                                                <p className="truncate text-sm font-semibold">
+                                                    {user.name}
+                                                </p>
+                                                <p className="truncate text-xs text-muted-foreground">
+                                                    {user.email}
+                                                </p>
+                                            </DropdownMenuLabel>
 
-                                        {user.role === "seller" && user.sellerStatus === "approved" && (
                                             <DropdownMenuLink
-                                                href="/dashboard/seller/listings"
+                                                href={dashboardHref}
                                             >
-                                                <Package className="size-4" />
-                                                My Listings
+                                                <LayoutDashboard className="size-4" />
+                                                Dashboard
                                             </DropdownMenuLink>
-                                        )}
 
-                                        <DropdownMenuLink href="/dashboard/user/orders">
-                                            <ShoppingBag className="size-4" />
-                                            My Orders
-                                        </DropdownMenuLink>
+                                            {user.role === "seller" &&
+                                                user.sellerStatus ===
+                                                    "approved" && (
+                                                    <DropdownMenuLink href="/dashboard/seller/listings">
+                                                        <Package className="size-4" />
+                                                        My Listings
+                                                    </DropdownMenuLink>
+                                                )}
 
-                                        <DropdownMenuLink href="/dashboard/user/profile">
-                                            <Settings className="size-4" />
-                                            Profile Settings
-                                        </DropdownMenuLink>
+                                            <DropdownMenuLink href="/dashboard/user/orders">
+                                                <ShoppingBag className="size-4" />
+                                                My Orders
+                                            </DropdownMenuLink>
 
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem
-                                            onClick={handleLogout}
-                                            className="text-destructive data-highlighted:bg-destructive/10"
-                                        >
-                                            <LogOut className="size-4" />
-                                            Logout
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenuPositioner>
-                            </DropdownMenuPortal>
-                        </DropdownMenu>
+                                            <DropdownMenuLink href="/dashboard/user/profile">
+                                                <Settings className="size-4" />
+                                                Profile Settings
+                                            </DropdownMenuLink>
+
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem
+                                                onClick={handleLogout}
+                                                className="text-destructive data-highlighted:bg-destructive/10"
+                                            >
+                                                <LogOut className="size-4" />
+                                                Logout
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenuPositioner>
+                                </DropdownMenuPortal>
+                            </DropdownMenu>
+                        </>
                     ) : (
                         <>
                             <Button
                                 nativeButton={false}
                                 variant="ghost"
+                                size="sm"
+                                className="rounded-full"
                                 render={<Link href="/login" />}
                             >
                                 Login
                             </Button>
                             <Button
                                 nativeButton={false}
-                                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                                size="sm"
+                                className="rounded-full bg-primary px-4 text-primary-foreground hover:bg-primary/90"
                                 render={<Link href="/register" />}
                             >
-                                Register
+                                Start selling
                             </Button>
                         </>
                     )}
                 </div>
 
-                <div className="ml-auto flex items-center xl:hidden">
+                {/* Mobile & tablet controls */}
+                <div className="ml-auto flex items-center gap-2 lg:hidden">
                     {isAuthenticated && user ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger
@@ -302,30 +341,23 @@ export function Navbar() {
                                                 {user.email}
                                             </p>
                                         </DropdownMenuLabel>
-                                        <DropdownMenuLink
-                                            href={dashboardHref}
-                                        >
+                                        <DropdownMenuLink href={dashboardHref}>
                                             <LayoutDashboard className="size-4" />
                                             Dashboard
                                         </DropdownMenuLink>
                                         {user.role === "seller" &&
-                                            user.sellerStatus === "approved" && (
-                                                <DropdownMenuLink
-                                                    href="/dashboard/seller/listings"
-                                                >
+                                            user.sellerStatus ===
+                                                "approved" && (
+                                                <DropdownMenuLink href="/dashboard/seller/listings">
                                                     <Package className="size-4" />
                                                     My Listings
                                                 </DropdownMenuLink>
                                             )}
-                                        <DropdownMenuLink
-                                            href="/dashboard/user/orders"
-                                        >
+                                        <DropdownMenuLink href="/dashboard/user/orders">
                                             <ShoppingBag className="size-4" />
                                             My Orders
                                         </DropdownMenuLink>
-                                        <DropdownMenuLink
-                                            href="/dashboard/user/profile"
-                                        >
+                                        <DropdownMenuLink href="/dashboard/user/profile">
                                             <Settings className="size-4" />
                                             Profile Settings
                                         </DropdownMenuLink>
@@ -342,100 +374,117 @@ export function Navbar() {
                             </DropdownMenuPortal>
                         </DropdownMenu>
                     ) : null}
-                </div>
 
-                <Sheet
-                    open={mobileOpen}
-                    onOpenChange={setMobileOpen}
-                >
-                    <SheetTrigger
-                        render={
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="ml-2 xl:hidden"
-                                aria-label="Open navigation menu"
-                            >
-                                <Menu />
-                            </Button>
-                        }
-                    />
-                    <SheetPortal>
-                        <SheetBackdrop />
-                        <SheetContent>
-                            <div className="flex items-center justify-between">
-                                <Link
-                                    href="/"
-                                    className="flex items-center gap-2"
-                                    onClick={() => setMobileOpen(false)}
+                    <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                        <SheetTrigger
+                            render={
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Open navigation menu"
                                 >
-                                    <PhirivoMark className="size-9" />
-                                    <span className="font-display text-xl font-medium text-primary">
-                                        Phirivo
-                                    </span>
-                                </Link>
-                                <SheetClose
-                                    render={
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label="Close navigation menu"
-                                        >
-                                            <X />
-                                        </Button>
-                                    }
-                                />
-                            </div>
-
-                            <SearchSuggestions
-                                search={search}
-                                setSearch={setSearch}
-                                submitSearch={submitSearch}
-                                compact
-                                onSuggestion={() => setMobileOpen(false)}
-                            />
-
-                            <nav className="mt-5 flex flex-col" aria-label="Mobile navigation">
-                                {navLinks.map((link) => (
+                                    <Menu />
+                                </Button>
+                            }
+                        />
+                        <SheetPortal>
+                            <SheetBackdrop />
+                            <SheetContent>
+                                <div className="flex items-center justify-between">
                                     <Link
-                                        key={link.href}
-                                        href={link.href}
+                                        href="/"
+                                        className="flex items-center gap-2"
                                         onClick={() => setMobileOpen(false)}
-                                        className="border-b border-border py-3 text-sm font-semibold"
                                     >
-                                        {link.label}
+                                        <PhirivoMark className="size-9" />
+                                        <span className="font-display text-xl font-semibold text-primary">
+                                            Phirivo
+                                        </span>
                                     </Link>
-                                ))}
-                            </nav>
+                                    <SheetClose
+                                        render={
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label="Close navigation menu"
+                                            >
+                                                <X />
+                                            </Button>
+                                        }
+                                    />
+                                </div>
 
-                            <div className="mt-5 space-y-2">
-                                {!isLoading &&
-                                    (!isAuthenticated || !user) &&
-                                        <div className="grid grid-cols-2 gap-2">
+                                <NavbarSearchForm
+                                    search={search}
+                                    setSearch={setSearch}
+                                    submitSearch={submitSearch}
+                                    compact
+                                />
+
+                                <nav
+                                    className="mt-5 flex flex-col"
+                                    aria-label="Mobile navigation"
+                                >
+                                    {navLinks.map((link) => {
+                                        const isActive =
+                                            pathname === link.href ||
+                                            pathname.startsWith(
+                                                `${link.href}/`,
+                                            );
+                                        return (
                                             <Link
-                                                href="/login"
+                                                key={link.href}
+                                                href={link.href}
+                                                aria-current={
+                                                    isActive
+                                                        ? "page"
+                                                        : undefined
+                                                }
                                                 onClick={() =>
                                                     setMobileOpen(false)
                                                 }
-                                                className="flex h-10 items-center justify-center rounded-lg border border-border text-sm font-semibold"
+                                                className={cn(
+                                                    "border-b border-border py-3 text-sm font-semibold transition-colors",
+                                                    isActive
+                                                        ? "text-primary"
+                                                        : "text-foreground hover:text-primary",
+                                                )}
                                             >
-                                                Login
+                                                {link.label}
                                             </Link>
-                                            <Link
-                                                href="/register"
-                                                onClick={() =>
-                                                    setMobileOpen(false)
-                                                }
-                                                className="flex h-10 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
-                                            >
-                                                Register
-                                            </Link>
-                                        </div>
-                                    }
-                            </div>
-                        </SheetContent>
-                    </SheetPortal>
-                </Sheet>
+                                        );
+                                    })}
+                                </nav>
+
+                                <div className="mt-5 space-y-2">
+                                    {!isLoading &&
+                                        (!isAuthenticated || !user) && (
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <Link
+                                                    href="/login"
+                                                    onClick={() =>
+                                                        setMobileOpen(false)
+                                                    }
+                                                    className="flex h-10 items-center justify-center rounded-full border border-border text-sm font-semibold"
+                                                >
+                                                    Login
+                                                </Link>
+                                                <Link
+                                                    href="/register"
+                                                    onClick={() =>
+                                                        setMobileOpen(false)
+                                                    }
+                                                    className="flex h-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                                                >
+                                                    Register
+                                                </Link>
+                                            </div>
+                                        )}
+                                </div>
+                            </SheetContent>
+                        </SheetPortal>
+                    </Sheet>
+                </div>
             </div>
         </header>
     );
