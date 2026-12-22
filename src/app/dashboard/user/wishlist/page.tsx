@@ -52,7 +52,7 @@ export default function WishlistPage() {
                 </Button>
             </div>
             {wishlistQuery.isLoading ? (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                     {Array.from({ length: 3 }).map((_, index) => (
                         <ListingCardSkeleton key={index} />
                     ))}
@@ -64,20 +64,21 @@ export default function WishlistPage() {
                     </CardContent>
                 </Card>
             ) : wishlistQuery.data?.listings.length ? (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                     {wishlistQuery.data.listings.map((listing) => (
-                        <div key={listing._id} className="space-y-3">
+                        <div key={listing._id} className="space-y-2.5">
                             <ListingCard listing={listing} />
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="w-full"
+                                size="sm"
+                                className="w-full rounded-xl"
                                 disabled={removeMutation.isPending}
                                 onClick={() =>
                                     removeMutation.mutate(listing._id)
                                 }
                             >
-                                Remove from wishlist
+                                Remove
                             </Button>
                         </div>
                     ))}

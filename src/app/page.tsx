@@ -470,7 +470,7 @@ export default function Home() {
                     </Reveal>
 
                     {featuredQuery.isLoading ? (
-                        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                             {Array.from({ length: 4 }).map((_, index) => (
                                 <ListingCardSkeleton key={index} />
                             ))}
@@ -485,7 +485,7 @@ export default function Home() {
                             </div>
                         </Reveal>
                     ) : featuredQuery.data?.listings.length ? (
-                        <StaggerContainer className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <StaggerContainer className="mt-7 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                             {featuredQuery.data.listings
                                 .slice(0, 4)
                                 .map((listing) => (
