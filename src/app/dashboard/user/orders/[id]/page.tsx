@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -98,16 +101,52 @@ export default function UserOrderDetailPage() {
 
     if (orderQuery.isLoading) {
         return (
-            <main className="space-y-4 p-6">
-                <Skeleton className="h-10 w-64" />
-                <Skeleton className="h-72 w-full" />
+            <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+                <DashboardPageHeader
+                    eyebrow="Buyer workspace"
+                    title="Order details"
+                    description="Review payment status, delivery updates, and shipping information."
+                />
+                <Skeleton className="h-72 w-full rounded-2xl" />
             </main>
         );
     }
     if (orderQuery.isError || !orderQuery.data?.order) {
         return (
-            <main className="p-8 text-center">
-                <h1 className="font-display text-2xl font-bold">Order unavailable</h1>
+            <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+                <DashboardPageHeader
+                    eyebrow="Buyer workspace"
+                    title="Order unavailable"
+                    description="This order could not be loaded or is no longer available."
+                />
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        nativeButton={false}
+                        variant="outline"
+                        className="h-10 rounded-xl"
+                        render={<Link href="/dashboard/user/orders" />}
+                    >
+                        <ArrowLeft aria-hidden="true" className="size-4" />
+                        Back to orders
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="h-10 rounded-xl"
+                        disabled={orderQuery.isFetching}
+                        onClick={() => void orderQuery.refetch()}
+                    >
+                        <RefreshCw
+                            aria-hidden="true"
+                            className={
+                                orderQuery.isFetching
+                                    ? "size-4 animate-spin"
+                                    : "size-4"
+                            }
+                        />
+                        Try again
+                    </Button>
+                </div>
             </main>
         );
     }
@@ -115,12 +154,22 @@ export default function UserOrderDetailPage() {
     const order = orderQuery.data.order;
     return (
         <main className="space-y-6 p-4 sm:p-6 lg:p-8">
-            <div>
-                <p className="text-sm text-muted-foreground">Order details</p>
-                <h1 className="font-display text-3xl font-bold">
-                    {order.listingTitle}
-                </h1>
-            </div>
+            <DashboardPageHeader
+                eyebrow="Buyer workspace"
+                title={order.listingTitle}
+                description="Review payment status, delivery updates, and shipping information."
+            >
+                <Button
+                    nativeButton={false}
+                    variant="outline"
+                    size="sm"
+                    className="h-10 rounded-xl"
+                    render={<Link href="/dashboard/user/orders" />}
+                >
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    Back to orders
+                </Button>
+            </DashboardPageHeader>
             <div className="grid gap-6 lg:grid-cols-[1fr_0.45fr]">
                 <section className="rounded-xl border border-border bg-card p-5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,27 +58,42 @@ export default function UserProfilePage() {
 
     if (profileQuery.isLoading) {
         return (
-            <main className="mx-auto max-w-2xl space-y-6 p-6">
-                <h1 className="font-display text-3xl font-bold">Profile Settings</h1>
-                <Skeleton className="h-72 w-full" />
+            <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+                <DashboardPageHeader
+                    eyebrow="Account"
+                    title="Profile Settings"
+                    description="Update your personal details and contact information."
+                />
+                <Skeleton className="h-72 w-full rounded-2xl" />
             </main>
         );
     }
 
     if (!profile && profileQuery.isError) {
         return (
-            <main className="mx-auto max-w-2xl space-y-6 p-6">
-                <h1 className="font-display text-3xl font-bold">Profile Settings</h1>
-                <p className="rounded-xl border border-destructive/20 p-5 text-sm text-destructive">
-                    Could not load your profile.
-                </p>
-                <Button
-                    variant="outline"
-                    onClick={() => void profileQuery.refetch()}
-                    disabled={profileQuery.isFetching}
-                >
-                    {profileQuery.isFetching ? "Retrying..." : "Try again"}
-                </Button>
+            <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+                <DashboardPageHeader
+                    eyebrow="Account"
+                    title="Profile Settings"
+                    description="Update your personal details and contact information."
+                />
+                <Card className="rounded-2xl border-destructive/25 bg-destructive/5">
+                    <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-sm text-destructive">
+                            Could not load your profile.
+                        </p>
+                        <Button
+                            variant="outline"
+                            className="h-10 rounded-xl"
+                            onClick={() => void profileQuery.refetch()}
+                            disabled={profileQuery.isFetching}
+                        >
+                            {profileQuery.isFetching
+                                ? "Retrying..."
+                                : "Try again"}
+                        </Button>
+                    </CardContent>
+                </Card>
             </main>
         );
     }
@@ -85,15 +101,11 @@ export default function UserProfilePage() {
 
     return (
         <main className="space-y-6 p-4 sm:p-6 lg:p-8">
-            <div>
-                <p className="text-sm text-muted-foreground">Account</p>
-                <h1 className="font-display text-3xl font-bold">
-                    Profile Settings
-                </h1>
-                <p className="mt-2 text-sm text-muted-foreground">
-                    Update your personal details and contact information.
-                </p>
-            </div>
+            <DashboardPageHeader
+                eyebrow="Account"
+                title="Profile Settings"
+                description="Update your personal details and contact information."
+            />
             <div className="grid gap-6 lg:grid-cols-[minmax(240px,0.65fr)_minmax(0,1.35fr)]">
                 <Card className="h-fit rounded-xl">
                     <CardHeader>
