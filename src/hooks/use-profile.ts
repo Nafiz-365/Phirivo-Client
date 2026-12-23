@@ -22,13 +22,24 @@ export function useUpdateMyProfile() {
 
     return useMutation({
         mutationFn: (patch: ProfilePatch) =>
-            bffPatch<{ success: boolean }>("/users/me", patch),
-        onSuccess: async (_result, patch) => {
+            bffPatch<{ success: boolean; shopSlug?: string }>(
+                "/users/me",
+                patch,
+            ),
+        onSuccess: async (result, patch) => {
             queryClient.setQueryData<{ user: MyProfile }>(
                 profileQueryKey,
                 (current) =>
                     current
-                        ? { user: { ...current.user, ...patch } }
+                        ? {
+                              user: {
+                                  ...current.user,
+                                  ...patch,
+                                  ...(result.shopSlug
+                                      ? { shopSlug: result.shopSlug }
+                                      : {}),
+                              },
+                          }
                         : current,
             );
             void queryClient.invalidateQueries({

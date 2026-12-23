@@ -21,7 +21,7 @@ The project is private and uses npm. Its package scripts are `dev`, `build`, `st
 | `/browse` | Search and filter approved listings. |
 | `/categories` | Category browsing. |
 | `/listings/[id]` | Listing details, seller shop card, and related listings. |
-| `/shops/[slug]` | Public seller storefront with banner, rating summary, and approved listings. |
+| `/shops/[slug]` | Public seller storefront with banner, rating summary, and approved listings. Old seller slugs permanently redirect to the current slug. |
 | `/assistant` | Phirivo AI assistant UI. |
 | `/about`, `/contact`, `/privacy`, `/terms` | Informational and policy pages. |
 | `/login`, `/register` | Authentication entry points. |

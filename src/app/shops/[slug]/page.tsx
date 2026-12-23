@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
     ChevronLeft,
     ChevronRight,
@@ -91,6 +91,26 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
     const data = await getShop(slug, requestedPage);
     if (!data) {
         notFound();
+    }
+
+    const currentShopSlug = data.shop.shopSlug;
+    if (currentShopSlug && currentShopSlug !== slug) {
+        const redirectParams = new URLSearchParams();
+        for (const [key, value] of Object.entries(query)) {
+            if (Array.isArray(value)) {
+                for (const item of value) {
+                    redirectParams.append(key, item);
+                }
+            } else if (typeof value === "string") {
+                redirectParams.set(key, value);
+            }
+        }
+        const queryString = redirectParams.toString();
+        permanentRedirect(
+            `/shops/${encodeURIComponent(currentShopSlug)}${
+                queryString ? `?${queryString}` : ""
+            }`,
+        );
     }
 
     const { shop, listings, total, totalPages } = data;

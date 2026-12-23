@@ -376,8 +376,10 @@ export default function SellerProfilePage() {
                                         </div>
                                         <p className="text-xs leading-5 text-muted-foreground">
                                             Auto-generated from your business
-                                            name. Your shop page is live for
-                                            approved sellers.
+                                            name. If the name is taken, a number
+                                            is added. Changing your business
+                                            name updates the link; old links
+                                            redirect automatically.
                                         </p>
                                     </div>
                                 </div>
