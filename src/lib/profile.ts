@@ -5,6 +5,8 @@ export const PROFILE_LIMITS = {
     addressMax: 500,
     businessNameMax: 120,
     businessDescriptionMax: 2000,
+    shopTaglineMax: 100,
+    shopLocationMax: 100,
 } as const;
 
 export interface MyProfile {
@@ -17,6 +19,10 @@ export interface MyProfile {
     address?: string | null;
     businessName?: string | null;
     businessDescription?: string | null;
+    shopBanner?: string | null;
+    shopTagline?: string | null;
+    shopSlug?: string | null;
+    shopLocation?: string | null;
     role?: string | null;
     sellerStatus?: string | null;
     createdAt?: string | null;
@@ -29,6 +35,9 @@ export interface ProfilePatch {
     address?: string;
     businessName?: string;
     businessDescription?: string;
+    shopBanner?: string;
+    shopTagline?: string;
+    shopLocation?: string;
 }
 
 export function getInitials(value?: string | null, fallback = "P") {

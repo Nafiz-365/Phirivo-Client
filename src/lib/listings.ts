@@ -20,6 +20,11 @@ export interface ListingSeller {
     businessName?: string;
     image?: string | null;
     businessDescription?: string;
+    shopBanner?: string | null;
+    shopTagline?: string | null;
+    shopSlug?: string | null;
+    shopLocation?: string | null;
+    createdAt?: string | null;
 }
 
 export interface Listing {

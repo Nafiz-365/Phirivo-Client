@@ -22,7 +22,7 @@
 
 This refresh is intentional: administrative role, seller-approval, and ban changes should not rely on stale JWT role claims.
 
-The BFF has an explicit public-route allowlist for catalog reads, listing detail, payment webhook forwarding, and assistant chat. Other requests require a session. The Stripe webhook is normally configured to call the API directly; keep raw-body signature verification intact.
+The BFF has an explicit public-route allowlist for catalog reads, listing detail, shop storefronts, payment webhook forwarding, and assistant chat. Other requests require a session. The Stripe webhook is normally configured to call the API directly; keep raw-body signature verification intact.
 
 ## API route groups
 
@@ -30,6 +30,7 @@ The BFF has an explicit public-route allowlist for catalog reads, listing detail
 | --- | --- |
 | `/categories` | Public active-category reads. |
 | `/listings` | Public approved listings; seller listing management; admin moderation and featuring. |
+| `/shops` | Public approved-seller storefronts with safe seller fields, rating summary, and approved listings. |
 | `/seller-applications` | Applicant submission/status/document flow and admin review. |
 | `/orders` | Buyer orders, seller sales, dashboard statistics, and order status transitions. |
 | `/payments` | Buyer checkout initiation and signed Stripe webhook processing. |

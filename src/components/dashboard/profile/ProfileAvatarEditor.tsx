@@ -4,25 +4,13 @@ import { useId, useState, type ChangeEvent } from "react";
 import { Camera, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+    PROFILE_IMAGE_MAX_BYTES,
+    uploadImageFile,
+    validateImageFile,
+} from "@/lib/image-upload";
 import { getInitials } from "@/lib/profile";
 import { cn } from "@/lib/utils";
-
-const ALLOWED_IMAGE_TYPES = new Set([
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-]);
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-
-function validateProfileImage(file: File) {
-    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-        return "Use a JPEG, PNG, or WebP image.";
-    }
-    if (file.size === 0 || file.size > MAX_IMAGE_SIZE) {
-        return "Image must be larger than 0 bytes and no larger than 5 MB.";
-    }
-    return null;
-}
 
 export function ProfileAvatarEditor({
     name,
@@ -67,7 +55,10 @@ export function ProfileAvatarEditor({
         const file = input.files?.[0];
         if (!file) return;
 
-        const validationError = validateProfileImage(file);
+        const validationError = validateImageFile(
+            file,
+            PROFILE_IMAGE_MAX_BYTES,
+        );
         if (validationError) {
             toast.error(validationError);
             input.value = "";
@@ -77,32 +68,7 @@ export function ProfileAvatarEditor({
         setIsUploading(true);
         onUploadingChange?.(true);
         try {
-            const body = new FormData();
-            body.set("image", file);
-            body.set("purpose", "profile");
-            const response = await fetch("/api/upload/image", {
-                method: "POST",
-                body,
-            });
-            const result: unknown = await response.json().catch(() => null);
-            const url =
-                typeof result === "object" &&
-                result !== null &&
-                "url" in result &&
-                typeof result.url === "string"
-                    ? result.url
-                    : null;
-            if (!response.ok || !url) {
-                const message =
-                    typeof result === "object" &&
-                    result !== null &&
-                    "error" in result &&
-                    typeof result.error === "string"
-                        ? result.error
-                        : "Image upload failed.";
-                throw new Error(message);
-            }
-
+            const url = await uploadImageFile(file, "profile");
             onImageChange(url);
             toast.success("Image uploaded. Save changes to apply.");
         } catch (error) {

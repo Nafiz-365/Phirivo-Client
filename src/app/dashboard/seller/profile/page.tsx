@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
     DollarSign,
+    Link2,
     MapPin,
     Package,
     Plus,
@@ -31,6 +32,8 @@ import {
     ProfileErrorState,
     ProfileLoadingState,
 } from "@/components/dashboard/profile/ProfileStates";
+import { ShopBannerEditor } from "@/components/dashboard/profile/ShopBannerEditor";
+import { ShopPromotePanel } from "@/components/dashboard/profile/ShopPromotePanel";
 import { useAuth } from "@/context/AuthContext";
 import {
     useMyProfile,
@@ -45,6 +48,7 @@ import { bffGet } from "@/lib/server-api";
 
 interface SellerStats {
     totalListings: number;
+    listingStatuses?: Array<{ _id: string; count: number }>;
     totalOrders: number;
     totalRevenue: number;
     pendingShipments: number;
@@ -73,6 +77,9 @@ export default function SellerProfilePage() {
         image: profile?.image ?? user?.image ?? "",
         phone: profile?.phone ?? user?.phone ?? "",
         address: profile?.address ?? user?.address ?? "",
+        shopBanner: profile?.shopBanner ?? "",
+        shopTagline: profile?.shopTagline ?? "",
+        shopLocation: profile?.shopLocation ?? "",
     });
 
     const email = profile?.email ?? user?.email ?? "";
@@ -95,8 +102,19 @@ export default function SellerProfilePage() {
         trimmedName.length >= PROFILE_LIMITS.nameMin &&
         trimmedName.length <= PROFILE_LIMITS.nameMax &&
         trimmedBusinessName.length > 0 &&
-        trimmedBusinessName.length <= PROFILE_LIMITS.businessNameMax;
+        trimmedBusinessName.length <= PROFILE_LIMITS.businessNameMax &&
+        draft.values.shopTagline.length <=
+            PROFILE_LIMITS.shopTaglineMax &&
+        draft.values.shopLocation.length <= PROFILE_LIMITS.shopLocationMax;
     const stats = statsQuery.data?.stats;
+    const approvedListings =
+        stats?.listingStatuses?.reduce(
+            (sum, row) =>
+                row._id === "approved" || row._id === "active"
+                    ? sum + row.count
+                    : sum,
+            0,
+        ) ?? 0;
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -113,6 +131,9 @@ export default function SellerProfilePage() {
                 image: draft.values.image,
                 phone: draft.values.phone.trim(),
                 address: draft.values.address.trim(),
+                shopBanner: draft.values.shopBanner,
+                shopTagline: draft.values.shopTagline.trim(),
+                shopLocation: draft.values.shopLocation.trim(),
             },
             {
                 onSuccess: () => {
@@ -172,23 +193,14 @@ export default function SellerProfilePage() {
             ) : (
                 <>
                     <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-xs">
-                        <div className="relative h-20 overflow-hidden bg-primary/10 sm:h-24">
-                            <div
-                                aria-hidden="true"
-                                className="absolute -right-8 -top-10 size-36 rounded-full bg-primary/10 blur-2xl"
-                            />
-                            <div
-                                aria-hidden="true"
-                                className="absolute bottom-0 right-16 size-20 rounded-full bg-accent/20 blur-xl"
-                            />
-                            <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/80 px-2.5 py-1 text-[11px] font-semibold text-primary ring-1 ring-primary/15">
-                                <Store
-                                    aria-hidden="true"
-                                    className="size-3.5"
-                                />
-                                Storefront
-                            </span>
-                        </div>
+                        <ShopBannerEditor
+                            banner={draft.values.shopBanner}
+                            storeName={displayStoreName}
+                            onBannerChange={(url) =>
+                                draft.setField("shopBanner", url)
+                            }
+                            onUploadingChange={setIsUploading}
+                        />
 
                         <CardContent className="relative px-4 pb-5 pt-0 sm:px-5">
                             <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -211,8 +223,9 @@ export default function SellerProfilePage() {
                                         {displayStoreName}
                                     </h2>
                                     <p className="mt-1 line-clamp-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                                        {draft.values.businessDescription.trim() ||
-                                            "Add a short description so buyers know what your store offers."}
+                                        {draft.values.shopTagline.trim() ||
+                                            draft.values.businessDescription.trim() ||
+                                            "Add a short tagline so buyers know what your store offers."}
                                     </p>
                                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                                         <span className="inline-flex items-center gap-1.5">
@@ -222,7 +235,7 @@ export default function SellerProfilePage() {
                                             />
                                             {displayOwnerName}
                                         </span>
-                                        {draft.values.address.trim() && (
+                                        {draft.values.shopLocation.trim() && (
                                             <span className="inline-flex max-w-full items-center gap-1.5">
                                                 <MapPin
                                                     aria-hidden="true"
@@ -231,7 +244,7 @@ export default function SellerProfilePage() {
                                                 <span className="truncate">
                                                     {
                                                         draft.values
-                                                            .address
+                                                            .shopLocation
                                                     }
                                                 </span>
                                             </span>
@@ -258,6 +271,13 @@ export default function SellerProfilePage() {
                                 description="Shown on your storefront and listing pages."
                             >
                                 <div className="space-y-4">
+                                    <p className="rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-xs leading-5 text-muted-foreground">
+                                        Banner tip: use a 1200×400 px (3:1)
+                                        image under 3 MB. Keep key text near
+                                        the center so it stays visible on
+                                        mobile. Logo and banner changes save
+                                        with this profile.
+                                    </p>
                                     <ProfileField
                                         id="seller-business-name"
                                         label="Business name"
@@ -274,6 +294,23 @@ export default function SellerProfilePage() {
                                         }
                                         autoComplete="organization"
                                         placeholder="e.g. Dhaka Electronics"
+                                    />
+                                    <ProfileField
+                                        id="seller-shop-tagline"
+                                        label="Shop tagline"
+                                        value={draft.values.shopTagline}
+                                        onChange={(value) =>
+                                            draft.setField(
+                                                "shopTagline",
+                                                value,
+                                            )
+                                        }
+                                        maxLength={
+                                            PROFILE_LIMITS.shopTaglineMax
+                                        }
+                                        showCount
+                                        placeholder="e.g. Quality electronics at fair prices"
+                                        hint="One short line shown under your shop name."
                                     />
                                     <ProfileField
                                         id="seller-business-description"
@@ -296,10 +333,53 @@ export default function SellerProfilePage() {
                                         hint="Tell buyers what you sell and what makes your store different."
                                         placeholder="What do you sell? Describe your products, sourcing, and what makes your store unique."
                                     />
-                                    <p className="text-xs leading-5 text-muted-foreground">
-                                        Store logo changes save when you save
-                                        this profile.
-                                    </p>
+                                    <ProfileField
+                                        id="seller-shop-location"
+                                        label="Public shop area"
+                                        value={draft.values.shopLocation}
+                                        onChange={(value) =>
+                                            draft.setField(
+                                                "shopLocation",
+                                                value,
+                                            )
+                                        }
+                                        maxLength={
+                                            PROFILE_LIMITS.shopLocationMax
+                                        }
+                                        showCount
+                                        placeholder="e.g. Dhaka, Bangladesh"
+                                        hint="Optional. Shown publicly on your shop page and listing card. Do not enter your full private address."
+                                    />
+                                    <div className="space-y-1.5">
+                                        <p className="text-sm font-medium text-foreground">
+                                            Shop link
+                                        </p>
+                                        <div className="flex h-10 items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-3">
+                                            <Link2
+                                                aria-hidden="true"
+                                                className="size-3.5 shrink-0 text-muted-foreground"
+                                            />
+                                            {profile.shopSlug ? (
+                                                <Link
+                                                    href={`/shops/${profile.shopSlug}`}
+                                                    target="_blank"
+                                                    className="min-w-0 flex-1 truncate font-mono text-xs text-foreground hover:text-primary hover:underline"
+                                                >
+                                                    /shops/{profile.shopSlug}
+                                                </Link>
+                                            ) : (
+                                                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                                                    Generated automatically when
+                                                    you save.
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="text-xs leading-5 text-muted-foreground">
+                                            Auto-generated from your business
+                                            name. Your shop page is live for
+                                            approved sellers.
+                                        </p>
+                                    </div>
                                 </div>
                             </ProfileSection>
 
@@ -373,6 +453,18 @@ export default function SellerProfilePage() {
                         </form>
 
                         <div className="min-w-0 space-y-4">
+                            <ShopPromotePanel
+                                shopSlug={profile.shopSlug}
+                                storeName={displayStoreName}
+                                tagline={draft.values.shopTagline}
+                                description={
+                                    draft.values.businessDescription
+                                }
+                                logo={draft.values.image}
+                                banner={draft.values.shopBanner}
+                                approvedListings={approvedListings}
+                            />
+
                             <ProfileSection
                                 icon={Package}
                                 title="Store performance"

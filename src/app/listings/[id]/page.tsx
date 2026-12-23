@@ -6,15 +6,19 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, MapPin, ShieldCheck, Store } from "lucide-react";
 import Link from "next/link";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ListingCard } from "@/components/common/ListingCard";
 import { fetchListing } from "@/lib/listings";
+import { getInitials } from "@/lib/profile";
 import { bffPost } from "@/lib/server-api";
+import { fetchShop } from "@/lib/shops";
 import { useAuth } from "@/context/AuthContext";
 
 export default function ListingDetailPage() {
@@ -30,6 +34,18 @@ export default function ListingDetailPage() {
         queryFn: () => fetchListing(id),
         enabled: Boolean(id),
     });
+    const listing = listingQuery.data;
+    const shopSlug = listing?.seller?.shopSlug || null;
+    const shopQuery = useQuery({
+        queryKey: ["shops", shopSlug, "related", id],
+        queryFn: () => fetchShop(shopSlug as string, { limit: 8 }),
+        enabled: Boolean(shopSlug),
+        staleTime: 60_000,
+    });
+    const moreFromSeller =
+        shopQuery.data?.listings
+            .filter((item) => item._id !== id)
+            .slice(0, 4) ?? [];
 
     const checkoutMutation = useMutation({
         mutationFn: async () => {
@@ -77,7 +93,7 @@ export default function ListingDetailPage() {
         );
     }
 
-    if (listingQuery.isError || !listingQuery.data) {
+    if (listingQuery.isError || !listing) {
         return (
             <main className="mx-auto max-w-2xl px-4 py-20 text-center">
                 <h1 className="font-display text-3xl font-bold">Listing unavailable</h1>
@@ -95,7 +111,10 @@ export default function ListingDetailPage() {
         );
     }
 
-    const listing = listingQuery.data;
+    const sellerName =
+        listing.seller?.businessName ||
+        listing.seller?.name ||
+        "Phirivo Seller";
 
     return (
         <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -211,12 +230,71 @@ export default function ListingDetailPage() {
                         <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                             Sold by
                         </p>
-                        <p className="mt-2 flex items-center gap-2 font-semibold">
-                            <ShieldCheck className="size-4 text-primary" />
-                            {listing.seller?.businessName ||
-                                listing.seller?.name ||
-                                "Phirivo Seller"}
-                        </p>
+                        <div className="mt-2 rounded-xl border border-border/70 bg-muted/20 p-3">
+                            <div className="flex items-start gap-3">
+                                <Avatar className="size-11 shrink-0 rounded-xl">
+                                    {listing.seller?.image && (
+                                        <AvatarImage
+                                            src={listing.seller.image}
+                                            alt=""
+                                        />
+                                    )}
+                                    <AvatarFallback className="rounded-xl text-sm font-semibold">
+                                        {getInitials(sellerName, "S")}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div className="min-w-0 flex-1">
+                                    <p className="flex items-center gap-1.5 text-sm font-semibold">
+                                        <ShieldCheck
+                                            aria-hidden="true"
+                                            className="size-4 shrink-0 text-primary"
+                                        />
+                                        <span className="truncate">
+                                            {sellerName}
+                                        </span>
+                                    </p>
+                                    {listing.seller?.shopTagline ? (
+                                        <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                                            {listing.seller.shopTagline}
+                                        </p>
+                                    ) : listing.seller
+                                          ?.businessDescription ? (
+                                        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                                            {
+                                                listing.seller
+                                                    .businessDescription
+                                            }
+                                        </p>
+                                    ) : null}
+                                    {listing.seller?.shopLocation && (
+                                        <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                            <MapPin
+                                                aria-hidden="true"
+                                                className="size-3 shrink-0"
+                                            />
+                                            <span className="truncate">
+                                                {listing.seller.shopLocation}
+                                            </span>
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                            {shopSlug && (
+                                <Button
+                                    nativeButton={false}
+                                    variant="outline"
+                                    size="sm"
+                                    className="mt-3 h-9 w-full rounded-xl"
+                                    render={<Link href={`/shops/${shopSlug}`} />}
+                                >
+                                    <Store
+                                        aria-hidden="true"
+                                        className="size-3.5"
+                                    />
+                                    Visit shop
+                                </Button>
+                            )}
+                        </div>
                     </div>
                 </aside>
             </div>
@@ -227,6 +305,36 @@ export default function ListingDetailPage() {
                     {listing.description}
                 </p>
             </section>
+
+            {shopSlug && moreFromSeller.length > 0 && (
+                <section className="mt-10">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                                Same shop
+                            </p>
+                            <h2 className="mt-0.5 font-display text-xl font-semibold">
+                                More from {sellerName}
+                            </h2>
+                        </div>
+                        <Link
+                            href={`/shops/${shopSlug}`}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                        >
+                            Visit shop
+                            <ArrowRight
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
+                        </Link>
+                    </div>
+                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                        {moreFromSeller.map((item) => (
+                            <ListingCard key={item._id} listing={item} />
+                        ))}
+                    </div>
+                </section>
+            )}
         </main>
     );
 }

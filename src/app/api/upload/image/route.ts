@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 export const runtime = "nodejs";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_SHOP_BANNER_SIZE = 3 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
     "image/jpeg",
     "image/png",
@@ -48,15 +49,24 @@ export async function POST(request: NextRequest) {
     if (!(image instanceof File)) {
         return NextResponse.json({ error: "An image file is required." }, { status: 400 });
     }
-    if (purpose !== "profile" && purpose !== "listing") {
+    if (
+        purpose !== "profile" &&
+        purpose !== "listing" &&
+        purpose !== "shop-banner"
+    ) {
         return NextResponse.json({ error: "Invalid image purpose." }, { status: 400 });
     }
     if (
-        purpose === "listing" &&
+        (purpose === "listing" || purpose === "shop-banner") &&
         (session.user.role !== "seller" || session.user.sellerStatus !== "approved")
     ) {
         return NextResponse.json(
-            { error: "Only approved sellers can upload listing images." },
+            {
+                error:
+                    purpose === "shop-banner"
+                        ? "Only approved sellers can upload shop banners."
+                        : "Only approved sellers can upload listing images.",
+            },
             { status: 403 },
         );
     }
@@ -66,9 +76,16 @@ export async function POST(request: NextRequest) {
             { status: 400 },
         );
     }
-    if (image.size === 0 || image.size > MAX_IMAGE_SIZE) {
+    const maxSize =
+        purpose === "shop-banner" ? MAX_SHOP_BANNER_SIZE : MAX_IMAGE_SIZE;
+    if (image.size === 0 || image.size > maxSize) {
         return NextResponse.json(
-            { error: "Image must be larger than 0 bytes and no larger than 5 MB." },
+            {
+                error:
+                    purpose === "shop-banner"
+                        ? "Banner must be larger than 0 bytes and no larger than 3 MB."
+                        : "Image must be larger than 0 bytes and no larger than 5 MB.",
+            },
             { status: 413 },
         );
     }

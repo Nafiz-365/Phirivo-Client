@@ -20,7 +20,8 @@ The project is private and uses npm. Its package scripts are `dev`, `build`, `st
 | `/` | Marketplace landing page, featured listings, categories, and onboarding. |
 | `/browse` | Search and filter approved listings. |
 | `/categories` | Category browsing. |
-| `/listings/[id]` | Listing details and related marketplace interactions. |
+| `/listings/[id]` | Listing details, seller shop card, and related listings. |
+| `/shops/[slug]` | Public seller storefront with banner, rating summary, and approved listings. |
 | `/assistant` | Phirivo AI assistant UI. |
 | `/about`, `/contact`, `/privacy`, `/terms` | Informational and policy pages. |
 | `/login`, `/register` | Authentication entry points. |
@@ -31,7 +32,7 @@ The project is private and uses npm. Its package scripts are `dev`, `build`, `st
 The dashboard route group is wrapped by `src/app/dashboard/layout.tsx` and `src/components/dashboard/DashboardShell.tsx`.
 
 - Buyer: overview, orders, order details, wishlist, reviews, profile, and seller application.
-- Seller: overview, listing management, listing creation/editing, sales, purchases, and seller profile.
+- Seller: overview, listing management, listing creation/editing, sales, purchases, and seller profile with storefront banner and shop promotion tools.
 - Pending/rejected seller: application status.
 - Admin: overview and user, seller, listing, category, order, transaction, and review sections.
 
@@ -43,7 +44,7 @@ The dashboard route group is wrapped by `src/app/dashboard/layout.tsx` and `src/
 | --- | --- |
 | `/api/auth/[...all]` | BetterAuth Next.js adapter. |
 | `/api/backend/[...path]` | Auth-aware BFF proxy to Express. |
-| `/api/upload/image` | Authenticated ImgBB profile/listing image upload. |
+| `/api/upload/image` | Authenticated ImgBB profile, listing, and approved-seller shop banner upload. |
 | `/api/upload/identity-document` | Authenticated private Cloudinary upload. |
 | `/api/admin/seller-applications/[id]/document` | Admin-only private document delivery. |
 
@@ -64,6 +65,7 @@ The session user carries role and seller status. `src/proxy.ts` protects dashboa
 ## Data access
 
 - `src/lib/listings.ts` calls public category/listing endpoints using `NEXT_PUBLIC_API_BASE_URL`.
+- `src/lib/shops.ts` calls the public `/shops/:slug` endpoint for storefronts and listing-detail seller sections.
 - `src/lib/server-api.ts` exposes browser helpers for the `/api/backend` proxy and direct public category reads.
 - Dashboard pages use TanStack Query and backend endpoints; query keys are maintained in `src/lib/query-keys.ts` where shared.
 - Listing form validation is defined in `src/lib/schemas/listing.ts`; the API validates incoming data independently.
@@ -72,7 +74,7 @@ The BFF sends authenticated requests to `API_BASE_URL`, obtains a BetterAuth tok
 
 ## Uploads
 
-- Public profile/listing images use `IMGBB_API_KEY`. The upload route requires a session, restricts MIME types and size, and permits listing uploads only for approved sellers.
+- Public profile, listing, and shop banner images use `IMGBB_API_KEY`. The upload route requires a session, restricts MIME types and size, and permits listing and shop banner uploads only for approved sellers. Shop banners are limited to 3 MB.
 - Seller identity documents use Cloudinary authenticated storage. The API stores a validated reference, not a public document URL. Admin document reads require an admin session and use a short-lived private download URL.
 - Keep ImgBB and Cloudinary credentials server-only. Never prefix these secrets with `NEXT_PUBLIC_`.
 
