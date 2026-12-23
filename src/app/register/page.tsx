@@ -433,6 +433,7 @@ function RegisterContent() {
                                         id="email"
                                         type="email"
                                         autoComplete="email"
+                                        suppressHydrationWarning
                                         value={email}
                                         onChange={(e) =>
                                             setEmail(e.target.value)

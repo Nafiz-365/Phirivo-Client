@@ -254,6 +254,7 @@ export default function ContactPage() {
                                             <Input
                                                 id="contact-email"
                                                 type="email"
+                                                suppressHydrationWarning
                                                 value={email}
                                                 onChange={(event) =>
                                                     setEmail(event.target.value)
