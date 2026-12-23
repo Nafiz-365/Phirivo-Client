@@ -5,6 +5,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
 ]);
 
 export const PROFILE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const LISTING_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 export const SHOP_BANNER_MAX_BYTES = 3 * 1024 * 1024;
 
 export type ImageUploadPurpose = "profile" | "listing" | "shop-banner";
