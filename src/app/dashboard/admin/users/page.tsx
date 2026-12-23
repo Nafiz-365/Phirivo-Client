@@ -468,6 +468,7 @@ export default function AdminUsersPage() {
                             <Input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
+                                suppressHydrationWarning
                                 placeholder="Search by name, email, shop, or phone..."
                                 aria-label="Search users"
                                 className="h-10 rounded-xl pl-9 pr-9"
