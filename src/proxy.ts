@@ -101,6 +101,23 @@ export async function proxy(request: NextRequest) {
         return NextResponse.next();
     }
 
+    // Canonical profile route per role
+    if (
+        pathname === "/dashboard/user/profile" ||
+        pathname === "/dashboard/user/profile/"
+    ) {
+        if (user.role === "admin") {
+            return NextResponse.redirect(
+                new URL("/dashboard/admin/profile", request.url),
+            );
+        }
+        if (user.role === "seller" && user.sellerStatus === "approved") {
+            return NextResponse.redirect(
+                new URL("/dashboard/seller/profile", request.url),
+            );
+        }
+    }
+
     // User routes — any authenticated user (buyer capability)
     if (pathname.startsWith("/dashboard/user")) {
         return NextResponse.next();

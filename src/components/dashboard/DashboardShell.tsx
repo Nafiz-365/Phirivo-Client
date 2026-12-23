@@ -84,6 +84,12 @@ const adminGroups: DashboardNavGroup[] = [
             { label: "Reviews", href: "/dashboard/admin/reviews", icon: MessageSquareText },
         ],
     },
+    {
+        label: "Account",
+        items: [
+            { label: "Profile", href: "/dashboard/admin/profile", icon: UserRound },
+        ],
+    },
 ];
 
 const buyerGroups: DashboardNavGroup[] = [
@@ -164,6 +170,7 @@ function getWorkspaceLabel(user: SessionUser | null): string {
 }
 
 function getProfileHref(user: SessionUser | null): string {
+    if (user?.role === "admin") return "/dashboard/admin/profile";
     return user?.role === "seller" && user.sellerStatus === "approved"
         ? "/dashboard/seller/profile"
         : "/dashboard/user/profile";

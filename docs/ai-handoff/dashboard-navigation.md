@@ -50,6 +50,7 @@ The seller overview also has a primary **Create listing** button linking to `/da
 | Orders | `/dashboard/admin/orders` |
 | Transactions | `/dashboard/admin/transactions` |
 | Reviews | `/dashboard/admin/reviews` |
+| Profile | `/dashboard/admin/profile` |
 
 ## Shell behavior
 
@@ -68,6 +69,7 @@ The seller overview also has a primary **Create listing** button linking to `/da
 - `/dashboard/seller/pending*` requires a seller who is not approved.
 - Other `/dashboard/seller/*` routes require an approved seller.
 - `/dashboard/user/*` requires an authenticated user.
+- `/dashboard/user/profile` redirects approved sellers to `/dashboard/seller/profile` and admins to `/dashboard/admin/profile`. Pending sellers keep the buyer profile.
 - `/dashboard` redirects to the role-appropriate dashboard.
 
 Do not treat role-specific menu visibility as authorization. Preserve proxy and backend checks when changing routes.

@@ -25,12 +25,13 @@ interface AuthContextType {
     isAuthenticated: boolean;
     isLoading: boolean;
     logout: () => Promise<void>;
+    refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const { data: session, isPending } = authClient.useSession();
+    const { data: session, isPending, refetch } = authClient.useSession();
     const router = useRouter();
 
     const rawUser = session?.user as
@@ -73,6 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    const refreshSession = async () => {
+        await refetch();
+    };
+
     return (
         <AuthContext.Provider
             value={{
@@ -80,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 isAuthenticated: !!user,
                 isLoading: isPending,
                 logout,
+                refreshSession,
             }}
         >
             {children}
