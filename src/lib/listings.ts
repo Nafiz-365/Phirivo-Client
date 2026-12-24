@@ -46,6 +46,17 @@ export interface Listing {
     seller?: ListingSeller;
 }
 
+export interface ListingReview {
+    _id: string;
+    orderId?: string;
+    reviewerId?: string;
+    sellerId?: string;
+    listingId?: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+}
+
 export interface ListingListResponse {
     listings: Listing[];
     total: number;
@@ -90,4 +101,18 @@ export async function fetchListing(id: string): Promise<Listing> {
     }
     const data = (await response.json()) as { listing: Listing };
     return data.listing;
+}
+
+export async function fetchListingReviews(
+    id: string,
+): Promise<ListingReview[]> {
+    const response = await fetch(
+        `${API_BASE}/reviews/listing/${encodeURIComponent(id)}`,
+        { cache: "no-store" },
+    );
+    if (!response.ok) {
+        throw new Error("Failed to fetch listing reviews");
+    }
+    const data = (await response.json()) as { reviews?: ListingReview[] };
+    return data.reviews ?? [];
 }
