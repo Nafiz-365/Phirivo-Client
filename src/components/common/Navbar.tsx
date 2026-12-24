@@ -110,6 +110,7 @@ export function Navbar() {
     const { user, isAuthenticated, isLoading, logout } = useAuth();
     const [search, setSearch] = useState("");
     const [mobileOpen, setMobileOpen] = useState(false);
+    const isBrowsePage = pathname === "/browse";
 
     const dashboardHref = user ? roleRedirectPath(user) : "/dashboard";
     const initials =
@@ -172,13 +173,20 @@ export function Navbar() {
                     })}
                 </nav>
 
-                <NavbarSearchForm
-                    search={search}
-                    setSearch={setSearch}
-                    submitSearch={submitSearch}
-                />
+                {!isBrowsePage && (
+                    <NavbarSearchForm
+                        search={search}
+                        setSearch={setSearch}
+                        submitSearch={submitSearch}
+                    />
+                )}
 
-                <div className="hidden shrink-0 items-center gap-2 lg:flex">
+                <div
+                    className={cn(
+                        "hidden shrink-0 items-center gap-2 lg:flex",
+                        isBrowsePage && "ml-auto",
+                    )}
+                >
                     {isLoading ? (
                         <div className="size-9 animate-pulse rounded-full bg-muted" />
                     ) : isAuthenticated && user ? (
@@ -419,12 +427,14 @@ export function Navbar() {
                                     />
                                 </div>
 
-                                <NavbarSearchForm
-                                    search={search}
-                                    setSearch={setSearch}
-                                    submitSearch={submitSearch}
-                                    compact
-                                />
+                                {!isBrowsePage && (
+                                    <NavbarSearchForm
+                                        search={search}
+                                        setSearch={setSearch}
+                                        submitSearch={submitSearch}
+                                        compact
+                                    />
+                                )}
 
                                 <nav
                                     className="mt-5 flex flex-col"
