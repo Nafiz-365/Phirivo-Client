@@ -22,18 +22,13 @@ import {
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { toast } from "sonner";
+import { CopyableValueRow } from "@/components/dashboard/CopyableValueRow";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
+import { SidebarPanel } from "@/components/dashboard/SidebarPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-    Sheet,
-    SheetBackdrop,
-    SheetClose,
-    SheetContent,
-    SheetPortal,
-} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { bffDelete, bffGet, bffPatch, bffPost } from "@/lib/server-api";
@@ -323,7 +318,6 @@ export default function AdminCategoriesPage() {
                 variables.id ? "Category updated." : "Category created.",
             );
             setSheetOpen(false);
-            setEditingCategory(null);
             void queryClient.invalidateQueries({
                 queryKey: ["admin", "categories"],
             });
@@ -1059,56 +1053,100 @@ export default function AdminCategoriesPage() {
                 )}
 
                 {/* Create / Edit Category Sheet */}
-                <Sheet
+                <SidebarPanel
                     open={sheetOpen}
                     onOpenChange={(open) => {
-                        if (!open && !saveMutation.isPending) {
+                        if (open) {
+                            setSheetOpen(true);
+                        } else if (!saveMutation.isPending) {
                             setSheetOpen(false);
                         }
                     }}
-                >
-                    <SheetPortal>
-                        <SheetBackdrop className="bg-black/35 backdrop-blur-[2px]" />
-                        <SheetContent
-                            side="right"
-                            className="flex h-dvh w-full max-w-full flex-col border-l border-border p-0 sm:w-[30rem]"
-                        >
-                            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
-                                <div className="min-w-0">
-                                    <DialogPrimitive.Title className="font-display text-lg font-bold">
-                                        {editingCategory
-                                            ? "Edit category"
-                                            : "New category"}
-                                    </DialogPrimitive.Title>
-                                    <DialogPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
-                                        {editingCategory
-                                            ? "Update details and visibility."
-                                            : "Add a category for marketplace listings."}
-                                    </DialogPrimitive.Description>
-                                </div>
-                                <SheetClose
-                                    render={
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label="Close category drawer"
-                                            className="size-8 shrink-0 rounded-full"
-                                        >
-                                            <X
-                                                aria-hidden="true"
-                                                className="size-4"
-                                            />
-                                        </Button>
-                                    }
-                                />
-                            </div>
-
-                            <form
-                                id="admin-category-form"
-                                onSubmit={handleSubmit}
-                                className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-muted/15 p-5"
+                    onOpenChangeComplete={(open) => {
+                        if (!open) setEditingCategory(null);
+                    }}
+                    title={editingCategory ? "Edit category" : "New category"}
+                    description={
+                        editingCategory
+                            ? "Update details and visibility."
+                            : "Add a category for marketplace listings."
+                    }
+                    icon={<Tag aria-hidden="true" className="size-5" />}
+                    closeLabel="Close category drawer"
+                    closeDisabled={saveMutation.isPending}
+                    footer={
+                        <div className="flex w-full gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="h-10 flex-1 rounded-xl"
+                                disabled={saveMutation.isPending}
+                                onClick={() => setSheetOpen(false)}
                             >
-                                {/* Live image preview */}
+                                Cancel
+                            </Button>
+                            <Button
+                                type="submit"
+                                form="admin-category-form"
+                                className="h-10 flex-1 rounded-xl font-semibold"
+                                disabled={
+                                    saveMutation.isPending ||
+                                    name.trim().length < 2
+                                }
+                            >
+                                {saveMutation.isPending && (
+                                    <RefreshCw
+                                        aria-hidden="true"
+                                        className="size-4 animate-spin"
+                                    />
+                                )}
+                                {saveMutation.isPending
+                                    ? "Saving..."
+                                    : editingCategory
+                                      ? "Save changes"
+                                      : "Create category"}
+                            </Button>
+                        </div>
+                    }
+                >
+                    <form
+                        id="admin-category-form"
+                        onSubmit={handleSubmit}
+                        className="space-y-5"
+                    >
+                        {editingCategory && (
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Category metadata
+                                </h3>
+                                <Card className="rounded-2xl py-0 text-xs shadow-xs">
+                                    <CardContent className="p-4">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="flex items-center gap-1.5 text-muted-foreground">
+                                                <CalendarDays
+                                                    aria-hidden="true"
+                                                    className="size-3.5"
+                                                />
+                                                Created
+                                            </span>
+                                            <span className="text-right font-medium text-foreground">
+                                                {formatDate(
+                                                    editingCategory.createdAt,
+                                                )}
+                                            </span>
+                                        </div>
+                                        <div className="mt-3 border-t border-border/70 pt-3">
+                                            <CopyableValueRow
+                                                label="Category ID"
+                                                value={editingCategory._id}
+                                            />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </section>
+                        )}
+
+                        {/* Live image preview */}
                                 <div className="overflow-hidden rounded-2xl border border-border bg-muted shadow-xs">
                                     {showImagePreview ? (
                                         // eslint-disable-next-line @next/next/no-img-element
@@ -1246,43 +1284,8 @@ export default function AdminCategoriesPage() {
                                         />
                                     </button>
                                 </div>
-                            </form>
-
-                            <div className="flex shrink-0 gap-2 border-t border-border bg-card px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="h-10 flex-1 rounded-xl"
-                                    disabled={saveMutation.isPending}
-                                    onClick={() => setSheetOpen(false)}
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    type="submit"
-                                    form="admin-category-form"
-                                    className="h-10 flex-1 rounded-xl font-semibold"
-                                    disabled={
-                                        saveMutation.isPending ||
-                                        name.trim().length < 2
-                                    }
-                                >
-                                    {saveMutation.isPending && (
-                                        <RefreshCw
-                                            aria-hidden="true"
-                                            className="size-4 animate-spin"
-                                        />
-                                    )}
-                                    {saveMutation.isPending
-                                        ? "Saving..."
-                                        : editingCategory
-                                          ? "Save changes"
-                                          : "Create category"}
-                                </Button>
-                            </div>
-                        </SheetContent>
-                    </SheetPortal>
-                </Sheet>
+                    </form>
+                </SidebarPanel>
 
                 {/* Delete confirmation modal */}
                 <DialogPrimitive.Root

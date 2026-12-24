@@ -28,18 +28,16 @@ import {
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { toast } from "sonner";
+import { CopyableValueRow } from "@/components/dashboard/CopyableValueRow";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
+import {
+    SidebarPanel,
+    useSidebarSelection,
+} from "@/components/dashboard/SidebarPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-    Sheet,
-    SheetBackdrop,
-    SheetClose,
-    SheetContent,
-    SheetPortal,
-} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet, bffPatch } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
@@ -399,7 +397,8 @@ export default function AdminOrdersPage() {
     const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
     const [dateFrom, setDateFrom] = useState("");
     const [dateTo, setDateTo] = useState("");
-    const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
+    const sidebar = useSidebarSelection<AdminOrder>();
+    const selectedOrder = sidebar.item;
     const [pendingRefund, setPendingRefund] = useState<AdminOrder | null>(null);
 
     const ordersQuery = useQuery({
@@ -413,7 +412,7 @@ export default function AdminOrdersPage() {
         onSuccess: (_data, orderId) => {
             toast.success("Order refunded via Stripe.");
             setPendingRefund(null);
-            setSelectedOrder((current) =>
+            sidebar.setItem((current) =>
                 current && current._id === orderId
                     ? {
                           ...current,
@@ -989,7 +988,7 @@ export default function AdminOrdersPage() {
                                                     <tr
                                                         key={order._id}
                                                         onClick={() =>
-                                                            setSelectedOrder(
+                                                            sidebar.openWith(
                                                                 order,
                                                             )
                                                         }
@@ -1072,7 +1071,7 @@ export default function AdminOrdersPage() {
                                                                     variant="outline"
                                                                     className="h-8 rounded-lg"
                                                                     onClick={() =>
-                                                                        setSelectedOrder(
+                                                                        sidebar.openWith(
                                                                             order,
                                                                         )
                                                                     }
@@ -1168,7 +1167,7 @@ export default function AdminOrdersPage() {
                                                     variant="outline"
                                                     className="h-9 w-full rounded-xl"
                                                     onClick={() =>
-                                                        setSelectedOrder(order)
+                                                        sidebar.openWith(order)
                                                     }
                                                 >
                                                     <Eye
@@ -1187,275 +1186,214 @@ export default function AdminOrdersPage() {
                 )}
 
                 {/* Order Details Sheet */}
-                <Sheet
-                    open={Boolean(selectedOrder)}
-                    onOpenChange={(open) => {
-                        if (!open) setSelectedOrder(null);
-                    }}
+                <SidebarPanel
+                    open={sidebar.open}
+                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChangeComplete={sidebar.handleOpenChangeComplete}
+                    title="Order details"
+                    description={
+                        selectedOrder
+                            ? `Order ${shortId(selectedOrder._id)} · ${formatDate(selectedOrder.createdAt)}`
+                            : "Order summary and shipping details."
+                    }
+                    icon={<ShoppingBag aria-hidden="true" className="size-5" />}
+                    closeLabel="Close order drawer"
+                    footer={
+                        selectedOrder ? (
+                            selectedOrder.paymentStatus === "paid" ? (
+                                <Button
+                                    variant="destructive"
+                                    className="h-10 w-full rounded-xl font-semibold"
+                                    disabled={refundMutation.isPending}
+                                    onClick={() =>
+                                        setPendingRefund(selectedOrder)
+                                    }
+                                >
+                                    <Undo2
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
+                                    Refund via Stripe
+                                </Button>
+                            ) : (
+                                <p className="text-center text-xs leading-5 text-muted-foreground">
+                                    {selectedOrder.paymentStatus ===
+                                    "refunded"
+                                        ? "This order has already been refunded."
+                                        : "Only paid orders can be refunded through Stripe."}
+                                </p>
+                            )
+                        ) : undefined
+                    }
                 >
-                    <SheetPortal>
-                        <SheetBackdrop className="bg-black/35 backdrop-blur-[2px]" />
-                        <SheetContent
-                            side="right"
-                            className="flex h-dvh w-full max-w-full flex-col border-l border-border p-0 sm:w-[32rem]"
-                        >
-                            {selectedOrder && (
-                                <>
-                                    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
-                                        <div className="min-w-0">
-                                            <DialogPrimitive.Title className="font-display text-lg font-bold">
-                                                Order details
-                                            </DialogPrimitive.Title>
-                                            <DialogPrimitive.Description className="mt-0.5 font-mono text-xs text-muted-foreground">
-                                                {shortId(selectedOrder._id)}
-                                            </DialogPrimitive.Description>
-                                        </div>
-                                        <SheetClose
-                                            render={
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    aria-label="Close order drawer"
-                                                    className="size-8 shrink-0 rounded-full"
-                                                >
-                                                    <X
-                                                        aria-hidden="true"
-                                                        className="size-4"
-                                                    />
-                                                </Button>
+                    {selectedOrder && (
+                        <>
+                            <Card className="rounded-2xl py-0 shadow-xs">
+                                <CardContent className="p-4">
+                                    <div className="flex gap-3.5">
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={
+                                                selectedOrder.listingImage ||
+                                                FALLBACK_IMAGE
                                             }
+                                            alt=""
+                                            className="size-20 shrink-0 rounded-xl border border-border bg-muted object-cover"
                                         />
+                                        <div className="min-w-0 flex-1">
+                                            <p className="line-clamp-2 font-display text-base leading-snug font-bold text-foreground">
+                                                {selectedOrder.listingTitle ||
+                                                    "Order item"}
+                                            </p>
+                                            <p className="mt-1 font-display text-xl font-bold text-primary tabular-nums">
+                                                {formatPrice(
+                                                    selectedOrder.amount,
+                                                )}
+                                            </p>
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                Placed{" "}
+                                                {formatDate(
+                                                    selectedOrder.createdAt,
+                                                )}
+                                            </p>
+                                        </div>
                                     </div>
+                                </CardContent>
+                            </Card>
 
-                                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-muted/15 p-5">
-                                        {/* Item summary */}
-                                        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                            <div className="flex gap-3.5">
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img
-                                                    src={
-                                                        selectedOrder.listingImage ||
-                                                        FALLBACK_IMAGE
-                                                    }
-                                                    alt=""
-                                                    className="size-20 shrink-0 rounded-xl border border-border bg-muted object-cover"
-                                                />
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="line-clamp-2 font-display text-base leading-snug font-bold text-foreground">
-                                                        {selectedOrder.listingTitle ||
-                                                            "Order item"}
-                                                    </p>
-                                                    <p className="mt-1 font-display text-xl font-bold text-primary tabular-nums">
-                                                        {formatPrice(
-                                                            selectedOrder.amount,
-                                                        )}
-                                                    </p>
-                                                    <p className="mt-1 text-xs text-muted-foreground">
-                                                        Placed{" "}
-                                                        {formatDate(
-                                                            selectedOrder.createdAt,
-                                                        )}
-                                                    </p>
-                                                </div>
+                            <Card className="rounded-2xl py-0 shadow-xs">
+                                <CardContent className="grid grid-cols-2 gap-3 p-4">
+                                    <div className="space-y-1.5">
+                                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                            Fulfillment
+                                        </p>
+                                        {renderOrderStatusBadge(
+                                            selectedOrder.status,
+                                        )}
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                            Payment
+                                        </p>
+                                        {renderPaymentBadge(
+                                            selectedOrder.paymentStatus,
+                                        )}
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <section className="space-y-2">
+                                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    <MapPin
+                                        aria-hidden="true"
+                                        className="size-3.5"
+                                    />
+                                    Shipping information
+                                </h3>
+                                <Card className="rounded-2xl py-0 text-sm shadow-xs">
+                                    <CardContent className="space-y-3 p-4">
+                                        <div className="flex items-start gap-2.5">
+                                            <User
+                                                aria-hidden="true"
+                                                className="mt-0.5 size-4 shrink-0 text-primary"
+                                            />
+                                            <div className="min-w-0">
+                                                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                    Recipient
+                                                </p>
+                                                <p className="mt-0.5 font-medium text-foreground">
+                                                    {selectedOrder
+                                                        .shippingAddress
+                                                        ?.name || "—"}
+                                                </p>
                                             </div>
                                         </div>
-
-                                        {/* Statuses */}
-                                        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                            <div className="space-y-1.5">
+                                        <div className="flex items-start gap-2.5 border-t border-border/70 pt-3">
+                                            <Phone
+                                                aria-hidden="true"
+                                                className="mt-0.5 size-4 shrink-0 text-primary"
+                                            />
+                                            <div className="min-w-0">
                                                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    Fulfillment
+                                                    Phone
                                                 </p>
-                                                {renderOrderStatusBadge(
-                                                    selectedOrder.status,
-                                                )}
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    Payment
+                                                <p className="mt-0.5 font-medium text-foreground">
+                                                    {selectedOrder
+                                                        .shippingAddress
+                                                        ?.phone || "—"}
                                                 </p>
-                                                {renderPaymentBadge(
-                                                    selectedOrder.paymentStatus,
-                                                )}
                                             </div>
                                         </div>
+                                        <div className="flex items-start gap-2.5 border-t border-border/70 pt-3">
+                                            <MapPin
+                                                aria-hidden="true"
+                                                className="mt-0.5 size-4 shrink-0 text-primary"
+                                            />
+                                            <div className="min-w-0">
+                                                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                    Address
+                                                </p>
+                                                <p className="mt-0.5 leading-6 text-foreground">
+                                                    {selectedOrder
+                                                        .shippingAddress
+                                                        ?.address || "—"}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </section>
 
-                                        {/* Shipping details */}
-                                        <div className="space-y-2">
-                                            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                <MapPin
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Order metadata
+                                </h3>
+                                <Card className="rounded-2xl py-0 text-xs shadow-xs">
+                                    <CardContent className="p-4">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="flex items-center gap-1.5 text-muted-foreground">
+                                                <CalendarDays
                                                     aria-hidden="true"
                                                     className="size-3.5"
                                                 />
-                                                Shipping information
-                                            </h3>
-                                            <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-sm shadow-xs">
-                                                <div className="flex items-start gap-2.5">
-                                                    <User
-                                                        aria-hidden="true"
-                                                        className="mt-0.5 size-4 shrink-0 text-primary"
-                                                    />
-                                                    <div className="min-w-0">
-                                                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                            Recipient
-                                                        </p>
-                                                        <p className="mt-0.5 font-medium text-foreground">
-                                                            {selectedOrder
-                                                                .shippingAddress
-                                                                ?.name || "—"}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-start gap-2.5 border-t border-border/70 pt-3">
-                                                    <Phone
-                                                        aria-hidden="true"
-                                                        className="mt-0.5 size-4 shrink-0 text-primary"
-                                                    />
-                                                    <div className="min-w-0">
-                                                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                            Phone
-                                                        </p>
-                                                        <p className="mt-0.5 font-medium text-foreground">
-                                                            {selectedOrder
-                                                                .shippingAddress
-                                                                ?.phone || "—"}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-start gap-2.5 border-t border-border/70 pt-3">
-                                                    <MapPin
-                                                        aria-hidden="true"
-                                                        className="mt-0.5 size-4 shrink-0 text-primary"
-                                                    />
-                                                    <div className="min-w-0">
-                                                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                            Address
-                                                        </p>
-                                                        <p className="mt-0.5 leading-6 text-foreground">
-                                                            {selectedOrder
-                                                                .shippingAddress
-                                                                ?.address || "—"}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                                Placed
+                                            </span>
+                                            <span className="text-right font-medium text-foreground">
+                                                {formatDateTime(
+                                                    selectedOrder.createdAt,
+                                                )}
+                                            </span>
                                         </div>
-
-                                        {/* Timeline & IDs */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Order metadata
-                                            </h3>
-                                            <div className="space-y-2.5 rounded-2xl border border-border bg-card p-4 text-xs shadow-xs">
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="flex items-center gap-1.5 text-muted-foreground">
-                                                        <CalendarDays
-                                                            aria-hidden="true"
-                                                            className="size-3.5"
-                                                        />
-                                                        Placed
-                                                    </span>
-                                                    <span className="text-right font-medium text-foreground">
-                                                        {formatDateTime(
-                                                            selectedOrder.createdAt,
-                                                        )}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="text-muted-foreground">
-                                                        Updated
-                                                    </span>
-                                                    <span className="text-right font-medium text-foreground">
-                                                        {formatDateTime(
-                                                            selectedOrder.updatedAt,
-                                                        )}
-                                                    </span>
-                                                </div>
-                                                <div className="space-y-2.5 border-t border-border pt-2.5">
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="shrink-0 text-muted-foreground">
-                                                            Order ID
-                                                        </span>
-                                                        <span
-                                                            title={
-                                                                selectedOrder._id
-                                                            }
-                                                            className="truncate font-mono text-foreground"
-                                                        >
-                                                            {
-                                                                selectedOrder._id
-                                                            }
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="shrink-0 text-muted-foreground">
-                                                            Buyer ID
-                                                        </span>
-                                                        <span
-                                                            title={
-                                                                selectedOrder.buyerId
-                                                            }
-                                                            className="truncate font-mono text-foreground"
-                                                        >
-                                                            {selectedOrder.buyerId ||
-                                                                "—"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="shrink-0 text-muted-foreground">
-                                                            Seller ID
-                                                        </span>
-                                                        <span
-                                                            title={
-                                                                selectedOrder.sellerId
-                                                            }
-                                                            className="truncate font-mono text-foreground"
-                                                        >
-                                                            {selectedOrder.sellerId ||
-                                                                "—"}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                        <div className="mt-2.5 flex items-center justify-between gap-3">
+                                            <span className="text-muted-foreground">
+                                                Updated
+                                            </span>
+                                            <span className="text-right font-medium text-foreground">
+                                                {formatDateTime(
+                                                    selectedOrder.updatedAt,
+                                                )}
+                                            </span>
                                         </div>
-                                    </div>
-
-                                    {/* Sticky refund footer */}
-                                    <div className="shrink-0 border-t border-border bg-card px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                                        {selectedOrder.paymentStatus ===
-                                        "paid" ? (
-                                            <Button
-                                                variant="destructive"
-                                                className="h-10 w-full rounded-xl font-semibold"
-                                                disabled={
-                                                    refundMutation.isPending
-                                                }
-                                                onClick={() =>
-                                                    setPendingRefund(
-                                                        selectedOrder,
-                                                    )
-                                                }
-                                            >
-                                                <Undo2
-                                                    aria-hidden="true"
-                                                    className="size-4"
-                                                />
-                                                Refund via Stripe
-                                            </Button>
-                                        ) : (
-                                            <p className="text-center text-xs leading-5 text-muted-foreground">
-                                                {selectedOrder.paymentStatus ===
-                                                "refunded"
-                                                    ? "This order has already been refunded."
-                                                    : "Only paid orders can be refunded through Stripe."}
-                                            </p>
-                                        )}
-                                    </div>
-                                </>
-                            )}
-                        </SheetContent>
-                    </SheetPortal>
-                </Sheet>
+                                        <div className="mt-3 space-y-3 border-t border-border/70 pt-3">
+                                            <CopyableValueRow
+                                                label="Order ID"
+                                                value={selectedOrder._id}
+                                            />
+                                            <CopyableValueRow
+                                                label="Buyer ID"
+                                                value={selectedOrder.buyerId}
+                                            />
+                                            <CopyableValueRow
+                                                label="Seller ID"
+                                                value={selectedOrder.sellerId}
+                                            />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </section>
+                        </>
+                    )}
+                </SidebarPanel>
 
                 {/* Refund confirmation modal */}
                 <DialogPrimitive.Root

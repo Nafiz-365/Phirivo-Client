@@ -26,18 +26,16 @@ import {
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { toast } from "sonner";
+import { CopyableValueRow } from "@/components/dashboard/CopyableValueRow";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
+import {
+    SidebarPanel,
+    useSidebarSelection,
+} from "@/components/dashboard/SidebarPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-    Sheet,
-    SheetBackdrop,
-    SheetClose,
-    SheetContent,
-    SheetPortal,
-} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet, bffPatch } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
@@ -294,9 +292,8 @@ export default function AdminSellersPage() {
     const queryClient = useQueryClient();
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-    const [selectedApp, setSelectedApp] = useState<SellerApplication | null>(
-        null,
-    );
+    const sidebar = useSidebarSelection<SellerApplication>();
+    const selectedApp = sidebar.item;
     const [pendingDecision, setPendingDecision] =
         useState<PendingDecision | null>(null);
 
@@ -329,7 +326,7 @@ export default function AdminSellersPage() {
             };
             toast.success(labels[variables.kind]);
             setPendingDecision(null);
-            setSelectedApp((current) => {
+            sidebar.setItem((current) => {
                 if (!current || current._id !== variables.application._id) {
                     return current;
                 }
@@ -812,7 +809,7 @@ export default function AdminSellersPage() {
                                                     <tr
                                                         key={app._id}
                                                         onClick={() =>
-                                                            setSelectedApp(app)
+                                                            sidebar.openWith(app)
                                                         }
                                                         className="cursor-pointer transition-colors hover:bg-muted/30 focus-within:bg-muted/20"
                                                     >
@@ -891,7 +888,7 @@ export default function AdminSellersPage() {
                                                                     }
                                                                     className="h-8 rounded-lg"
                                                                     onClick={() =>
-                                                                        setSelectedApp(
+                                                                        sidebar.openWith(
                                                                             app,
                                                                         )
                                                                     }
@@ -976,7 +973,7 @@ export default function AdminSellersPage() {
                                                     }
                                                     className="h-9 w-full rounded-xl"
                                                     onClick={() =>
-                                                        setSelectedApp(app)
+                                                        sidebar.openWith(app)
                                                     }
                                                 >
                                                     <Eye
@@ -995,304 +992,274 @@ export default function AdminSellersPage() {
                 )}
 
                 {/* Seller Application Review Sheet */}
-                <Sheet
-                    open={Boolean(selectedApp)}
-                    onOpenChange={(open) => {
-                        if (!open) setSelectedApp(null);
-                    }}
-                >
-                    <SheetPortal>
-                        <SheetBackdrop className="bg-black/35 backdrop-blur-[2px]" />
-                        <SheetContent
-                            side="right"
-                            className="flex h-dvh w-full max-w-full flex-col border-l border-border p-0 sm:w-[32rem]"
-                        >
-                            {selectedApp && (
-                                <>
-                                    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
-                                        <div className="min-w-0">
-                                            <DialogPrimitive.Title className="truncate font-display text-lg font-bold">
-                                                Application review
-                                            </DialogPrimitive.Title>
-                                            <DialogPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
-                                                Verify business details and
-                                                identity document before
-                                                deciding.
-                                            </DialogPrimitive.Description>
-                                        </div>
-                                        <SheetClose
-                                            render={
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    aria-label="Close review drawer"
-                                                    className="size-8 shrink-0 rounded-full"
-                                                >
-                                                    <X
-                                                        aria-hidden="true"
-                                                        className="size-4"
-                                                    />
-                                                </Button>
+                <SidebarPanel
+                    open={sidebar.open}
+                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChangeComplete={sidebar.handleOpenChangeComplete}
+                    title="Application review"
+                    description="Verify business details and identity document before deciding."
+                    icon={<Store aria-hidden="true" className="size-5" />}
+                    closeLabel="Close review drawer"
+                    footer={
+                        selectedApp && selectedApp.status !== "rejected" ? (
+                            <>
+                                {selectedApp.status === "pending" &&
+                                    !selectedApp.nidOrDocument && (
+                                        <p className="flex items-start gap-1.5 text-xs leading-5 text-destructive">
+                                            <AlertTriangle
+                                                aria-hidden="true"
+                                                className="mt-0.5 size-3.5 shrink-0"
+                                            />
+                                            Upload an identity document before
+                                            approving this application.
+                                        </p>
+                                    )}
+
+                                {selectedApp.status === "pending" && (
+                                    <div className="flex gap-2">
+                                        <Button
+                                            className="h-10 flex-1 rounded-xl font-semibold"
+                                            disabled={
+                                                decisionMutation.isPending ||
+                                                !selectedApp.nidOrDocument
                                             }
-                                        />
+                                            onClick={() =>
+                                                setPendingDecision({
+                                                    application: selectedApp,
+                                                    kind: "approved",
+                                                })
+                                            }
+                                        >
+                                            <CheckCircle2
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                            Approve
+                                        </Button>
+                                        <Button
+                                            variant="destructive"
+                                            className="h-10 flex-1 rounded-xl font-semibold"
+                                            disabled={
+                                                decisionMutation.isPending
+                                            }
+                                            onClick={() =>
+                                                setPendingDecision({
+                                                    application: selectedApp,
+                                                    kind: "rejected",
+                                                })
+                                            }
+                                        >
+                                            <XCircle
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                            Reject
+                                        </Button>
+                                    </div>
+                                )}
+
+                                {selectedApp.status === "approved" && (
+                                    <Button
+                                        variant={
+                                            selectedApp.sellerStatus ===
+                                            "suspended"
+                                                ? "default"
+                                                : "destructive"
+                                        }
+                                        className="h-10 w-full rounded-xl font-semibold"
+                                        disabled={decisionMutation.isPending}
+                                        onClick={() =>
+                                            setPendingDecision({
+                                                application: selectedApp,
+                                                kind:
+                                                    selectedApp.sellerStatus ===
+                                                    "suspended"
+                                                        ? "unsuspend"
+                                                        : "suspend",
+                                            })
+                                        }
+                                    >
+                                        {selectedApp.sellerStatus ===
+                                        "suspended" ? (
+                                            <CheckCircle2
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                        ) : (
+                                            <ShieldAlert
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                        )}
+                                        {selectedApp.sellerStatus ===
+                                        "suspended"
+                                            ? "Unsuspend seller"
+                                            : "Suspend seller"}
+                                    </Button>
+                                )}
+                            </>
+                        ) : undefined
+                    }
+                >
+                    {selectedApp && (
+                        <>
+                            <div className="space-y-5">
+                            <Card className="rounded-2xl py-0 shadow-xs">
+                                <CardContent className="p-4">
+                                    <div className="flex items-start gap-3">
+                                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                                            <Store
+                                                aria-hidden="true"
+                                                className="size-5"
+                                            />
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                Business
+                                            </p>
+                                            <h2 className="mt-0.5 font-display text-xl font-bold text-foreground">
+                                                {selectedApp.businessName}
+                                            </h2>
+                                        </div>
+                                        <div className="shrink-0">
+                                            {renderStatusBadge(selectedApp)}
+                                        </div>
                                     </div>
 
-                                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/15 p-5">
-                                        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                            <div className="flex items-start gap-3">
-                                                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                                                    <Store
+                                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border/70 pt-3 text-sm">
+                                        <div className="space-y-0.5">
+                                            <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                <CalendarDays
+                                                    aria-hidden="true"
+                                                    className="size-3"
+                                                />
+                                                Submitted
+                                            </dt>
+                                            <dd className="font-medium">
+                                                {formatDate(
+                                                    selectedApp.createdAt,
+                                                )}
+                                            </dd>
+                                        </div>
+                                        <div className="space-y-0.5">
+                                            <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                Reviewed
+                                            </dt>
+                                            <dd className="font-medium">
+                                                {formatDate(
+                                                    selectedApp.reviewedAt,
+                                                )}
+                                            </dd>
+                                        </div>
+                                    </dl>
+
+                                    <div className="mt-4 border-t border-border/70 pt-3">
+                                        <CopyableValueRow
+                                            label="Applicant ID"
+                                            value={selectedApp.userId}
+                                        />
+                                        <CopyableValueRow
+                                            label="Application ID"
+                                            value={selectedApp._id}
+                                        />
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Business description
+                                </h3>
+                                <Card className="rounded-2xl py-0 shadow-xs">
+                                    <CardContent className="p-4 text-sm leading-6 text-foreground">
+                                        {selectedApp.businessDescription ? (
+                                            <p className="whitespace-pre-wrap">
+                                                {
+                                                    selectedApp.businessDescription
+                                                }
+                                            </p>
+                                        ) : (
+                                            <p className="italic text-muted-foreground">
+                                                No description provided.
+                                            </p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            </section>
+
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Identity document (private)
+                                </h3>
+                                {selectedApp.nidOrDocument ? (
+                                    <Card className="rounded-2xl bg-primary/5 py-0 shadow-xs ring-primary/20">
+                                        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="flex min-w-0 items-center gap-3">
+                                                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                                                    <FileText
                                                         aria-hidden="true"
                                                         className="size-5"
                                                     />
                                                 </span>
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                        Business
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-semibold text-foreground">
+                                                        Uploaded verification
+                                                        document
                                                     </p>
-                                                    <h2 className="mt-0.5 font-display text-xl font-bold text-foreground">
-                                                        {
-                                                            selectedApp.businessName
-                                                        }
-                                                    </h2>
-                                                </div>
-                                                <div className="shrink-0">
-                                                    {renderStatusBadge(
-                                                        selectedApp,
-                                                    )}
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Private · admin-only
+                                                        access
+                                                    </p>
                                                 </div>
                                             </div>
-
-                                            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border/70 pt-3 text-sm">
-                                                <div className="space-y-0.5">
-                                                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                        <CalendarDays
-                                                            aria-hidden="true"
-                                                            className="size-3"
-                                                        />
-                                                        Submitted
-                                                    </dt>
-                                                    <dd className="font-medium">
-                                                        {formatDate(
-                                                            selectedApp.createdAt,
-                                                        )}
-                                                    </dd>
-                                                </div>
-                                                <div className="space-y-0.5">
-                                                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                        Reviewed
-                                                    </dt>
-                                                    <dd className="font-medium">
-                                                        {formatDate(
-                                                            selectedApp.reviewedAt,
-                                                        )}
-                                                    </dd>
-                                                </div>
-                                            </dl>
-
-                                            <div className="mt-3 rounded-xl bg-muted/35 px-3 py-2">
-                                                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    Applicant reference
-                                                </p>
-                                                <p className="mt-0.5 break-all font-mono text-[11px] text-muted-foreground">
-                                                    {selectedApp.userId}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Business description
-                                            </h3>
-                                            <div className="rounded-2xl border border-border bg-card p-4 text-sm leading-6 whitespace-pre-wrap text-foreground">
-                                                {selectedApp.businessDescription ||
-                                                    "No description provided."}
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Identity document (private)
-                                            </h3>
-                                            {selectedApp.nidOrDocument ? (
-                                                <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-                                                    <div className="flex min-w-0 items-center gap-3">
-                                                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                                                            <FileText
-                                                                aria-hidden="true"
-                                                                className="size-5"
-                                                            />
-                                                        </span>
-                                                        <div className="min-w-0">
-                                                            <p className="truncate text-sm font-semibold text-foreground">
-                                                                Uploaded
-                                                                verification
-                                                                document
-                                                            </p>
-                                                            <p className="text-xs text-muted-foreground">
-                                                                Private ·
-                                                                admin-only
-                                                                access
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <Button
-                                                        nativeButton={false}
-                                                        size="sm"
-                                                        variant="outline"
-                                                        className="h-9 shrink-0 rounded-xl bg-background sm:h-8"
-                                                        render={
-                                                            <a
-                                                                href={`/api/admin/seller-applications/${selectedApp._id}/document`}
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                            />
-                                                        }
-                                                    >
-                                                        Open document
-                                                        <ExternalLink
-                                                            aria-hidden="true"
-                                                            className="size-3.5"
-                                                        />
-                                                    </Button>
-                                                </div>
-                                            ) : (
-                                                <div className="flex items-start gap-3 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-destructive">
-                                                    <AlertTriangle
-                                                        aria-hidden="true"
-                                                        className="mt-0.5 size-4 shrink-0"
+                                            <Button
+                                                nativeButton={false}
+                                                size="sm"
+                                                variant="outline"
+                                                className="h-9 shrink-0 rounded-xl bg-background sm:h-8"
+                                                render={
+                                                    <a
+                                                        href={`/api/admin/seller-applications/${selectedApp._id}/document`}
+                                                        target="_blank"
+                                                        rel="noreferrer"
                                                     />
-                                                    <div className="min-w-0">
-                                                        <p className="text-sm font-semibold">
-                                                            No identity document
-                                                            uploaded
-                                                        </p>
-                                                        <p className="mt-1 text-xs leading-5">
-                                                            Approval is blocked
-                                                            until the applicant
-                                                            uploads a
-                                                            verification
-                                                            document.
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
+                                                }
+                                            >
+                                                Open document
+                                                <ExternalLink
+                                                    aria-hidden="true"
+                                                    className="size-3.5"
+                                                />
+                                            </Button>
+                                        </CardContent>
+                                    </Card>
+                                ) : (
+                                    <Card className="rounded-2xl bg-destructive/5 py-0 text-destructive shadow-none ring-destructive/25">
+                                        <CardContent className="flex items-start gap-3 p-4">
+                                            <AlertTriangle
+                                                aria-hidden="true"
+                                                className="mt-0.5 size-4 shrink-0"
+                                            />
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-semibold">
+                                                    No identity document
+                                                    uploaded
+                                                </p>
+                                                <p className="mt-1 text-xs leading-5">
+                                                    Approval is blocked until the
+                                                    applicant uploads a
+                                                    verification document.
+                                                </p>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                )}
+                            </section>
+                        </div>
 
-                                    {/* Sticky Decision Footer */}
-                                    {selectedApp.status !== "rejected" && (
-                                        <div className="shrink-0 space-y-2.5 border-t border-border bg-card px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                                            {selectedApp.status === "pending" &&
-                                                !selectedApp.nidOrDocument && (
-                                                    <p className="flex items-start gap-1.5 text-xs leading-5 text-destructive">
-                                                        <AlertTriangle
-                                                            aria-hidden="true"
-                                                            className="mt-0.5 size-3.5 shrink-0"
-                                                        />
-                                                        Upload an identity
-                                                        document before
-                                                        approving this
-                                                        application.
-                                                    </p>
-                                                )}
-
-                                            {selectedApp.status ===
-                                                "pending" && (
-                                                <div className="flex gap-2">
-                                                    <Button
-                                                        className="h-10 flex-1 rounded-xl font-semibold"
-                                                        disabled={
-                                                            decisionMutation.isPending ||
-                                                            !selectedApp.nidOrDocument
-                                                        }
-                                                        onClick={() =>
-                                                            setPendingDecision({
-                                                                application:
-                                                                    selectedApp,
-                                                                kind: "approved",
-                                                            })
-                                                        }
-                                                    >
-                                                        <CheckCircle2
-                                                            aria-hidden="true"
-                                                            className="size-4"
-                                                        />
-                                                        Approve
-                                                    </Button>
-                                                    <Button
-                                                        variant="destructive"
-                                                        className="h-10 flex-1 rounded-xl font-semibold"
-                                                        disabled={
-                                                            decisionMutation.isPending
-                                                        }
-                                                        onClick={() =>
-                                                            setPendingDecision({
-                                                                application:
-                                                                    selectedApp,
-                                                                kind: "rejected",
-                                                            })
-                                                        }
-                                                    >
-                                                        <XCircle
-                                                            aria-hidden="true"
-                                                            className="size-4"
-                                                        />
-                                                        Reject
-                                                    </Button>
-                                                </div>
-                                            )}
-
-                                            {selectedApp.status ===
-                                                "approved" && (
-                                                <Button
-                                                    variant={
-                                                        selectedApp.sellerStatus ===
-                                                        "suspended"
-                                                            ? "default"
-                                                            : "destructive"
-                                                    }
-                                                    className="h-10 w-full rounded-xl font-semibold"
-                                                    disabled={
-                                                        decisionMutation.isPending
-                                                    }
-                                                    onClick={() =>
-                                                        setPendingDecision({
-                                                            application:
-                                                                selectedApp,
-                                                            kind:
-                                                                selectedApp.sellerStatus ===
-                                                                "suspended"
-                                                                    ? "unsuspend"
-                                                                    : "suspend",
-                                                        })
-                                                    }
-                                                >
-                                                    {selectedApp.sellerStatus ===
-                                                    "suspended" ? (
-                                                        <CheckCircle2
-                                                            aria-hidden="true"
-                                                            className="size-4"
-                                                        />
-                                                    ) : (
-                                                        <ShieldAlert
-                                                            aria-hidden="true"
-                                                            className="size-4"
-                                                        />
-                                                    )}
-                                                    {selectedApp.sellerStatus ===
-                                                    "suspended"
-                                                        ? "Unsuspend seller"
-                                                        : "Suspend seller"}
-                                                </Button>
-                                            )}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </SheetContent>
-                    </SheetPortal>
-                </Sheet>
+                        </>
+                    )}
+                </SidebarPanel>
 
                 {/* Confirmation modal */}
                 <DialogPrimitive.Root

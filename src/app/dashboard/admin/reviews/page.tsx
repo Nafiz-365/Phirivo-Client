@@ -8,8 +8,6 @@ import { MotionConfig, motion } from "motion/react";
 import {
     AlertTriangle,
     CalendarDays,
-    Check,
-    Copy,
     Eye,
     MessageSquareText,
     RefreshCw,
@@ -23,18 +21,16 @@ import {
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { toast } from "sonner";
+import { CopyableValueRow } from "@/components/dashboard/CopyableValueRow";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
+import {
+    SidebarPanel,
+    useSidebarSelection,
+} from "@/components/dashboard/SidebarPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-    Sheet,
-    SheetBackdrop,
-    SheetClose,
-    SheetContent,
-    SheetPortal,
-} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffDelete, bffGet } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
@@ -260,55 +256,6 @@ function SummaryCard({
     );
 }
 
-function IdRow({
-    label,
-    value,
-    copyKey,
-    copiedKey,
-    onCopy,
-}: {
-    label: string;
-    value?: string;
-    copyKey: string;
-    copiedKey: string | null;
-    onCopy: (key: string, value?: string) => void;
-}) {
-    const copied = copiedKey === copyKey;
-    return (
-        <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3 first:border-t-0 first:pt-0">
-            <div className="min-w-0 flex-1">
-                <p className="text-[11px] text-muted-foreground">{label}</p>
-                <p
-                    title={value || undefined}
-                    className="mt-0.5 truncate font-mono text-xs font-medium text-foreground"
-                >
-                    {value || "—"}
-                </p>
-            </div>
-            {value && (
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    title={copied ? "Copied" : "Copy"}
-                    aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
-                    className="size-8 shrink-0 rounded-lg"
-                    onClick={() => onCopy(copyKey, value)}
-                >
-                    {copied ? (
-                        <Check
-                            aria-hidden="true"
-                            className="size-3.5 text-primary"
-                        />
-                    ) : (
-                        <Copy aria-hidden="true" className="size-3.5" />
-                    )}
-                </Button>
-            )}
-        </div>
-    );
-}
-
 function AdminReviewsSkeleton() {
     return (
         <div
@@ -390,13 +337,11 @@ export default function AdminReviewsPage() {
     const [search, setSearch] = useState("");
     const [ratingFilter, setRatingFilter] = useState<RatingFilter>("all");
     const [sortBy, setSortBy] = useState<SortOption>("newest");
-    const [selectedReview, setSelectedReview] = useState<AdminReview | null>(
-        null,
-    );
+    const sidebar = useSidebarSelection<AdminReview>();
+    const selectedReview = sidebar.item;
     const [pendingDelete, setPendingDelete] = useState<AdminReview | null>(
         null,
     );
-    const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
     const reviewsQuery = useQuery({
         queryKey: ["admin", "reviews"],
@@ -405,13 +350,10 @@ export default function AdminReviewsPage() {
 
     const deleteMutation = useMutation({
         mutationFn: (reviewId: string) => bffDelete(`/reviews/${reviewId}`),
-        onSuccess: (_data, reviewId) => {
+        onSuccess: () => {
             toast.success("Review deleted.");
             setPendingDelete(null);
-            setCopiedKey(null);
-            setSelectedReview((current) =>
-                current && current._id === reviewId ? null : current,
-            );
+            sidebar.close();
             void queryClient.invalidateQueries({
                 queryKey: ["admin", "reviews"],
             });
@@ -529,25 +471,7 @@ export default function AdminReviewsPage() {
     }
 
     function openReview(review: AdminReview) {
-        setCopiedKey(null);
-        setSelectedReview(review);
-    }
-
-    async function copyValue(key: string, value?: string) {
-        if (!value) return;
-        try {
-            await navigator.clipboard.writeText(value);
-            setCopiedKey(key);
-            window.setTimeout(
-                () =>
-                    setCopiedKey((current) =>
-                        current === key ? null : current,
-                    ),
-                1600,
-            );
-        } catch {
-            // Clipboard unavailable
-        }
+        sidebar.openWith(review);
     }
 
     const summaryCards: Array<SummaryCardConfig & { key: string }> = [
@@ -1138,209 +1062,150 @@ export default function AdminReviewsPage() {
                 )}
 
                 {/* Review Details Sheet */}
-                <Sheet
-                    open={Boolean(selectedReview)}
-                    onOpenChange={(open) => {
-                        if (!open) {
-                            setSelectedReview(null);
-                            setCopiedKey(null);
-                        }
-                    }}
+                <SidebarPanel
+                    open={sidebar.open}
+                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChangeComplete={sidebar.handleOpenChangeComplete}
+                    title="Review details"
+                    description={
+                        selectedReview
+                            ? `${shortId(selectedReview._id)} · ${formatDate(selectedReview.createdAt)}`
+                            : "Buyer feedback and linked order records."
+                    }
+                    icon={
+                        <MessageSquareText
+                            aria-hidden="true"
+                            className="size-5"
+                        />
+                    }
+                    closeLabel="Close review drawer"
+                    footer={
+                        selectedReview ? (
+                            <div className="space-y-2">
+                                <p className="text-center text-[11px] leading-4 text-muted-foreground">
+                                    Permanently removes this review from the
+                                    marketplace.
+                                </p>
+                                <Button
+                                    variant="destructive"
+                                    className="h-10 w-full rounded-xl font-semibold"
+                                    disabled={deleteMutation.isPending}
+                                    onClick={() =>
+                                        setPendingDelete(selectedReview)
+                                    }
+                                >
+                                    <Trash2
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
+                                    Delete review
+                                </Button>
+                            </div>
+                        ) : undefined
+                    }
                 >
-                    <SheetPortal>
-                        <SheetBackdrop className="bg-black/35 backdrop-blur-[2px]" />
-                        <SheetContent
-                            side="right"
-                            className="flex h-dvh w-full max-w-full flex-col border-l border-border p-0 sm:w-[30rem]"
-                        >
-                            {selectedReview && (
-                                <>
-                                    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
+                    {selectedReview && (
+                        <>
+                            <Card className="rounded-2xl py-0 shadow-xs">
+                                <CardContent className="p-5">
+                                    <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
-                                            <DialogPrimitive.Title className="font-display text-lg font-bold">
-                                                Review details
-                                            </DialogPrimitive.Title>
-                                            <DialogPrimitive.Description className="mt-0.5 font-mono text-xs text-muted-foreground">
-                                                {shortId(selectedReview._id)}{" "}
-                                                ·{" "}
-                                                {formatDate(
-                                                    selectedReview.createdAt,
-                                                )}
-                                            </DialogPrimitive.Description>
-                                        </div>
-                                        <SheetClose
-                                            render={
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    aria-label="Close review drawer"
-                                                    className="size-8 shrink-0 rounded-full"
-                                                >
-                                                    <X
-                                                        aria-hidden="true"
-                                                        className="size-4"
-                                                    />
-                                                </Button>
-                                            }
-                                        />
-                                    </div>
-
-                                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-muted/15 p-5">
-                                        {/* Rating hero */}
-                                        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div className="min-w-0">
-                                                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                        Overall rating
-                                                    </p>
-                                                    <p className="mt-1 font-display text-3xl font-bold text-foreground tabular-nums">
-                                                        {
-                                                            selectedReview.rating
-                                                        }
-                                                        <span className="ml-1 text-base font-medium text-muted-foreground">
-                                                            / 5
-                                                        </span>
-                                                    </p>
-                                                    <div className="mt-2">
-                                                        <StarRow
-                                                            rating={
-                                                                selectedReview.rating
-                                                            }
-                                                            size="md"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <RatingBadge
+                                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                                Overall rating
+                                            </p>
+                                            <p className="mt-1 font-display text-3xl font-bold text-foreground tabular-nums">
+                                                {selectedReview.rating}
+                                                <span className="ml-1 text-base font-medium text-muted-foreground">
+                                                    / 5
+                                                </span>
+                                            </p>
+                                            <div className="mt-2">
+                                                <StarRow
                                                     rating={
                                                         selectedReview.rating
                                                     }
+                                                    size="md"
                                                 />
                                             </div>
-                                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <CalendarDays
-                                                        aria-hidden="true"
-                                                        className="size-3.5"
-                                                    />
-                                                    {formatDateTime(
-                                                        selectedReview.createdAt,
-                                                    )}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <MessageSquareText
-                                                        aria-hidden="true"
-                                                        className="size-3.5"
-                                                    />
-                                                    {selectedComment
-                                                        ? `${selectedComment.length} characters`
-                                                        : "No comment"}
-                                                </span>
-                                            </div>
                                         </div>
-
-                                        {/* Comment */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Buyer comment
-                                            </h3>
-                                            <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                                {selectedComment ? (
-                                                    <p className="whitespace-pre-wrap text-sm leading-7 text-foreground">
-                                                        {
-                                                            selectedReview.comment
-                                                        }
-                                                    </p>
-                                                ) : (
-                                                    <p className="text-sm italic text-muted-foreground">
-                                                        No comment text was
-                                                        provided.
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {/* Linked records */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Linked records
-                                            </h3>
-                                            <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                                <div className="space-y-3">
-                                                    <IdRow
-                                                        label="Order ID"
-                                                        value={
-                                                            selectedReview.orderId
-                                                        }
-                                                        copyKey="order"
-                                                        copiedKey={copiedKey}
-                                                        onCopy={copyValue}
-                                                    />
-                                                    <IdRow
-                                                        label="Listing ID"
-                                                        value={
-                                                            selectedReview.listingId
-                                                        }
-                                                        copyKey="listing"
-                                                        copiedKey={copiedKey}
-                                                        onCopy={copyValue}
-                                                    />
-                                                    <IdRow
-                                                        label="Reviewer ID"
-                                                        value={
-                                                            selectedReview.reviewerId
-                                                        }
-                                                        copyKey="reviewer"
-                                                        copiedKey={copiedKey}
-                                                        onCopy={copyValue}
-                                                    />
-                                                    <IdRow
-                                                        label="Seller ID"
-                                                        value={
-                                                            selectedReview.sellerId
-                                                        }
-                                                        copyKey="seller"
-                                                        copiedKey={copiedKey}
-                                                        onCopy={copyValue}
-                                                    />
-                                                    <IdRow
-                                                        label="Review ID"
-                                                        value={
-                                                            selectedReview._id
-                                                        }
-                                                        copyKey="review"
-                                                        copiedKey={copiedKey}
-                                                        onCopy={copyValue}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <RatingBadge
+                                            rating={selectedReview.rating}
+                                        />
                                     </div>
-
-                                    <div className="shrink-0 border-t border-border bg-card px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                                        <p className="mb-2 text-center text-[11px] leading-4 text-muted-foreground">
-                                            Permanently removes this review
-                                            from the marketplace.
-                                        </p>
-                                        <Button
-                                            variant="destructive"
-                                            className="h-10 w-full rounded-xl font-semibold"
-                                            disabled={deleteMutation.isPending}
-                                            onClick={() =>
-                                                setPendingDelete(selectedReview)
-                                            }
-                                        >
-                                            <Trash2
+                                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <CalendarDays
                                                 aria-hidden="true"
-                                                className="size-4"
+                                                className="size-3.5"
                                             />
-                                            Delete review
-                                        </Button>
+                                            {formatDateTime(
+                                                selectedReview.createdAt,
+                                            )}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <MessageSquareText
+                                                aria-hidden="true"
+                                                className="size-3.5"
+                                            />
+                                            {selectedComment
+                                                ? `${selectedComment.length} characters`
+                                                : "No comment"}
+                                        </span>
                                     </div>
-                                </>
-                            )}
-                        </SheetContent>
-                    </SheetPortal>
-                </Sheet>
+                                </CardContent>
+                            </Card>
+
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Buyer comment
+                                </h3>
+                                <Card className="rounded-2xl py-0 shadow-xs">
+                                    <CardContent className="p-4">
+                                        {selectedComment ? (
+                                            <p className="whitespace-pre-wrap text-sm leading-7 text-foreground">
+                                                {selectedReview.comment}
+                                            </p>
+                                        ) : (
+                                            <p className="text-sm italic text-muted-foreground">
+                                                No comment text was provided.
+                                            </p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            </section>
+
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Linked records
+                                </h3>
+                                <Card className="rounded-2xl py-0 shadow-xs">
+                                    <CardContent className="space-y-3 p-4">
+                                        <CopyableValueRow
+                                            label="Order ID"
+                                            value={selectedReview.orderId}
+                                        />
+                                        <CopyableValueRow
+                                            label="Listing ID"
+                                            value={selectedReview.listingId}
+                                        />
+                                        <CopyableValueRow
+                                            label="Reviewer ID"
+                                            value={selectedReview.reviewerId}
+                                        />
+                                        <CopyableValueRow
+                                            label="Seller ID"
+                                            value={selectedReview.sellerId}
+                                        />
+                                        <CopyableValueRow
+                                            label="Review ID"
+                                            value={selectedReview._id}
+                                        />
+                                    </CardContent>
+                                </Card>
+                            </section>
+                        </>
+                    )}
+                </SidebarPanel>
 
                 {/* Delete confirmation modal */}
                 <DialogPrimitive.Root

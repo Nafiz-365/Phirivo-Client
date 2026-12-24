@@ -9,6 +9,8 @@ import {
     AlertTriangle,
     CalendarDays,
     CheckCircle2,
+    ChevronLeft,
+    ChevronRight,
     Clock,
     ExternalLink,
     Eye,
@@ -26,19 +28,17 @@ import {
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { toast } from "sonner";
+import { CopyableValueRow } from "@/components/dashboard/CopyableValueRow";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
+import {
+    SidebarPanel,
+    useSidebarSelection,
+} from "@/components/dashboard/SidebarPanel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-    Sheet,
-    SheetBackdrop,
-    SheetClose,
-    SheetContent,
-    SheetPortal,
-} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet, bffPatch } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
@@ -331,9 +331,8 @@ export default function AdminListingsPage() {
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
     const [sortBy, setSortBy] = useState<SortOption>("newest");
-    const [selectedListing, setSelectedListing] = useState<AdminListing | null>(
-        null,
-    );
+    const sidebar = useSidebarSelection<AdminListing>();
+    const selectedListing = sidebar.item;
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [pendingReject, setPendingReject] = useState<PendingReject | null>(
         null,
@@ -359,7 +358,7 @@ export default function AdminListingsPage() {
                     : "Listing rejected.",
             );
             setPendingReject(null);
-            setSelectedListing((current) =>
+            sidebar.setItem((current) =>
                 current && current._id === variables.listing._id
                     ? { ...current, status: variables.action }
                     : current,
@@ -391,7 +390,7 @@ export default function AdminListingsPage() {
                     ? "Listing added to featured."
                     : "Listing removed from featured.",
             );
-            setSelectedListing((current) =>
+            sidebar.setItem((current) =>
                 current && current._id === variables.listingId
                     ? { ...current, isFeatured: variables.isFeatured }
                     : current,
@@ -495,7 +494,7 @@ export default function AdminListingsPage() {
 
     function openReview(listing: AdminListing) {
         setActiveImageIndex(0);
-        setSelectedListing(listing);
+        sidebar.openWith(listing);
     }
 
     function resetFilters() {
@@ -1178,48 +1177,135 @@ export default function AdminListingsPage() {
                 )}
 
                 {/* Full Listing Review Drawer */}
-                <Sheet
-                    open={Boolean(selectedListing)}
-                    onOpenChange={(open) => {
-                        if (!open) setSelectedListing(null);
-                    }}
-                >
-                    <SheetPortal>
-                        <SheetBackdrop className="bg-black/35 backdrop-blur-[2px]" />
-                        <SheetContent
-                            side="right"
-                            className="flex h-dvh w-full max-w-full flex-col border-l border-border p-0 sm:w-[34rem]"
-                        >
-                            {selectedListing && (
-                                <>
-                                    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
-                                        <div className="min-w-0">
-                                            <DialogPrimitive.Title className="truncate font-display text-lg font-bold">
-                                                Listing review
-                                            </DialogPrimitive.Title>
-                                            <DialogPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
-                                                Inspect details before taking
-                                                moderation action.
-                                            </DialogPrimitive.Description>
-                                        </div>
-                                        <SheetClose
-                                            render={
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    aria-label="Close review drawer"
-                                                    className="size-8 shrink-0 rounded-full"
-                                                >
-                                                    <X
-                                                        aria-hidden="true"
-                                                        className="size-4"
-                                                    />
-                                                </Button>
+                <SidebarPanel
+                    open={sidebar.open}
+                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChangeComplete={sidebar.handleOpenChangeComplete}
+                    title="Listing review"
+                    description="Inspect details before taking moderation action."
+                    icon={<Package aria-hidden="true" className="size-5" />}
+                    closeLabel="Close review drawer"
+                    width="wide"
+                    footer={
+                        selectedListing &&
+                        selectedListing.status !== "sold" ? (
+                            <div className="space-y-2.5">
+                                <div className="flex flex-wrap gap-2">
+                                    {selectedListing.status !== "approved" && (
+                                        <Button
+                                            className="h-10 flex-1 rounded-xl font-semibold"
+                                            disabled={statusMutation.isPending}
+                                            onClick={() =>
+                                                statusMutation.mutate({
+                                                    listing: selectedListing,
+                                                    action: "approved",
+                                                })
                                             }
-                                        />
-                                    </div>
+                                        >
+                                            {approvePending ? (
+                                                <RefreshCw
+                                                    aria-hidden="true"
+                                                    className="size-4 animate-spin"
+                                                />
+                                            ) : (
+                                                <CheckCircle2
+                                                    aria-hidden="true"
+                                                    className="size-4"
+                                                />
+                                            )}
+                                            {approvePending
+                                                ? "Updating..."
+                                                : "Approve listing"}
+                                        </Button>
+                                    )}
 
-                                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-muted/15 p-5">
+                                    {selectedListing.status !== "rejected" && (
+                                        <Button
+                                            variant="destructive"
+                                            className="h-10 flex-1 rounded-xl font-semibold"
+                                            disabled={statusMutation.isPending}
+                                            onClick={() =>
+                                                setPendingReject({
+                                                    listing: selectedListing,
+                                                })
+                                            }
+                                        >
+                                            <XCircle
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                            Reject listing
+                                        </Button>
+                                    )}
+                                </div>
+
+                                {selectedListing.status === "approved" && (
+                                    <div className="flex gap-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-9 flex-1 rounded-xl"
+                                            disabled={
+                                                featureMutation.isPending
+                                            }
+                                            onClick={() =>
+                                                featureMutation.mutate({
+                                                    listingId:
+                                                        selectedListing._id,
+                                                    isFeatured:
+                                                        !selectedListing.isFeatured,
+                                                })
+                                            }
+                                        >
+                                            {featureMutation.isPending ? (
+                                                <RefreshCw
+                                                    aria-hidden="true"
+                                                    className="size-4 animate-spin"
+                                                />
+                                            ) : (
+                                                <Star
+                                                    aria-hidden="true"
+                                                    className={cn(
+                                                        "size-4",
+                                                        selectedListing.isFeatured &&
+                                                            "fill-accent text-accent",
+                                                    )}
+                                                />
+                                            )}
+                                            {featureMutation.isPending
+                                                ? "Updating..."
+                                                : selectedListing.isFeatured
+                                                  ? "Unfeature"
+                                                  : "Feature on home"}
+                                        </Button>
+
+                                        <Button
+                                            nativeButton={false}
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-9 flex-1 rounded-xl"
+                                            render={
+                                                <Link
+                                                    href={`/listings/${selectedListing._id}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                />
+                                            }
+                                        >
+                                            <ExternalLink
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                            View live page
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        ) : undefined
+                    }
+                >
+                    {selectedListing && (
+                        <>
                                         {/* Gallery */}
                                         <div className="space-y-2.5">
                                             <div className="relative overflow-hidden rounded-2xl border border-border bg-muted">
@@ -1245,13 +1331,61 @@ export default function AdminListingsPage() {
                                                         </Badge>
                                                     )}
                                                 </div>
-                                                {selectedImages.length >
-                                                    1 && (
-                                                    <span className="absolute right-3 bottom-3 rounded-full bg-foreground/70 px-2 py-0.5 text-[11px] font-medium text-background tabular-nums">
-                                                        {activeImageIndex + 1}{" "}
-                                                        /{" "}
-                                                        {selectedImages.length}
-                                                    </span>
+                                                {selectedImages.length > 1 && (
+                                                    <>
+                                                        <Button
+                                                            type="button"
+                                                            size="icon"
+                                                            variant="secondary"
+                                                            aria-label="Previous image"
+                                                            className="absolute top-1/2 left-3 size-8 -translate-y-1/2 rounded-full bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
+                                                            onClick={() =>
+                                                                setActiveImageIndex(
+                                                                    (index) =>
+                                                                        (index -
+                                                                            1 +
+                                                                            selectedImages.length) %
+                                                                        selectedImages.length,
+                                                                )
+                                                            }
+                                                        >
+                                                            <ChevronLeft
+                                                                aria-hidden="true"
+                                                                className="size-4"
+                                                            />
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            size="icon"
+                                                            variant="secondary"
+                                                            aria-label="Next image"
+                                                            className="absolute top-1/2 right-3 size-8 -translate-y-1/2 rounded-full bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
+                                                            onClick={() =>
+                                                                setActiveImageIndex(
+                                                                    (index) =>
+                                                                        (index +
+                                                                            1) %
+                                                                        selectedImages.length,
+                                                                )
+                                                            }
+                                                        >
+                                                            <ChevronRight
+                                                                aria-hidden="true"
+                                                                className="size-4"
+                                                            />
+                                                        </Button>
+                                                        <span
+                                                            aria-live="polite"
+                                                            className="absolute right-3 bottom-3 rounded-full bg-foreground/70 px-2 py-0.5 text-[11px] font-medium text-background tabular-nums"
+                                                        >
+                                                            {activeImageIndex +
+                                                                1}{" "}
+                                                            /{" "}
+                                                            {
+                                                                selectedImages.length
+                                                            }
+                                                        </span>
+                                                    </>
                                                 )}
                                             </div>
 
@@ -1295,19 +1429,23 @@ export default function AdminListingsPage() {
                                         </div>
 
                                         {/* Title & Price */}
-                                        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                            <h2 className="font-display text-xl leading-snug font-bold text-foreground">
-                                                {selectedListing.title}
-                                            </h2>
-                                            <p className="mt-1.5 font-display text-2xl font-bold text-primary tabular-nums">
-                                                {formatPrice(
-                                                    selectedListing.price,
-                                                )}
-                                            </p>
-                                        </div>
+                                        <Card className="rounded-2xl py-0 shadow-xs">
+                                            <CardContent className="p-4">
+                                                <h2 className="font-display text-xl leading-snug font-bold text-foreground">
+                                                    {selectedListing.title}
+                                                </h2>
+                                                <p className="mt-1.5 font-display text-2xl font-bold text-primary tabular-nums">
+                                                    {formatPrice(
+                                                        selectedListing.price,
+                                                    )}
+                                                </p>
+                                            </CardContent>
+                                        </Card>
 
                                         {/* Key Metadata Grid */}
-                                        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-card p-4 text-sm shadow-xs">
+                                        <Card className="rounded-2xl py-0 text-sm shadow-xs">
+                                            <CardContent className="p-4">
+                                                <div className="grid grid-cols-2 gap-3">
                                             <div className="space-y-0.5">
                                                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                                                     <Tag
@@ -1385,21 +1523,44 @@ export default function AdminListingsPage() {
                                                     )}
                                                 </p>
                                             </div>
-                                        </div>
+                                                </div>
+
+                                                <div className="mt-4 border-t border-border/70 pt-3">
+                                                    <CopyableValueRow
+                                                        label="Listing ID"
+                                                        value={
+                                                            selectedListing._id
+                                                        }
+                                                    />
+                                                </div>
+                                            </CardContent>
+                                        </Card>
 
                                         {/* Description */}
-                                        <div className="space-y-2">
+                                        <section className="space-y-2">
                                             <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                                 Description
                                             </h3>
-                                            <div className="rounded-2xl border border-border bg-card p-4 text-sm leading-6 whitespace-pre-wrap text-foreground">
-                                                {selectedListing.description ||
-                                                    "No description provided."}
-                                            </div>
-                                        </div>
+                                            <Card className="rounded-2xl py-0 shadow-xs">
+                                                <CardContent className="p-4 text-sm leading-6 text-foreground">
+                                                    {selectedListing.description ? (
+                                                        <p className="whitespace-pre-wrap">
+                                                            {
+                                                                selectedListing.description
+                                                            }
+                                                        </p>
+                                                    ) : (
+                                                        <p className="italic text-muted-foreground">
+                                                            No description
+                                                            provided.
+                                                        </p>
+                                                    )}
+                                                </CardContent>
+                                            </Card>
+                                        </section>
 
                                         {/* Seller Info */}
-                                        <div className="space-y-2">
+                                        <section className="space-y-2">
                                             <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                                 <Store
                                                     aria-hidden="true"
@@ -1407,189 +1568,76 @@ export default function AdminListingsPage() {
                                                 />
                                                 Seller information
                                             </h3>
-                                            <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                                <Avatar className="size-10 shrink-0">
-                                                    {selectedListing.seller
-                                                        ?.image && (
-                                                        <AvatarImage
-                                                            src={
+                                            <Card className="rounded-2xl py-0 shadow-xs">
+                                                <CardContent className="p-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <Avatar className="size-10 shrink-0">
+                                                            {selectedListing.seller
+                                                                ?.image && (
+                                                                <AvatarImage
+                                                                    src={
+                                                                        selectedListing
+                                                                            .seller
+                                                                            .image
+                                                                    }
+                                                                    alt=""
+                                                                />
+                                                            )}
+                                                            <AvatarFallback>
+                                                                {getInitials(
+                                                                    selectedListing
+                                                                        .seller
+                                                                        ?.name,
+                                                                    selectedListing
+                                                                        .seller
+                                                                        ?.email,
+                                                                )}
+                                                            </AvatarFallback>
+                                                        </Avatar>
+                                                        <div className="min-w-0 flex-1">
+                                                            <p className="truncate font-semibold text-foreground">
+                                                                {sellerName(
+                                                                    selectedListing,
+                                                                )}
+                                                            </p>
+                                                            <p className="truncate text-xs text-muted-foreground">
+                                                                {selectedListing
+                                                                    .seller
+                                                                    ?.email ||
+                                                                    "—"}
+                                                            </p>
+                                                        </div>
+                                                        {selectedListing.seller
+                                                            ?.sellerStatus && (
+                                                            <Badge
+                                                                variant="outline"
+                                                                className="shrink-0 capitalize"
+                                                            >
+                                                                {
+                                                                    selectedListing
+                                                                        .seller
+                                                                        .sellerStatus
+                                                                }
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                    <div className="mt-4 border-t border-border/70 pt-3">
+                                                        <CopyableValueRow
+                                                            label="Seller ID"
+                                                            value={
                                                                 selectedListing
                                                                     .seller
-                                                                    .image
+                                                                    ?._id
                                                             }
-                                                            alt=""
                                                         />
-                                                    )}
-                                                    <AvatarFallback>
-                                                        {getInitials(
-                                                            selectedListing
-                                                                .seller?.name,
-                                                            selectedListing
-                                                                .seller?.email,
-                                                        )}
-                                                    </AvatarFallback>
-                                                </Avatar>
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate font-semibold text-foreground">
-                                                        {sellerName(
-                                                            selectedListing,
-                                                        )}
-                                                    </p>
-                                                    <p className="truncate text-xs text-muted-foreground">
-                                                        {selectedListing.seller
-                                                            ?.email || "—"}
-                                                    </p>
-                                                </div>
-                                                {selectedListing.seller
-                                                    ?.sellerStatus && (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="shrink-0 capitalize"
-                                                    >
-                                                        {
-                                                            selectedListing
-                                                                .seller
-                                                                .sellerStatus
-                                                        }
-                                                    </Badge>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
+                                                    </div>
+                                                </CardContent>
+                                            </Card>
+                                        </section>
 
-                                    {/* Sticky Decision Footer */}
-                                    {selectedListing.status !== "sold" && (
-                                        <div className="shrink-0 space-y-2.5 border-t border-border bg-card px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                                            <div className="flex flex-wrap gap-2">
-                                                {selectedListing.status !==
-                                                    "approved" && (
-                                                    <Button
-                                                        className="h-10 flex-1 rounded-xl font-semibold"
-                                                        disabled={
-                                                            statusMutation.isPending
-                                                        }
-                                                        onClick={() =>
-                                                            statusMutation.mutate(
-                                                                {
-                                                                    listing:
-                                                                        selectedListing,
-                                                                    action: "approved",
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        {approvePending ? (
-                                                            <RefreshCw
-                                                                aria-hidden="true"
-                                                                className="size-4 animate-spin"
-                                                            />
-                                                        ) : (
-                                                            <CheckCircle2
-                                                                aria-hidden="true"
-                                                                className="size-4"
-                                                            />
-                                                        )}
-                                                        {approvePending
-                                                            ? "Updating..."
-                                                            : "Approve listing"}
-                                                    </Button>
-                                                )}
-
-                                                {selectedListing.status !==
-                                                    "rejected" && (
-                                                    <Button
-                                                        variant="destructive"
-                                                        className="h-10 flex-1 rounded-xl font-semibold"
-                                                        disabled={
-                                                            statusMutation.isPending
-                                                        }
-                                                        onClick={() =>
-                                                            setPendingReject({
-                                                                listing:
-                                                                    selectedListing,
-                                                            })
-                                                        }
-                                                    >
-                                                        <XCircle
-                                                            aria-hidden="true"
-                                                            className="size-4"
-                                                        />
-                                                        Reject listing
-                                                    </Button>
-                                                )}
-                                            </div>
-
-                                            {selectedListing.status ===
-                                                "approved" && (
-                                                <div className="flex gap-2">
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="h-9 flex-1 rounded-xl"
-                                                        disabled={
-                                                            featureMutation.isPending
-                                                        }
-                                                        onClick={() =>
-                                                            featureMutation.mutate(
-                                                                {
-                                                                    listingId:
-                                                                        selectedListing._id,
-                                                                    isFeatured:
-                                                                        !selectedListing.isFeatured,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        {featureMutation.isPending ? (
-                                                            <RefreshCw
-                                                                aria-hidden="true"
-                                                                className="size-4 animate-spin"
-                                                            />
-                                                        ) : (
-                                                            <Star
-                                                                aria-hidden="true"
-                                                                className={cn(
-                                                                    "size-4",
-                                                                    selectedListing.isFeatured &&
-                                                                        "fill-accent text-accent",
-                                                                )}
-                                                            />
-                                                        )}
-                                                        {featureMutation.isPending
-                                                            ? "Updating..."
-                                                            : selectedListing.isFeatured
-                                                              ? "Unfeature"
-                                                              : "Feature on home"}
-                                                    </Button>
-
-                                                    <Button
-                                                        nativeButton={false}
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="h-9 flex-1 rounded-xl"
-                                                        render={
-                                                            <Link
-                                                                href={`/listings/${selectedListing._id}`}
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                            />
-                                                        }
-                                                    >
-                                                        <ExternalLink
-                                                            aria-hidden="true"
-                                                            className="size-4"
-                                                        />
-                                                        View live page
-                                                    </Button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </SheetContent>
-                    </SheetPortal>
-                </Sheet>
+                        </>
+                    )}
+                </SidebarPanel>
 
                 {/* Reject confirmation modal */}
                 <DialogPrimitive.Root

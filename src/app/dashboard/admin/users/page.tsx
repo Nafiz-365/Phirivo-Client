@@ -10,6 +10,7 @@ import {
     Ban,
     CalendarDays,
     CheckCircle2,
+    Eye,
     RefreshCw,
     RotateCcw,
     Search,
@@ -25,7 +26,12 @@ import {
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import { CopyableValueRow } from "@/components/dashboard/CopyableValueRow";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
+import {
+    SidebarPanel,
+    useSidebarSelection,
+} from "@/components/dashboard/SidebarPanel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -361,6 +367,7 @@ export default function AdminUsersPage() {
     const [pendingAction, setPendingAction] = useState<PendingAction | null>(
         null,
     );
+    const sidebar = useSidebarSelection<string>();
 
     const usersQuery = useQuery({
         queryKey: ["admin", "users"],
@@ -414,6 +421,16 @@ export default function AdminUsersPage() {
         () => usersQuery.data?.users ?? [],
         [usersQuery.data?.users],
     );
+
+    const selectedUser = useMemo(
+        () =>
+            sidebar.item
+                ? (allUsers.find((user) => user._id === sidebar.item) ?? null)
+                : null,
+        [allUsers, sidebar.item],
+    );
+    const selectedUserIsSelf =
+        Boolean(currentUser?.id) && currentUser?.id === selectedUser?._id;
 
     const counts = useMemo(() => {
         let buyers = 0;
@@ -588,7 +605,12 @@ export default function AdminUsersPage() {
             Boolean(currentUser?.id) && currentUser?.id === user._id;
         if (isSelf) {
             return (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
+                <span
+                    className={cn(
+                        "inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground",
+                        compact && "w-full justify-center",
+                    )}
+                >
                     <Shield aria-hidden="true" className="size-3.5" />
                     Current admin
                 </span>
@@ -596,7 +618,9 @@ export default function AdminUsersPage() {
         }
 
         const suspended = isUserSuspended(user);
-        const buttonClass = compact ? "h-8 flex-1 rounded-lg" : "h-8 rounded-lg";
+        const buttonClass = compact
+            ? "h-9 flex-1 rounded-xl"
+            : "h-8 rounded-lg";
 
         return (
             <div
@@ -1059,8 +1083,13 @@ export default function AdminUsersPage() {
                                                     return (
                                                         <tr
                                                             key={user._id}
+                                                            onClick={() =>
+                                                                sidebar.openWith(
+                                                                    user._id,
+                                                                )
+                                                            }
                                                             className={cn(
-                                                                "transition-colors hover:bg-muted/30",
+                                                                "cursor-pointer transition-colors hover:bg-muted/30",
                                                                 isSelf &&
                                                                     "bg-primary/[0.025]",
                                                             )}
@@ -1125,8 +1154,32 @@ export default function AdminUsersPage() {
                                                                     )}
                                                                 </span>
                                                             </td>
-                                                            <td className="px-4 py-3">
-                                                                <div className="flex justify-end">
+                                                            <td
+                                                                className="px-4 py-3"
+                                                                onClick={(
+                                                                    event,
+                                                                ) =>
+                                                                    event.stopPropagation()
+                                                                }
+                                                            >
+                                                                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                                                                    <Button
+                                                                        type="button"
+                                                                        size="sm"
+                                                                        variant="outline"
+                                                                        className="h-8 rounded-lg"
+                                                                        onClick={() =>
+                                                                            sidebar.openWith(
+                                                                                user._id,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        <Eye
+                                                                            aria-hidden="true"
+                                                                            className="size-3.5"
+                                                                        />
+                                                                        Details
+                                                                    </Button>
                                                                     {renderActions(
                                                                         user,
                                                                     )}
@@ -1212,7 +1265,24 @@ export default function AdminUsersPage() {
                                                         </span>
                                                     </div>
 
-                                                    <div className="border-t border-border pt-3">
+                                                    <div className="space-y-2 border-t border-border pt-3">
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-9 w-full rounded-xl"
+                                                            onClick={() =>
+                                                                sidebar.openWith(
+                                                                    user._id,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Eye
+                                                                aria-hidden="true"
+                                                                className="size-3.5"
+                                                            />
+                                                            View details
+                                                        </Button>
                                                         {renderActions(
                                                             user,
                                                             true,
@@ -1227,6 +1297,139 @@ export default function AdminUsersPage() {
                         )}
                     </>
                 )}
+
+                {/* User Details Sidebar */}
+                <SidebarPanel
+                    open={sidebar.open}
+                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChangeComplete={sidebar.handleOpenChangeComplete}
+                    title="User details"
+                    description="Account profile, contact information, and moderation actions."
+                    icon={<UserCheck aria-hidden="true" className="size-5" />}
+                    closeLabel="Close user details"
+                    footer={
+                        selectedUser ? (
+                            <div className="space-y-2.5">
+                                {selectedUserIsSelf ? (
+                                    <p className="flex items-center justify-center gap-1.5 text-center text-xs leading-5 text-muted-foreground">
+                                        <Shield
+                                            aria-hidden="true"
+                                            className="size-3.5 shrink-0"
+                                        />
+                                        This is your own admin account.
+                                        Moderation actions are disabled.
+                                    </p>
+                                ) : (
+                                    <>
+                                        <p className="text-center text-[11px] leading-4 text-muted-foreground">
+                                            Changes apply immediately after
+                                            confirmation.
+                                        </p>
+                                        {renderActions(selectedUser, true)}
+                                    </>
+                                )}
+                            </div>
+                        ) : undefined
+                    }
+                >
+                    {selectedUser && (
+                        <>
+                            <Card className="rounded-2xl py-0 shadow-xs">
+                                <CardContent className="p-4">
+                                    <div className="flex items-start gap-3">
+                                        <UserAvatar
+                                            user={selectedUser}
+                                            className="size-14"
+                                        />
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <h2 className="truncate font-display text-lg font-bold text-foreground">
+                                                    {selectedUser.name ||
+                                                        "Unnamed user"}
+                                                </h2>
+                                                {selectedUserIsSelf && (
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="h-5 px-1.5 text-[10px]"
+                                                    >
+                                                        You
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                                {selectedUser.email ||
+                                                    "No email"}
+                                            </p>
+                                            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                                                <RoleBadge
+                                                    role={selectedUser.role}
+                                                />
+                                                <UserStatusBadges
+                                                    user={selectedUser}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Contact &amp; business
+                                </h3>
+                                <Card className="rounded-2xl py-0 shadow-xs">
+                                    <CardContent className="p-4">
+                                        <CopyableValueRow
+                                            label="Email"
+                                            value={selectedUser.email}
+                                            mono={false}
+                                        />
+                                        <CopyableValueRow
+                                            label="Phone"
+                                            value={selectedUser.phone}
+                                            mono={false}
+                                        />
+                                        <CopyableValueRow
+                                            label="Business name"
+                                            value={selectedUser.businessName}
+                                            mono={false}
+                                        />
+                                    </CardContent>
+                                </Card>
+                            </section>
+
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Account
+                                </h3>
+                                <Card className="rounded-2xl py-0 shadow-xs">
+                                    <CardContent className="p-4">
+                                        <div className="flex items-center justify-between gap-3 text-xs">
+                                            <span className="text-muted-foreground">
+                                                Joined
+                                            </span>
+                                            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                                                <CalendarDays
+                                                    aria-hidden="true"
+                                                    className="size-3.5"
+                                                />
+                                                {formatJoined(
+                                                    selectedUser.createdAt,
+                                                )}
+                                            </span>
+                                        </div>
+                                        <div className="mt-3 border-t border-border/70 pt-3">
+                                            <CopyableValueRow
+                                                label="User ID"
+                                                value={selectedUser._id}
+                                            />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </section>
+                        </>
+                    )}
+                </SidebarPanel>
 
                 {/* Confirmation modal */}
                 <DialogPrimitive.Root

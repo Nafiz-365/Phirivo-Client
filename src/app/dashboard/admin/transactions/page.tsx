@@ -8,10 +8,8 @@ import { MotionConfig, motion } from "motion/react";
 import {
     AlertTriangle,
     CalendarDays,
-    Check,
     CheckCircle2,
     Clock,
-    Copy,
     CreditCard,
     Eye,
     Receipt,
@@ -24,19 +22,16 @@ import {
     XCircle,
     type LucideIcon,
 } from "lucide-react";
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { CopyableValueRow } from "@/components/dashboard/CopyableValueRow";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
+import {
+    SidebarPanel,
+    useSidebarSelection,
+} from "@/components/dashboard/SidebarPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-    Sheet,
-    SheetBackdrop,
-    SheetClose,
-    SheetContent,
-    SheetPortal,
-} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bffGet } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
@@ -320,9 +315,8 @@ function AdminTransactionsSkeleton() {
 export default function AdminTransactionsPage() {
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-    const [selectedPayment, setSelectedPayment] =
-        useState<AdminPayment | null>(null);
-    const [copiedKey, setCopiedKey] = useState<string | null>(null);
+    const sidebar = useSidebarSelection<AdminPayment>();
+    const selectedPayment = sidebar.item;
 
     const paymentsQuery = useQuery({
         queryKey: ["admin", "payments"],
@@ -400,25 +394,7 @@ export default function AdminTransactionsPage() {
     }
 
     function openReceipt(payment: AdminPayment) {
-        setCopiedKey(null);
-        setSelectedPayment(payment);
-    }
-
-    async function copyValue(key: string, value?: string) {
-        if (!value) return;
-        try {
-            await navigator.clipboard.writeText(value);
-            setCopiedKey(key);
-            window.setTimeout(
-                () =>
-                    setCopiedKey((current) =>
-                        current === key ? null : current,
-                    ),
-                1600,
-            );
-        } catch {
-            // Clipboard unavailable
-        }
+        sidebar.openWith(payment);
     }
 
     const summaryCards: Array<SummaryCardConfig & { key: StatusFilter }> = [
@@ -1022,351 +998,176 @@ export default function AdminTransactionsPage() {
                 )}
 
                 {/* Receipt Sheet */}
-                <Sheet
-                    open={Boolean(selectedPayment)}
-                    onOpenChange={(open) => {
-                        if (!open) {
-                            setSelectedPayment(null);
-                            setCopiedKey(null);
-                        }
-                    }}
-                >
-                    <SheetPortal>
-                        <SheetBackdrop className="bg-black/35 backdrop-blur-[2px]" />
-                        <SheetContent
-                            side="right"
-                            className="flex h-dvh w-full max-w-full flex-col border-l border-border p-0 sm:w-[30rem]"
+                <SidebarPanel
+                    open={sidebar.open}
+                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChangeComplete={sidebar.handleOpenChangeComplete}
+                    title="Payment receipt"
+                    description="Transaction metadata from Stripe"
+                    icon={<Receipt aria-hidden="true" className="size-5" />}
+                    closeLabel="Close receipt drawer"
+                    footer={
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="h-10 w-full rounded-xl"
+                            onClick={sidebar.close}
                         >
-                            {selectedPayment && (
-                                <>
-                                    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
+                            Close receipt
+                        </Button>
+                    }
+                >
+                    {selectedPayment && (
+                        <>
+                            <Card className="rounded-2xl py-0 shadow-xs">
+                                <CardContent className="p-5">
+                                    <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
-                                            <DialogPrimitive.Title className="font-display text-lg font-bold">
-                                                Payment receipt
-                                            </DialogPrimitive.Title>
-                                            <DialogPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
-                                                Transaction metadata from
-                                                Stripe
-                                            </DialogPrimitive.Description>
+                                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                                Amount ({currency})
+                                            </p>
+                                            <p className="mt-1 font-display text-3xl font-bold text-primary tabular-nums">
+                                                {formatPrice(
+                                                    selectedPayment.amount,
+                                                )}
+                                            </p>
                                         </div>
-                                        <SheetClose
-                                            render={
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    aria-label="Close receipt drawer"
-                                                    className="size-8 shrink-0 rounded-full"
-                                                >
-                                                    <X
-                                                        aria-hidden="true"
-                                                        className="size-4"
-                                                    />
-                                                </Button>
+                                        <div className="shrink-0">
+                                            {renderStatusBadge(
+                                                selectedPayment.status,
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                                        <span className="inline-flex items-center gap-1.5 capitalize">
+                                            <CreditCard
+                                                aria-hidden="true"
+                                                className="size-3.5"
+                                            />
+                                            {selectedPayment.method ||
+                                                "stripe"}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <CalendarDays
+                                                aria-hidden="true"
+                                                className="size-3.5"
+                                            />
+                                            {formatDateTime(
+                                                selectedPayment.createdAt,
+                                            )}
+                                        </span>
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Identifiers
+                                </h3>
+                                <Card className="rounded-2xl py-0 text-xs shadow-xs">
+                                    <CardContent className="space-y-3 p-4">
+                                        <CopyableValueRow
+                                            label="Transaction ID"
+                                            value={
+                                                selectedPayment.transactionId
                                             }
                                         />
-                                    </div>
+                                        <CopyableValueRow
+                                            label="Order ID"
+                                            value={selectedPayment.orderId}
+                                        />
+                                        {paymentIntent && (
+                                            <CopyableValueRow
+                                                label="Stripe Payment Intent"
+                                                value={paymentIntent}
+                                            />
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            </section>
 
-                                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-muted/15 p-5">
-                                        {/* Hero amount block */}
-                                        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div className="min-w-0">
-                                                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                        Amount ({currency})
-                                                    </p>
-                                                    <p className="mt-1 font-display text-3xl font-bold text-primary tabular-nums">
-                                                        {formatPrice(
-                                                            selectedPayment.amount,
-                                                        )}
-                                                    </p>
-                                                </div>
-                                                <div className="shrink-0">
-                                                    {renderStatusBadge(
-                                                        selectedPayment.status,
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-                                                <span className="inline-flex items-center gap-1.5 capitalize">
-                                                    <CreditCard
-                                                        aria-hidden="true"
-                                                        className="size-3.5"
-                                                    />
-                                                    {selectedPayment.method ||
-                                                        "stripe"}
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Gateway summary
+                                </h3>
+                                <Card className="rounded-2xl py-0 text-xs shadow-xs">
+                                    <CardContent className="space-y-2.5 p-4">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="text-muted-foreground">
+                                                Method
+                                            </span>
+                                            <span className="font-medium capitalize text-foreground">
+                                                {selectedPayment.method ||
+                                                    "stripe"}
+                                            </span>
+                                        </div>
+                                        {selectedPayment.gatewayResponse
+                                            ?.payment_status && (
+                                            <div className="flex items-center justify-between gap-3">
+                                                <span className="text-muted-foreground">
+                                                    Gateway status
                                                 </span>
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <CalendarDays
-                                                        aria-hidden="true"
-                                                        className="size-3.5"
-                                                    />
+                                                <span className="font-medium capitalize text-foreground">
+                                                    {
+                                                        selectedPayment
+                                                            .gatewayResponse
+                                                            .payment_status
+                                                    }
+                                                </span>
+                                            </div>
+                                        )}
+                                        {customerName && (
+                                            <div className="flex items-center justify-between gap-3">
+                                                <span className="shrink-0 text-muted-foreground">
+                                                    Customer name
+                                                </span>
+                                                <span className="truncate font-medium text-foreground">
+                                                    {customerName}
+                                                </span>
+                                            </div>
+                                        )}
+                                        {customerEmail && (
+                                            <div className="flex items-center justify-between gap-3">
+                                                <span className="shrink-0 text-muted-foreground">
+                                                    Customer email
+                                                </span>
+                                                <span className="truncate font-medium text-foreground">
+                                                    {customerEmail}
+                                                </span>
+                                            </div>
+                                        )}
+                                        <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-2.5">
+                                            <span className="flex items-center gap-1.5 text-muted-foreground">
+                                                <CalendarDays
+                                                    aria-hidden="true"
+                                                    className="size-3.5"
+                                                />
+                                                Recorded
+                                            </span>
+                                            <span className="text-right font-medium text-foreground">
+                                                {formatDateTime(
+                                                    selectedPayment.createdAt,
+                                                )}
+                                            </span>
+                                        </div>
+                                        {selectedPayment.updatedAt && (
+                                            <div className="flex items-center justify-between gap-3">
+                                                <span className="text-muted-foreground">
+                                                    Updated
+                                                </span>
+                                                <span className="text-right font-medium text-foreground">
                                                     {formatDateTime(
-                                                        selectedPayment.createdAt,
+                                                        selectedPayment.updatedAt,
                                                     )}
                                                 </span>
                                             </div>
-                                        </div>
-
-                                        {/* Identifiers */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Identifiers
-                                            </h3>
-                                            <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-xs shadow-xs">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <div className="min-w-0">
-                                                        <p className="text-muted-foreground">
-                                                            Transaction ID
-                                                        </p>
-                                                        <p className="mt-0.5 truncate font-mono font-medium text-foreground">
-                                                            {selectedPayment.transactionId ||
-                                                                "—"}
-                                                        </p>
-                                                    </div>
-                                                    {selectedPayment.transactionId && (
-                                                        <Button
-                                                            type="button"
-                                                            size="icon"
-                                                            variant="ghost"
-                                                            title={
-                                                                copiedKey ===
-                                                                "txn"
-                                                                    ? "Copied"
-                                                                    : "Copy"
-                                                            }
-                                                            className="size-8 shrink-0 rounded-lg"
-                                                            aria-label={
-                                                                copiedKey ===
-                                                                "txn"
-                                                                    ? "Copied transaction ID"
-                                                                    : "Copy transaction ID"
-                                                            }
-                                                            onClick={() =>
-                                                                void copyValue(
-                                                                    "txn",
-                                                                    selectedPayment.transactionId,
-                                                                )
-                                                            }
-                                                        >
-                                                            {copiedKey ===
-                                                            "txn" ? (
-                                                                <Check
-                                                                    aria-hidden="true"
-                                                                    className="size-3.5 text-primary"
-                                                                />
-                                                            ) : (
-                                                                <Copy
-                                                                    aria-hidden="true"
-                                                                    className="size-3.5"
-                                                                />
-                                                            )}
-                                                        </Button>
-                                                    )}
-                                                </div>
-
-                                                <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-3">
-                                                    <div className="min-w-0">
-                                                        <p className="text-muted-foreground">
-                                                            Order ID
-                                                        </p>
-                                                        <p className="mt-0.5 truncate font-mono font-medium text-foreground">
-                                                            {selectedPayment.orderId ||
-                                                                "—"}
-                                                        </p>
-                                                    </div>
-                                                    {selectedPayment.orderId && (
-                                                        <Button
-                                                            type="button"
-                                                            size="icon"
-                                                            variant="ghost"
-                                                            title={
-                                                                copiedKey ===
-                                                                "order"
-                                                                    ? "Copied"
-                                                                    : "Copy"
-                                                            }
-                                                            className="size-8 shrink-0 rounded-lg"
-                                                            aria-label={
-                                                                copiedKey ===
-                                                                "order"
-                                                                    ? "Copied order ID"
-                                                                    : "Copy order ID"
-                                                            }
-                                                            onClick={() =>
-                                                                void copyValue(
-                                                                    "order",
-                                                                    selectedPayment.orderId,
-                                                                )
-                                                            }
-                                                        >
-                                                            {copiedKey ===
-                                                            "order" ? (
-                                                                <Check
-                                                                    aria-hidden="true"
-                                                                    className="size-3.5 text-primary"
-                                                                />
-                                                            ) : (
-                                                                <Copy
-                                                                    aria-hidden="true"
-                                                                    className="size-3.5"
-                                                                />
-                                                            )}
-                                                        </Button>
-                                                    )}
-                                                </div>
-
-                                                {paymentIntent && (
-                                                    <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-3">
-                                                        <div className="min-w-0">
-                                                            <p className="text-muted-foreground">
-                                                                Stripe Payment
-                                                                Intent
-                                                            </p>
-                                                            <p className="mt-0.5 truncate font-mono font-medium text-foreground">
-                                                                {
-                                                                    paymentIntent
-                                                                }
-                                                            </p>
-                                                        </div>
-                                                        <Button
-                                                            type="button"
-                                                            size="icon"
-                                                            variant="ghost"
-                                                            title={
-                                                                copiedKey ===
-                                                                "pi"
-                                                                    ? "Copied"
-                                                                    : "Copy"
-                                                            }
-                                                            className="size-8 shrink-0 rounded-lg"
-                                                            aria-label={
-                                                                copiedKey ===
-                                                                "pi"
-                                                                    ? "Copied payment intent ID"
-                                                                    : "Copy payment intent ID"
-                                                            }
-                                                            onClick={() =>
-                                                                void copyValue(
-                                                                    "pi",
-                                                                    paymentIntent,
-                                                                )
-                                                            }
-                                                        >
-                                                            {copiedKey ===
-                                                            "pi" ? (
-                                                                <Check
-                                                                    aria-hidden="true"
-                                                                    className="size-3.5 text-primary"
-                                                                />
-                                                            ) : (
-                                                                <Copy
-                                                                    aria-hidden="true"
-                                                                    className="size-3.5"
-                                                                />
-                                                            )}
-                                                        </Button>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {/* Gateway summary */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Gateway summary
-                                            </h3>
-                                            <div className="space-y-2.5 rounded-2xl border border-border bg-card p-4 text-xs shadow-xs">
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="text-muted-foreground">
-                                                        Method
-                                                    </span>
-                                                    <span className="font-medium capitalize text-foreground">
-                                                        {selectedPayment.method ||
-                                                            "stripe"}
-                                                    </span>
-                                                </div>
-                                                {selectedPayment.gatewayResponse
-                                                    ?.payment_status && (
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="text-muted-foreground">
-                                                            Gateway status
-                                                        </span>
-                                                        <span className="font-medium capitalize text-foreground">
-                                                            {
-                                                                selectedPayment
-                                                                    .gatewayResponse
-                                                                    .payment_status
-                                                            }
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                {customerName && (
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="shrink-0 text-muted-foreground">
-                                                            Customer name
-                                                        </span>
-                                                        <span className="truncate font-medium text-foreground">
-                                                            {customerName}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                {customerEmail && (
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="shrink-0 text-muted-foreground">
-                                                            Customer email
-                                                        </span>
-                                                        <span className="truncate font-medium text-foreground">
-                                                            {customerEmail}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-2.5">
-                                                    <span className="flex items-center gap-1.5 text-muted-foreground">
-                                                        <CalendarDays
-                                                            aria-hidden="true"
-                                                            className="size-3.5"
-                                                        />
-                                                        Recorded
-                                                    </span>
-                                                    <span className="text-right font-medium text-foreground">
-                                                        {formatDateTime(
-                                                            selectedPayment.createdAt,
-                                                        )}
-                                                    </span>
-                                                </div>
-                                                {selectedPayment.updatedAt && (
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="text-muted-foreground">
-                                                            Updated
-                                                        </span>
-                                                        <span className="text-right font-medium text-foreground">
-                                                            {formatDateTime(
-                                                                selectedPayment.updatedAt,
-                                                            )}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="shrink-0 border-t border-border bg-card px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                                        <SheetClose
-                                            render={
-                                                <Button
-                                                    variant="outline"
-                                                    className="h-10 w-full rounded-xl"
-                                                >
-                                                    Close receipt
-                                                </Button>
-                                            }
-                                        />
-                                    </div>
-                                </>
-                            )}
-                        </SheetContent>
-                    </SheetPortal>
-                </Sheet>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            </section>
+                        </>
+                    )}
+                </SidebarPanel>
             </main>
         </MotionConfig>
     );
