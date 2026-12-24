@@ -688,7 +688,7 @@ export function NotificationCenter({
                 </div>
             }
         >
-            <div className="sticky top-0 z-20 -mx-5 -mt-5 space-y-3 border-b border-border/70 bg-background/95 px-5 pb-3 pt-5 backdrop-blur-md">
+            <div className="sticky -top-5 z-20 -mx-5 -mt-5 space-y-3 border-b border-border/70 bg-background/95 px-5 pb-3 backdrop-blur-md">
                 <div
                     className="flex rounded-xl border border-border bg-card p-1"
                     role="group"
