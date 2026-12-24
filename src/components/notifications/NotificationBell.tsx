@@ -32,10 +32,13 @@ export function NotificationBell({ className }: { className?: string }) {
                 }
                 aria-haspopup="dialog"
                 aria-expanded={open}
-                className={cn("relative rounded-full", className)}
+                className={cn(
+                    "relative rounded-full text-muted-foreground transition-colors hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+                    className,
+                )}
                 onClick={() => setOpen(true)}
             >
-                <Bell aria-hidden="true" />
+                <Bell aria-hidden="true" className="size-[18px]" />
                 {badgeLabel && (
                     <span
                         aria-hidden="true"

@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-type SidebarWidth = "default" | "wide";
+type SidebarWidth = "default" | "wide" | "xl";
 
 interface SidebarPanelProps {
     open: boolean;
@@ -37,6 +37,7 @@ interface SidebarPanelProps {
     side?: "left" | "right";
     closeLabel?: string;
     closeDisabled?: boolean;
+    contentClassName?: string;
 }
 
 function SidebarPanel({
@@ -52,6 +53,7 @@ function SidebarPanel({
     side = "right",
     closeLabel = "Close sidebar",
     closeDisabled = false,
+    contentClassName,
 }: SidebarPanelProps) {
     return (
         <Sheet
@@ -68,7 +70,11 @@ function SidebarPanel({
                         side === "right"
                             ? "border-l data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full"
                             : "border-r data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full",
-                        width === "wide" ? "sm:w-[34rem]" : "sm:w-[30rem]",
+                        width === "xl"
+                            ? "sm:w-[37rem]"
+                            : width === "wide"
+                              ? "sm:w-[34rem]"
+                              : "sm:w-[30rem]",
                     )}
                 >
                     <SheetHeader className="flex shrink-0 flex-row items-start justify-between gap-3 border-b border-border bg-card px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
@@ -109,7 +115,12 @@ function SidebarPanel({
                         />
                     </SheetHeader>
 
-                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-muted/15 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+                    <div
+                        className={cn(
+                            "min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-muted/15 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+                            contentClassName,
+                        )}
+                    >
                         {children}
                     </div>
 
