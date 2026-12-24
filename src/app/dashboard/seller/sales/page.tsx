@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MotionConfig, motion } from "motion/react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -338,12 +339,14 @@ function OrderCard({
     index,
     isShipping,
     shippingDisabled,
+    highlighted = false,
     onShip,
 }: {
     order: Order;
     index: number;
     isShipping: boolean;
     shippingDisabled: boolean;
+    highlighted?: boolean;
     onShip: (order: Order) => void;
 }) {
     const meta = getOrderMeta(order);
@@ -361,6 +364,7 @@ function OrderCard({
 
     return (
         <motion.article
+            id={`sale-${order._id}`}
             aria-labelledby={titleId}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -369,9 +373,15 @@ function OrderCard({
                 delay: Math.min(index, 5) * 0.03,
                 ease: EASE_OUT,
             }}
-            className="min-w-0"
+            className="min-w-0 scroll-mt-24"
         >
-            <Card className="rounded-2xl shadow-xs transition-shadow duration-200 hover:shadow-md sm:py-5">
+            <Card
+                className={cn(
+                    "rounded-2xl shadow-xs transition-shadow duration-200 hover:shadow-md sm:py-5",
+                    highlighted &&
+                        "ring-2 ring-primary ring-offset-2 ring-offset-background shadow-md",
+                )}
+            >
                 <CardContent className="sm:px-5">
                     <div className="flex flex-col gap-4 md:flex-row md:items-start">
                         <div className="flex min-w-0 flex-1 gap-4">
@@ -849,12 +859,28 @@ function NoMatchingSalesState({ onReset }: { onReset: () => void }) {
     );
 }
 
-export default function SellerSalesPage() {
+function SellerSalesPageContent() {
     const queryClient = useQueryClient();
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const deepLinkOrderId = searchParams.get("order");
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<SalesFilter>("all");
     const [sortBy, setSortBy] = useState<SalesSort>("newest");
     const [shipTarget, setShipTarget] = useState<Order | null>(null);
+    const [seenDeepLinkOrderId, setSeenDeepLinkOrderId] = useState<
+        string | null
+    >(null);
+    const deepLinkHandledRef = useRef<string | null>(null);
+
+    if (deepLinkOrderId !== seenDeepLinkOrderId) {
+        setSeenDeepLinkOrderId(deepLinkOrderId);
+        if (deepLinkOrderId) {
+            setSearch("");
+            setStatusFilter("all");
+        }
+    }
 
     const salesQuery = useQuery({
         queryKey: ["orders", "sales"],
@@ -897,6 +923,16 @@ export default function SellerSalesPage() {
     const allOrders = useMemo(
         () => salesQuery.data?.orders ?? [],
         [salesQuery.data?.orders],
+    );
+
+    const deepLinkOrder = useMemo(
+        () =>
+            deepLinkOrderId
+                ? (allOrders.find(
+                      (order) => order._id === deepLinkOrderId,
+                  ) ?? null)
+                : null,
+        [allOrders, deepLinkOrderId],
     );
 
     const statusCounts = useMemo(() => {
@@ -1015,6 +1051,48 @@ export default function SellerSalesPage() {
         setSearch("");
         setStatusFilter("all");
     }
+
+    const clearDeepLinkParam = useCallback(() => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("order");
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, {
+            scroll: false,
+        });
+    }, [pathname, router, searchParams]);
+
+    useEffect(() => {
+        if (!deepLinkOrderId) {
+            deepLinkHandledRef.current = null;
+            return;
+        }
+        if (salesQuery.isLoading) return;
+        if (!deepLinkOrder) {
+            if (deepLinkHandledRef.current !== deepLinkOrderId) {
+                deepLinkHandledRef.current = deepLinkOrderId;
+                toast.error("That order could not be found.");
+                clearDeepLinkParam();
+            }
+            return;
+        }
+        const frame = window.requestAnimationFrame(() => {
+            document
+                .getElementById(`sale-${deepLinkOrderId}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        const timer = window.setTimeout(() => {
+            clearDeepLinkParam();
+        }, 2600);
+        return () => {
+            window.cancelAnimationFrame(frame);
+            window.clearTimeout(timer);
+        };
+    }, [
+        clearDeepLinkParam,
+        deepLinkOrder,
+        deepLinkOrderId,
+        salesQuery.isLoading,
+    ]);
 
     function openShipDialog(order: Order) {
         setShipTarget(order);
@@ -1366,6 +1444,9 @@ export default function SellerSalesPage() {
                                         shippingDisabled={
                                             shipMutation.isPending
                                         }
+                                        highlighted={
+                                            deepLinkOrder?._id === order._id
+                                        }
                                         onShip={openShipDialog}
                                     />
                                 ))
@@ -1396,5 +1477,13 @@ export default function SellerSalesPage() {
                 />
             </main>
         </MotionConfig>
+    );
+}
+
+export default function SellerSalesPage() {
+    return (
+        <Suspense fallback={null}>
+            <SellerSalesPageContent />
+        </Suspense>
     );
 }

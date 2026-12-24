@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MotionConfig, motion } from "motion/react";
 import {
@@ -537,12 +538,28 @@ function ListingsLoadingSkeleton() {
     );
 }
 
-export default function SellerListingsPage() {
+function SellerListingsPageContent() {
     const queryClient = useQueryClient();
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const deepLinkListingId = searchParams.get("listing");
     const [search, setSearch] = useState("");
     const [activeFilter, setActiveFilter] = useState<ListingFilter>("all");
     const [sortBy, setSortBy] = useState<ListingSort>("newest");
     const [removeTarget, setRemoveTarget] = useState<Listing | null>(null);
+    const [seenDeepLinkListingId, setSeenDeepLinkListingId] = useState<
+        string | null
+    >(null);
+    const deepLinkHandledRef = useRef<string | null>(null);
+
+    if (deepLinkListingId !== seenDeepLinkListingId) {
+        setSeenDeepLinkListingId(deepLinkListingId);
+        if (deepLinkListingId) {
+            setSearch("");
+            setActiveFilter("all");
+        }
+    }
 
     const listingsQuery = useQuery({
         queryKey: ["listings", "mine"],
@@ -582,6 +599,15 @@ export default function SellerListingsPage() {
     const listings = useMemo(
         () => listingsQuery.data?.listings ?? [],
         [listingsQuery.data?.listings],
+    );
+    const deepLinkListing = useMemo(
+        () =>
+            deepLinkListingId
+                ? (listings.find(
+                      (listing) => listing._id === deepLinkListingId,
+                  ) ?? null)
+                : null,
+        [deepLinkListingId, listings],
     );
     const normalizedSearch = search.trim().toLowerCase();
     const trimmedSearch = search.trim();
@@ -649,6 +675,48 @@ export default function SellerListingsPage() {
         setSearch("");
         setActiveFilter("all");
     }
+
+    const clearDeepLinkParam = useCallback(() => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("listing");
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, {
+            scroll: false,
+        });
+    }, [pathname, router, searchParams]);
+
+    useEffect(() => {
+        if (!deepLinkListingId) {
+            deepLinkHandledRef.current = null;
+            return;
+        }
+        if (listingsQuery.isLoading) return;
+        if (!deepLinkListing) {
+            if (deepLinkHandledRef.current !== deepLinkListingId) {
+                deepLinkHandledRef.current = deepLinkListingId;
+                toast.error("That listing could not be found.");
+                clearDeepLinkParam();
+            }
+            return;
+        }
+        const frame = window.requestAnimationFrame(() => {
+            document
+                .getElementById(`seller-listing-${deepLinkListingId}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        const timer = window.setTimeout(() => {
+            clearDeepLinkParam();
+        }, 2600);
+        return () => {
+            window.cancelAnimationFrame(frame);
+            window.clearTimeout(timer);
+        };
+    }, [
+        clearDeepLinkParam,
+        deepLinkListing,
+        deepLinkListingId,
+        listingsQuery.isLoading,
+    ]);
 
     function requestRemove(listing: Listing) {
         deleteMutation.reset();
@@ -840,6 +908,7 @@ export default function SellerListingsPage() {
                                 {filteredListings.map((listing, index) => (
                                     <motion.div
                                         key={listing._id}
+                                        id={`seller-listing-${listing._id}`}
                                         initial={{ opacity: 0, y: 8 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{
@@ -847,7 +916,12 @@ export default function SellerListingsPage() {
                                             delay: Math.min(index, 5) * 0.03,
                                             ease: EASE_OUT,
                                         }}
-                                        className="min-w-0"
+                                        className={cn(
+                                            "min-w-0 scroll-mt-24 rounded-2xl transition-shadow duration-200",
+                                            deepLinkListing?._id ===
+                                                listing._id &&
+                                                "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                                        )}
                                     >
                                         <ListingCard
                                             listing={listing}
@@ -970,5 +1044,13 @@ export default function SellerListingsPage() {
                 </DialogPrimitive.Root>
             </main>
         </MotionConfig>
+    );
+}
+
+export default function SellerListingsPage() {
+    return (
+        <Suspense fallback={null}>
+            <SellerListingsPageContent />
+        </Suspense>
     );
 }

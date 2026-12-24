@@ -39,6 +39,7 @@ import {
     SheetPortal,
     SheetTrigger,
 } from "@/components/ui/sheet";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { PhirivoMark } from "./PhirivoMark";
 
 const navLinks = [
@@ -182,6 +183,7 @@ export function Navbar() {
                         <div className="size-9 animate-pulse rounded-full bg-muted" />
                     ) : isAuthenticated && user ? (
                         <>
+                            <NotificationBell />
                             <Button
                                 nativeButton={false}
                                 variant="outline"
@@ -304,8 +306,10 @@ export function Navbar() {
                 {/* Mobile & tablet controls */}
                 <div className="ml-auto flex items-center gap-2 lg:hidden">
                     {isAuthenticated && user ? (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger
+                        <>
+                            <NotificationBell />
+                            <DropdownMenu>
+                                <DropdownMenuTrigger
                                 render={
                                     <button
                                         type="button"
@@ -372,7 +376,8 @@ export function Navbar() {
                                     </DropdownMenuContent>
                                 </DropdownMenuPositioner>
                             </DropdownMenuPortal>
-                        </DropdownMenu>
+                            </DropdownMenu>
+                        </>
                     ) : null}
 
                     <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>

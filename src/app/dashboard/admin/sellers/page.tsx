@@ -1,8 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MotionConfig, motion } from "motion/react";
 import {
@@ -288,14 +288,31 @@ function AdminSellersSkeleton() {
     );
 }
 
-export default function AdminSellersPage() {
+function AdminSellersPageContent() {
     const queryClient = useQueryClient();
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const deepLinkApplicationId = searchParams.get("application");
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
     const sidebar = useSidebarSelection<SellerApplication>();
+    const { openWith, handleOpenChange } = sidebar;
     const selectedApp = sidebar.item;
     const [pendingDecision, setPendingDecision] =
         useState<PendingDecision | null>(null);
+    const [seenDeepLinkApplicationId, setSeenDeepLinkApplicationId] =
+        useState<string | null>(null);
+    const deepLinkHandledRef = useRef<string | null>(null);
+    const deepLinkActiveRef = useRef(false);
+
+    if (deepLinkApplicationId !== seenDeepLinkApplicationId) {
+        setSeenDeepLinkApplicationId(deepLinkApplicationId);
+        if (deepLinkApplicationId) {
+            setSearch("");
+            setStatusFilter("all");
+        }
+    }
 
     const applicationsQuery = useQuery({
         queryKey: ["admin", "sellers"],
@@ -360,6 +377,52 @@ export default function AdminSellersPage() {
         () => applicationsQuery.data?.applications ?? [],
         [applicationsQuery.data?.applications],
     );
+
+    useEffect(() => {
+        if (!deepLinkApplicationId) {
+            if (deepLinkActiveRef.current) {
+                deepLinkActiveRef.current = false;
+                handleOpenChange(false);
+            }
+            deepLinkHandledRef.current = null;
+            return;
+        }
+        if (applicationsQuery.isLoading) return;
+        if (deepLinkHandledRef.current === deepLinkApplicationId) return;
+        deepLinkHandledRef.current = deepLinkApplicationId;
+        const app = allApps.find(
+            (item) => item._id === deepLinkApplicationId,
+        );
+        if (!app) {
+            toast.error("That seller application could not be found.");
+            return;
+        }
+        deepLinkActiveRef.current = true;
+        openWith(app);
+    }, [
+        allApps,
+        applicationsQuery.isLoading,
+        deepLinkApplicationId,
+        handleOpenChange,
+        openWith,
+    ]);
+
+    function clearDeepLinkParam() {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("application");
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, {
+            scroll: false,
+        });
+    }
+
+    function handleSidebarOpenChange(nextOpen: boolean) {
+        handleOpenChange(nextOpen);
+        if (!nextOpen && deepLinkActiveRef.current) {
+            deepLinkActiveRef.current = false;
+            clearDeepLinkParam();
+        }
+    }
 
     const counts = useMemo(() => {
         let pending = 0;
@@ -994,7 +1057,7 @@ export default function AdminSellersPage() {
                 {/* Seller Application Review Sheet */}
                 <SidebarPanel
                     open={sidebar.open}
-                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChange={handleSidebarOpenChange}
                     onOpenChangeComplete={sidebar.handleOpenChangeComplete}
                     title="Application review"
                     description="Verify business details and identity document before deciding."
@@ -1381,5 +1444,13 @@ export default function AdminSellersPage() {
                 </DialogPrimitive.Root>
             </main>
         </MotionConfig>
+    );
+}
+
+export default function AdminSellersPage() {
+    return (
+        <Suspense fallback={null}>
+            <AdminSellersPageContent />
+        </Suspense>
     );
 }

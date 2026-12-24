@@ -1,8 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import {
+    Suspense,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type ReactNode,
+} from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MotionConfig, motion } from "motion/react";
 import {
@@ -326,17 +333,45 @@ function AdminListingsSkeleton() {
     );
 }
 
-export default function AdminListingsPage() {
+function AdminListingsPageContent() {
     const queryClient = useQueryClient();
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const deepLinkListingId = searchParams.get("listing");
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
     const [sortBy, setSortBy] = useState<SortOption>("newest");
     const sidebar = useSidebarSelection<AdminListing>();
+    const { openWith, handleOpenChange } = sidebar;
     const selectedListing = sidebar.item;
+    const selectedListingId = selectedListing?._id ?? null;
     const [activeImageIndex, setActiveImageIndex] = useState(0);
+    const [seenSelectedListingId, setSeenSelectedListingId] = useState<
+        string | null
+    >(null);
     const [pendingReject, setPendingReject] = useState<PendingReject | null>(
         null,
     );
+
+    if (selectedListingId !== seenSelectedListingId) {
+        setSeenSelectedListingId(selectedListingId);
+        setActiveImageIndex(0);
+    }
+    const [seenDeepLinkListingId, setSeenDeepLinkListingId] = useState<
+        string | null
+    >(null);
+    const deepLinkHandledRef = useRef<string | null>(null);
+    const deepLinkActiveRef = useRef(false);
+
+    if (deepLinkListingId !== seenDeepLinkListingId) {
+        setSeenDeepLinkListingId(deepLinkListingId);
+        if (deepLinkListingId) {
+            setSearch("");
+            setStatusFilter("all");
+            setSortBy("newest");
+        }
+    }
 
     const listingsQuery = useQuery({
         queryKey: ["admin", "listings"],
@@ -409,6 +444,52 @@ export default function AdminListingsPage() {
         () => listingsQuery.data?.listings ?? [],
         [listingsQuery.data?.listings],
     );
+
+    useEffect(() => {
+        if (!deepLinkListingId) {
+            if (deepLinkActiveRef.current) {
+                deepLinkActiveRef.current = false;
+                handleOpenChange(false);
+            }
+            deepLinkHandledRef.current = null;
+            return;
+        }
+        if (listingsQuery.isLoading) return;
+        if (deepLinkHandledRef.current === deepLinkListingId) return;
+        deepLinkHandledRef.current = deepLinkListingId;
+        const listing = allListings.find(
+            (item) => item._id === deepLinkListingId,
+        );
+        if (!listing) {
+            toast.error("That listing could not be found.");
+            return;
+        }
+        deepLinkActiveRef.current = true;
+        openWith(listing);
+    }, [
+        allListings,
+        deepLinkListingId,
+        handleOpenChange,
+        listingsQuery.isLoading,
+        openWith,
+    ]);
+
+    function clearDeepLinkParam() {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("listing");
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, {
+            scroll: false,
+        });
+    }
+
+    function handleSidebarOpenChange(nextOpen: boolean) {
+        handleOpenChange(nextOpen);
+        if (!nextOpen && deepLinkActiveRef.current) {
+            deepLinkActiveRef.current = false;
+            clearDeepLinkParam();
+        }
+    }
 
     const counts = useMemo(() => {
         let pending = 0;
@@ -493,8 +574,7 @@ export default function AdminListingsPage() {
         sortBy !== "newest";
 
     function openReview(listing: AdminListing) {
-        setActiveImageIndex(0);
-        sidebar.openWith(listing);
+        openWith(listing);
     }
 
     function resetFilters() {
@@ -565,8 +645,12 @@ export default function AdminListingsPage() {
     const selectedImages = selectedListing?.images?.length
         ? selectedListing.images
         : [FALLBACK_IMAGE];
+    const safeActiveImageIndex = Math.min(
+        activeImageIndex,
+        selectedImages.length - 1,
+    );
     const mainPreviewImage =
-        selectedImages[activeImageIndex] || selectedImages[0];
+        selectedImages[safeActiveImageIndex] || selectedImages[0];
 
     const approvePending =
         statusMutation.isPending &&
@@ -1179,7 +1263,7 @@ export default function AdminListingsPage() {
                 {/* Full Listing Review Drawer */}
                 <SidebarPanel
                     open={sidebar.open}
-                    onOpenChange={sidebar.handleOpenChange}
+                    onOpenChange={handleSidebarOpenChange}
                     onOpenChangeComplete={sidebar.handleOpenChangeComplete}
                     title="Listing review"
                     description="Inspect details before taking moderation action."
@@ -1378,7 +1462,7 @@ export default function AdminListingsPage() {
                                                             aria-live="polite"
                                                             className="absolute right-3 bottom-3 rounded-full bg-foreground/70 px-2 py-0.5 text-[11px] font-medium text-background tabular-nums"
                                                         >
-                                                            {activeImageIndex +
+                                                            {safeActiveImageIndex +
                                                                 1}{" "}
                                                             /{" "}
                                                             {
@@ -1404,12 +1488,12 @@ export default function AdminListingsPage() {
                                                                 aria-label={`View image ${index + 1}`}
                                                                 aria-pressed={
                                                                     index ===
-                                                                    activeImageIndex
+                                                                    safeActiveImageIndex
                                                                 }
                                                                 className={cn(
                                                                     "shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                                                                     index ===
-                                                                        activeImageIndex
+                                                                        safeActiveImageIndex
                                                                         ? "border-primary"
                                                                         : "border-transparent opacity-70 hover:opacity-100",
                                                                 )}
@@ -1753,5 +1837,13 @@ export default function AdminListingsPage() {
                 </DialogPrimitive.Root>
             </main>
         </MotionConfig>
+    );
+}
+
+export default function AdminListingsPage() {
+    return (
+        <Suspense fallback={null}>
+            <AdminListingsPageContent />
+        </Suspense>
     );
 }

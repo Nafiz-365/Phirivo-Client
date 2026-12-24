@@ -11,6 +11,7 @@ import {
 } from "@/lib/site-config";
 import { Providers } from "./providers";
 import { AuthProvider } from "@/context/AuthContext";
+import { NotificationsProvider } from "@/context/NotificationsContext";
 import { cn } from "@/lib/utils";
 import { SiteChrome } from "@/components/common/SiteChrome";
 import { FloatingAssistant } from "@/components/common/FloatingAssistant";
@@ -76,10 +77,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
                 <Providers>
                     <AuthProvider>
-                        <SiteChrome>{children}</SiteChrome>
-                        <FloatingAssistant />
-                        <Toaster position="top-right" richColors closeButton />
-                        <PhirivoLoader />
+                        <NotificationsProvider>
+                            <SiteChrome>{children}</SiteChrome>
+                            <FloatingAssistant />
+                            <Toaster
+                                position="top-right"
+                                richColors
+                                closeButton
+                            />
+                            <PhirivoLoader />
+                        </NotificationsProvider>
                     </AuthProvider>
                 </Providers>
             </body>

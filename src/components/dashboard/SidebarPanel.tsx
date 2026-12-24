@@ -1,6 +1,7 @@
 "use client";
 
 import {
+    useCallback,
     useState,
     type Dispatch,
     type ReactNode,
@@ -136,20 +137,26 @@ interface SidebarSelection<T> {
 function useSidebarSelection<T>(): SidebarSelection<T> {
     const [item, setItem] = useState<T | null>(null);
     const [open, setOpen] = useState(false);
+    const openWith = useCallback((nextItem: T) => {
+        setItem(nextItem);
+        setOpen(true);
+    }, []);
+    const close = useCallback(() => setOpen(false), []);
+    const handleOpenChange = useCallback((nextOpen: boolean) => {
+        setOpen(nextOpen);
+    }, []);
+    const handleOpenChangeComplete = useCallback((nextOpen: boolean) => {
+        if (!nextOpen) setItem(null);
+    }, []);
 
     return {
         item,
         setItem,
         open,
-        openWith: (nextItem) => {
-            setItem(nextItem);
-            setOpen(true);
-        },
-        close: () => setOpen(false),
-        handleOpenChange: setOpen,
-        handleOpenChangeComplete: (nextOpen) => {
-            if (!nextOpen) setItem(null);
-        },
+        openWith,
+        close,
+        handleOpenChange,
+        handleOpenChangeComplete,
     };
 }
 
