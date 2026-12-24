@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -226,23 +226,21 @@ function NotificationCard({
     return (
         <article
             className={cn(
-                "group relative overflow-hidden rounded-xl border bg-card transition-colors",
-                notification.isRead
-                    ? "border-border hover:border-primary/30"
-                    : "border-primary/15 hover:border-primary/35",
+                "group relative bg-card transition-colors hover:bg-muted/25",
+                notification.isRead && "bg-card",
             )}
         >
             {!notification.isRead && (
                 <span
                     aria-hidden="true"
-                    className="absolute inset-y-0 left-0 w-1 bg-accent"
+                    className="absolute inset-y-0 left-0 w-[3px] bg-accent"
                 />
             )}
 
             <Link
                 href={href}
                 onClick={() => onNavigate(notification)}
-                className="flex min-w-0 flex-1 items-start gap-3 rounded-xl p-3.5 pl-4 pr-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/30 sm:gap-3.5 sm:p-4 sm:pr-12"
+                className="flex min-w-0 flex-1 items-start gap-3 px-4 py-3.5 pr-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/30 sm:gap-3.5 sm:px-4 sm:py-4"
             >
                 <NotificationThumbnail notification={notification} />
                 <span className="min-w-0 flex-1">
@@ -354,14 +352,14 @@ function NotificationCard({
 function NotificationListSkeleton() {
     return (
         <div
-            className="space-y-2.5"
+            className="overflow-hidden rounded-xl border border-border bg-card"
             aria-label="Loading notifications"
             aria-busy="true"
         >
             {Array.from({ length: 4 }).map((_, index) => (
                 <div
                     key={index}
-                    className="flex gap-3 rounded-xl border border-border bg-card p-3.5 sm:gap-3.5 sm:p-4"
+                    className="flex gap-3 border-b border-border/70 px-4 py-3.5 last:border-b-0 sm:gap-3.5 sm:py-4"
                 >
                     <Skeleton className="size-14 shrink-0 rounded-xl sm:size-16" />
                     <div className="min-w-0 flex-1 space-y-2">
@@ -387,6 +385,7 @@ export function NotificationCenter({
     const { counts, isConnected } = useNotifications();
     const userId = user?.id ?? null;
     const queryClient = useQueryClient();
+    const scrollRef = useRef<HTMLDivElement>(null);
     const [filter, setFilter] = useState<NotificationFilter>("all");
     const [category, setCategory] =
         useState<NotificationCategoryFilter>("all");
@@ -449,9 +448,26 @@ export function NotificationCenter({
 
     const hasAnyFilter = filter !== "all" || category !== "all";
 
+    function scrollToTop() {
+        scrollRef.current?.scrollTo({ top: 0 });
+    }
+
+    function selectFilter(nextFilter: NotificationFilter) {
+        if (nextFilter === filter) return;
+        setFilter(nextFilter);
+        scrollToTop();
+    }
+
+    function selectCategory(nextCategory: NotificationCategoryFilter) {
+        if (nextCategory === category) return;
+        setCategory(nextCategory);
+        scrollToTop();
+    }
+
     function clearFilters() {
         setFilter("all");
         setCategory("all");
+        scrollToTop();
     }
 
     function handleNavigate(notification: NotificationItem) {
@@ -561,7 +577,7 @@ export function NotificationCenter({
                         key={group.label}
                         aria-label={group.label}
                     >
-                        <div className="mb-2 flex items-center gap-2 px-0.5">
+                        <div className="mb-2 flex items-center gap-2 px-1">
                             <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                                 {group.label}
                             </h3>
@@ -573,18 +589,22 @@ export function NotificationCenter({
                                 {group.notifications.length}
                             </span>
                         </div>
-                        <div className="space-y-2.5">
+                        <ul className="overflow-hidden rounded-xl border border-border bg-card">
                             {group.notifications.map((notification) => (
-                                <NotificationCard
+                                <li
                                     key={notification._id}
-                                    notification={notification}
-                                    busy={actionsBusy}
-                                    onNavigate={handleNavigate}
-                                    onToggleRead={handleToggleRead}
-                                    onDelete={handleDelete}
-                                />
+                                    className="border-b border-border/70 last:border-b-0"
+                                >
+                                    <NotificationCard
+                                        notification={notification}
+                                        busy={actionsBusy}
+                                        onNavigate={handleNavigate}
+                                        onToggleRead={handleToggleRead}
+                                        onDelete={handleDelete}
+                                    />
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </section>
                 ))}
 
@@ -618,30 +638,54 @@ export function NotificationCenter({
             title="Notifications"
             description="Orders, payments, listings, and account updates."
             icon={<Bell aria-hidden="true" className="size-5" />}
-            width="xl"
+            width="wide"
             closeLabel="Close notifications"
             contentClassName="bg-background"
+            contentRef={scrollRef}
             footer={
-                <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10 w-full rounded-xl"
-                    disabled={
-                        counts.unread === 0 ||
-                        actions.markAllRead.isPending
-                    }
-                    onClick={() => actions.markAllRead.mutate()}
-                >
-                    {actions.markAllRead.isPending ? (
-                        <Loader2
-                            aria-hidden="true"
-                            className="size-4 animate-spin"
-                        />
-                    ) : (
-                        <CheckCheck aria-hidden="true" className="size-4" />
-                    )}
-                    Mark all as read
-                </Button>
+                <div className="flex w-full items-center justify-between gap-3">
+                    <p
+                        className="text-xs text-muted-foreground"
+                        aria-live="polite"
+                    >
+                        {counts.unread > 0 ? (
+                            <>
+                                <span className="font-semibold text-foreground">
+                                    {counts.unread > 99
+                                        ? "99+"
+                                        : counts.unread}
+                                </span>{" "}
+                                unread
+                            </>
+                        ) : (
+                            "All caught up"
+                        )}
+                    </p>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-9 rounded-xl"
+                        disabled={
+                            counts.unread === 0 ||
+                            actions.markAllRead.isPending
+                        }
+                        onClick={() => actions.markAllRead.mutate()}
+                    >
+                        {actions.markAllRead.isPending ? (
+                            <Loader2
+                                aria-hidden="true"
+                                className="size-3.5 animate-spin"
+                            />
+                        ) : (
+                            <CheckCheck
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
+                        )}
+                        Mark all read
+                    </Button>
+                </div>
             }
         >
             <div className="sticky top-0 z-20 -mx-5 -mt-5 space-y-3 border-b border-border/70 bg-background/95 px-5 pb-3 pt-5 backdrop-blur-md">
@@ -662,7 +706,7 @@ export function NotificationCenter({
                                 key={option.value}
                                 type="button"
                                 aria-pressed={isActive}
-                                onClick={() => setFilter(option.value)}
+                                onClick={() => selectFilter(option.value)}
                                 className={cn(
                                     "inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                                     isActive
@@ -708,7 +752,7 @@ export function NotificationCenter({
                                 key={option.value}
                                 type="button"
                                 aria-pressed={isActive}
-                                onClick={() => setCategory(option.value)}
+                                onClick={() => selectCategory(option.value)}
                                 className={cn(
                                     "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                                     isActive

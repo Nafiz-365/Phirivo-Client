@@ -5,6 +5,7 @@ import {
     useState,
     type Dispatch,
     type ReactNode,
+    type Ref,
     type SetStateAction,
 } from "react";
 import { X } from "lucide-react";
@@ -22,7 +23,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-type SidebarWidth = "default" | "wide" | "xl";
+type SidebarWidth = "default" | "wide";
 
 interface SidebarPanelProps {
     open: boolean;
@@ -38,6 +39,7 @@ interface SidebarPanelProps {
     closeLabel?: string;
     closeDisabled?: boolean;
     contentClassName?: string;
+    contentRef?: Ref<HTMLDivElement>;
 }
 
 function SidebarPanel({
@@ -54,6 +56,7 @@ function SidebarPanel({
     closeLabel = "Close sidebar",
     closeDisabled = false,
     contentClassName,
+    contentRef,
 }: SidebarPanelProps) {
     return (
         <Sheet
@@ -70,11 +73,7 @@ function SidebarPanel({
                         side === "right"
                             ? "border-l data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full"
                             : "border-r data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full",
-                        width === "xl"
-                            ? "sm:w-[37rem]"
-                            : width === "wide"
-                              ? "sm:w-[34rem]"
-                              : "sm:w-[30rem]",
+                        width === "wide" ? "sm:w-[34rem]" : "sm:w-[30rem]",
                     )}
                 >
                     <SheetHeader className="flex shrink-0 flex-row items-start justify-between gap-3 border-b border-border bg-card px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
@@ -116,6 +115,7 @@ function SidebarPanel({
                     </SheetHeader>
 
                     <div
+                        ref={contentRef}
                         className={cn(
                             "min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-muted/15 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
                             contentClassName,
