@@ -107,7 +107,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
                 {/* Subtle top gradient so floating chips read clearly on bright photos */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/25 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-linear-to-b from-black/25 to-transparent"
                 />
 
                 {/* Condition pill */}

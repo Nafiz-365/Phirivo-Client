@@ -38,7 +38,7 @@ export function NotificationBell({ className }: { className?: string }) {
                 )}
                 onClick={() => setOpen(true)}
             >
-                <Bell aria-hidden="true" className="size-[18px]" />
+                <Bell aria-hidden="true" className="size-4.5" />
                 {badgeLabel && (
                     <span
                         aria-hidden="true"

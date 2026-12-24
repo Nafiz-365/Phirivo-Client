@@ -72,7 +72,7 @@ export function ShopBannerEditor({
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/25 via-transparent to-foreground/10"
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-foreground/25 via-transparent to-foreground/10"
             />
             <span className="absolute left-4 top-4 hidden items-center gap-1.5 rounded-full bg-background/85 px-2.5 py-1 text-[11px] font-semibold text-primary ring-1 ring-primary/15 backdrop-blur-sm sm:inline-flex">
                 <Store aria-hidden="true" className="size-3.5" />

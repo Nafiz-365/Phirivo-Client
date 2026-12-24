@@ -70,7 +70,7 @@ export function ListingBuyerPreviewCard({
             </CardHeader>
             <CardContent>
                 <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-                    <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                    <div className="relative aspect-4/3 overflow-hidden bg-muted">
                         {image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img

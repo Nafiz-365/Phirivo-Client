@@ -72,7 +72,7 @@ export function ListingGallery({
 
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/20 to-transparent"
+                            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-black/20 to-transparent"
                         />
 
                         {isFeatured && (
@@ -171,8 +171,11 @@ export function ListingGallery({
                 onOpenChange={setIsLightboxOpen}
             >
                 <DialogPrimitive.Portal>
-                    <DialogPrimitive.Backdrop className="fixed inset-0 z-[90] bg-black/95 backdrop-blur-sm transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
-                    <DialogPrimitive.Popup className="fixed inset-0 z-[100] flex flex-col bg-transparent text-white outline-none transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" onKeyDown={handleLightboxKeyDown}>
+                    <DialogPrimitive.Backdrop className="fixed inset-0 z-90 bg-black/95 backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+                    <DialogPrimitive.Popup
+                        className="fixed inset-0 z-100 flex flex-col bg-transparent text-white outline-none transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+                        onKeyDown={handleLightboxKeyDown}
+                    >
                         <DialogPrimitive.Title className="sr-only">
                             {title} image gallery
                         </DialogPrimitive.Title>

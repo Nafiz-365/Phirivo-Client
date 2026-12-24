@@ -33,7 +33,7 @@ export function ShopBannerVisual({
                 <>
                     <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-br from-primary/20 via-primary/10 to-accent/30"
+                        className="absolute inset-0 bg-linear-to-br from-primary/20 via-primary/10 to-accent/30"
                     />
                     <div
                         aria-hidden="true"

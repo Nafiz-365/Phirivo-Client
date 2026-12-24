@@ -45,7 +45,7 @@ export function FloatingAssistant() {
                 <SheetBackdrop className="bg-black/30 backdrop-blur-[2px]" />
                 <SheetContent
                     side="right"
-                    className="h-dvh w-full max-w-full border-l border-border p-0 sm:w-[27rem] sm:rounded-l-2xl"
+                    className="h-dvh w-full max-w-full border-l border-border p-0 sm:w-108 sm:rounded-l-2xl"
                 >
                     <DialogPrimitive.Title className="sr-only">
                         Phirivo AI Assistant

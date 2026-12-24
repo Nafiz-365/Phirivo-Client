@@ -165,7 +165,7 @@ export default function AdminProfilePage() {
                                 />
                                 <div className="min-w-0">
                                     <ProfileRoleBadge role="admin" />
-                                    <h2 className="mt-2 break-words font-display text-xl font-bold sm:text-2xl">
+                                    <h2 className="mt-2 wrap-break-word font-display text-xl font-bold sm:text-2xl">
                                         {displayName}
                                     </h2>
                                     <p className="mt-0.5 break-all text-sm text-muted-foreground">

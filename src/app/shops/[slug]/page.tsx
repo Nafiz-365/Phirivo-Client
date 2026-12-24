@@ -134,7 +134,7 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
                     />
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/20 via-transparent to-transparent"
+                        className="pointer-events-none absolute inset-0 bg-linear-to-t from-foreground/20 via-transparent to-transparent"
                     />
                     <div className="absolute right-4 top-4 z-10">
                         <ShopShareButton storeName={storeName} />
@@ -144,7 +144,9 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
                 <div className="px-4 pb-5 sm:px-6">
                     <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end">
                         <Avatar className="size-20 shrink-0 rounded-2xl shadow-sm ring-4 ring-card">
-                            {shop.image && <AvatarImage src={shop.image} alt="" />}
+                            {shop.image && (
+                                <AvatarImage src={shop.image} alt="" />
+                            )}
                             <AvatarFallback className="rounded-2xl text-lg font-semibold">
                                 {getInitials(storeName, "S")}
                             </AvatarFallback>
@@ -168,24 +170,25 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
                                         {shop.shopLocation}
                                     </span>
                                 )}
-                                {rating.count > 0 && rating.average !== null && (
-                                    <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
-                                        <Star
-                                            aria-hidden="true"
-                                            className="size-3.5 fill-accent text-accent"
-                                        />
-                                        {rating.average.toFixed(1)}
-                                        <span className="font-normal text-muted-foreground">
-                                            ({rating.count}{" "}
-                                            {rating.count === 1
-                                                ? "review"
-                                                : "reviews"}
-                                            )
+                                {rating.count > 0 &&
+                                    rating.average !== null && (
+                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
+                                            <Star
+                                                aria-hidden="true"
+                                                className="size-3.5 fill-accent text-accent"
+                                            />
+                                            {rating.average.toFixed(1)}
+                                            <span className="font-normal text-muted-foreground">
+                                                ({rating.count}{" "}
+                                                {rating.count === 1
+                                                    ? "review"
+                                                    : "reviews"}
+                                                )
+                                            </span>
                                         </span>
-                                    </span>
-                                )}
+                                    )}
                             </div>
-                            <h1 className="mt-2 break-words font-display text-2xl font-bold sm:text-3xl">
+                            <h1 className="mt-2 wrap-break-word font-display text-2xl font-bold sm:text-3xl">
                                 {storeName}
                             </h1>
                             {shop.shopTagline && (
@@ -205,7 +208,8 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         {memberSince && <span>Seller since {memberSince}</span>}
                         <span>
-                            {total} active {total === 1 ? "listing" : "listings"}
+                            {total} active{" "}
+                            {total === 1 ? "listing" : "listings"}
                         </span>
                     </div>
                 </div>

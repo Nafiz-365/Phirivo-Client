@@ -614,17 +614,15 @@ export default function AdminReviewsPage() {
                             aria-label="Review summary"
                             className="grid grid-cols-2 gap-3 lg:grid-cols-4"
                         >
-                            {summaryCards.map(
-                                ({ key, ...card }, index) => (
-                                    <Reveal
-                                        key={key}
-                                        delay={index * 0.04}
-                                        className="min-w-0"
-                                    >
-                                        <SummaryCard {...card} />
-                                    </Reveal>
-                                ),
-                            )}
+                            {summaryCards.map(({ key, ...card }, index) => (
+                                <Reveal
+                                    key={key}
+                                    delay={index * 0.04}
+                                    className="min-w-0"
+                                >
+                                    <SummaryCard {...card} />
+                                </Reveal>
+                            ))}
                         </section>
 
                         <Reveal delay={0.2} className="min-w-0">
@@ -650,7 +648,9 @@ export default function AdminReviewsPage() {
                                                 <button
                                                     type="button"
                                                     aria-label="Clear search"
-                                                    onClick={() => setSearch("")}
+                                                    onClick={() =>
+                                                        setSearch("")
+                                                    }
                                                     className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                                                 >
                                                     <X
@@ -706,8 +706,7 @@ export default function AdminReviewsPage() {
                                             </span>
                                             {RATING_FILTERS.map((item) => {
                                                 const isActive =
-                                                    ratingFilter ===
-                                                    item.value;
+                                                    ratingFilter === item.value;
                                                 return (
                                                     <button
                                                         key={item.value}
@@ -732,9 +731,9 @@ export default function AdminReviewsPage() {
                                                                 isActive
                                                                     ? "bg-primary-foreground/20 text-primary-foreground"
                                                                     : item.value ===
-                                                                          "low" &&
-                                                                      ratingCounts.low >
-                                                                          0
+                                                                            "low" &&
+                                                                        ratingCounts.low >
+                                                                            0
                                                                       ? "bg-destructive/15 text-destructive"
                                                                       : "bg-muted text-muted-foreground",
                                                             )}
@@ -759,9 +758,7 @@ export default function AdminReviewsPage() {
                                             </span>{" "}
                                             of{" "}
                                             <span className="font-semibold text-foreground tabular-nums">
-                                                {formatCount(
-                                                    allReviews.length,
-                                                )}
+                                                {formatCount(allReviews.length)}
                                             </span>{" "}
                                             reviews
                                         </p>
@@ -802,14 +799,11 @@ export default function AdminReviewsPage() {
                                 </div>
                             </Reveal>
                         ) : (
-                            <Reveal
-                                delay={0.24}
-                                className="min-w-0 space-y-3"
-                            >
+                            <Reveal delay={0.24} className="min-w-0 space-y-3">
                                 {/* Desktop table */}
                                 <Card className="hidden overflow-hidden rounded-2xl shadow-xs md:block">
                                     <div className="overflow-x-auto">
-                                        <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+                                        <table className="w-full min-w-208 border-collapse text-left text-sm">
                                             <caption className="sr-only">
                                                 Buyer reviews with star rating,
                                                 comment, order ID, submission

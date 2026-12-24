@@ -65,15 +65,15 @@ function SidebarPanel({
             onOpenChangeComplete={onOpenChangeComplete}
         >
             <SheetPortal>
-                <SheetBackdrop className="z-[70] bg-black/35 backdrop-blur-[2px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
+                <SheetBackdrop className="z-70 bg-black/35 backdrop-blur-[2px] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
                 <SheetContent
                     side={side}
                     className={cn(
-                        "z-[75] flex h-dvh w-full max-w-full flex-col border-border bg-background p-0 shadow-2xl outline-none transition-transform duration-300 ease-out motion-reduce:transition-none",
+                        "z-75 flex h-dvh w-full max-w-full flex-col border-border bg-background p-0 shadow-2xl outline-none transition-transform duration-300 ease-out motion-reduce:transition-none",
                         side === "right"
-                            ? "border-l data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full"
-                            : "border-r data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full",
-                        width === "wide" ? "sm:w-[34rem]" : "sm:w-[30rem]",
+                            ? "border-l data-ending-style:translate-x-full data-starting-style:translate-x-full"
+                            : "border-r data-ending-style:-translate-x-full data-starting-style:-translate-x-full",
+                        width === "wide" ? "sm:w-136" : "sm:w-120",
                     )}
                 >
                     <SheetHeader className="flex shrink-0 flex-row items-start justify-between gap-3 border-b border-border bg-card px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
@@ -105,10 +105,7 @@ function SidebarPanel({
                                     disabled={closeDisabled}
                                     className="size-8 shrink-0 rounded-full"
                                 >
-                                    <X
-                                        aria-hidden="true"
-                                        className="size-4"
-                                    />
+                                    <X aria-hidden="true" className="size-4" />
                                 </Button>
                             }
                         />

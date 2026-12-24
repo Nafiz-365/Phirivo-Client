@@ -253,7 +253,7 @@ export function ListingPhotoManager({
                             key={`${url}-${index}`}
                             className="overflow-hidden rounded-xl border border-border/70 bg-muted/20"
                         >
-                            <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                            <div className="relative aspect-4/3 overflow-hidden bg-muted">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={url}

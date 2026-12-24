@@ -219,7 +219,7 @@ export default function SellerProfilePage() {
 
                                 <div className="min-w-0 flex-1 sm:pb-1">
                                     <ProfileRoleBadge role="seller" />
-                                    <h2 className="mt-2 break-words font-display text-2xl font-bold">
+                                    <h2 className="mt-2 wrap-break-word font-display text-2xl font-bold">
                                         {displayStoreName}
                                     </h2>
                                     <p className="mt-1 line-clamp-2 max-w-2xl text-sm leading-6 text-muted-foreground">
@@ -242,10 +242,7 @@ export default function SellerProfilePage() {
                                                     className="size-3.5 shrink-0"
                                                 />
                                                 <span className="truncate">
-                                                    {
-                                                        draft.values
-                                                            .shopLocation
-                                                    }
+                                                    {draft.values.shopLocation}
                                                 </span>
                                             </span>
                                         )}
@@ -273,10 +270,10 @@ export default function SellerProfilePage() {
                                 <div className="space-y-4">
                                     <p className="rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-xs leading-5 text-muted-foreground">
                                         Banner tip: use a 1200×400 px (3:1)
-                                        image under 3 MB. Keep key text near
-                                        the center so it stays visible on
-                                        mobile. Logo and banner changes save
-                                        with this profile.
+                                        image under 3 MB. Keep key text near the
+                                        center so it stays visible on mobile.
+                                        Logo and banner changes save with this
+                                        profile.
                                     </p>
                                     <ProfileField
                                         id="seller-business-name"
@@ -300,10 +297,7 @@ export default function SellerProfilePage() {
                                         label="Shop tagline"
                                         value={draft.values.shopTagline}
                                         onChange={(value) =>
-                                            draft.setField(
-                                                "shopTagline",
-                                                value,
-                                            )
+                                            draft.setField("shopTagline", value)
                                         }
                                         maxLength={
                                             PROFILE_LIMITS.shopTaglineMax
@@ -315,9 +309,7 @@ export default function SellerProfilePage() {
                                     <ProfileField
                                         id="seller-business-description"
                                         label="Business description"
-                                        value={
-                                            draft.values.businessDescription
-                                        }
+                                        value={draft.values.businessDescription}
                                         onChange={(value) =>
                                             draft.setField(
                                                 "businessDescription",
@@ -400,12 +392,8 @@ export default function SellerProfilePage() {
                                                 draft.setField("name", value)
                                             }
                                             required
-                                            minLength={
-                                                PROFILE_LIMITS.nameMin
-                                            }
-                                            maxLength={
-                                                PROFILE_LIMITS.nameMax
-                                            }
+                                            minLength={PROFILE_LIMITS.nameMin}
+                                            maxLength={PROFILE_LIMITS.nameMax}
                                             autoComplete="name"
                                         />
                                         <ProfileField
@@ -459,9 +447,7 @@ export default function SellerProfilePage() {
                                 shopSlug={profile.shopSlug}
                                 storeName={displayStoreName}
                                 tagline={draft.values.shopTagline}
-                                description={
-                                    draft.values.businessDescription
-                                }
+                                description={draft.values.businessDescription}
                                 logo={draft.values.image}
                                 banner={draft.values.shopBanner}
                                 approvedListings={approvedListings}

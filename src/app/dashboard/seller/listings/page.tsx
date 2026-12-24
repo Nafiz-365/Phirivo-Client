@@ -294,7 +294,7 @@ function ListingCard({
                     <Link
                         href={editHref}
                         aria-label={`Edit ${title}`}
-                        className="relative block aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-48"
+                        className="relative block aspect-16/10 sm:aspect-auto sm:h-full sm:min-h-48"
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -511,7 +511,7 @@ function ListingsLoadingSkeleton() {
                             className="gap-0 overflow-hidden rounded-2xl py-0 shadow-xs"
                         >
                             <div className="flex flex-col sm:flex-row">
-                                <Skeleton className="aspect-[16/10] w-full rounded-none sm:aspect-auto sm:min-h-48 sm:w-44 lg:w-48" />
+                                <Skeleton className="aspect-16/10 w-full rounded-none sm:aspect-auto sm:min-h-48 sm:w-44 lg:w-48" />
                                 <div className="flex-1 space-y-3 p-4 sm:p-5">
                                     <div className="flex items-center justify-between gap-3">
                                         <Skeleton className="h-6 w-20 rounded-full" />

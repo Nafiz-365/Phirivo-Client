@@ -69,7 +69,7 @@ function WishlistCard({
                 size="sm"
                 className="group h-full gap-0 overflow-hidden rounded-2xl py-0 shadow-xs transition-shadow duration-200 hover:shadow-md"
             >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+                <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                     {isAvailable ? (
                         <Link
                             href={href}
@@ -198,7 +198,7 @@ function WishlistLoadingSkeleton() {
                             size="sm"
                             className="gap-0 overflow-hidden rounded-2xl py-0 shadow-xs"
                         >
-                            <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                            <Skeleton className="aspect-4/3 w-full rounded-none" />
                             <CardContent className="space-y-2 p-3">
                                 <div className="flex justify-between gap-2">
                                     <Skeleton className="h-3 w-16" />

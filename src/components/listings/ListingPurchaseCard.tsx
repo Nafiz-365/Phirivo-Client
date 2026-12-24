@@ -200,25 +200,19 @@ export function ListingPurchaseCard({
                         variant="outline"
                         className="h-6 gap-1 rounded-full border-accent/35 bg-accent/10 px-2.5 text-foreground"
                     >
-                        <Sparkles
-                            aria-hidden="true"
-                            className="text-accent"
-                        />
+                        <Sparkles aria-hidden="true" className="text-accent" />
                         Featured
                     </Badge>
                 )}
             </div>
 
-            <h1 className="mt-3 break-words font-display text-[1.65rem] font-bold leading-tight tracking-tight sm:text-3xl">
+            <h1 className="mt-3 wrap-break-word font-display text-[1.65rem] font-bold leading-tight tracking-tight sm:text-3xl">
                 {listing.title}
             </h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
                 <span className="inline-flex min-w-0 items-center gap-1.5">
-                    <MapPin
-                        aria-hidden="true"
-                        className="size-4 shrink-0"
-                    />
+                    <MapPin aria-hidden="true" className="size-4 shrink-0" />
                     <span className="truncate" title={listing.location}>
                         {listing.location}
                     </span>
@@ -316,10 +310,7 @@ export function ListingPurchaseCard({
                 <div className="flex items-center gap-3">
                     <Avatar className="size-11 shrink-0 rounded-xl border border-border/70">
                         {listing.seller?.image && (
-                            <AvatarImage
-                                src={listing.seller.image}
-                                alt=""
-                            />
+                            <AvatarImage src={listing.seller.image} alt="" />
                         )}
                         <AvatarFallback className="rounded-xl bg-primary/10 text-sm font-semibold text-primary">
                             {getInitials(sellerName, "S")}

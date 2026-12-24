@@ -631,9 +631,7 @@ function AdminSellersPageContent() {
                                 variant="outline"
                                 className="mt-5 h-10 rounded-xl"
                                 disabled={applicationsQuery.isFetching}
-                                onClick={() =>
-                                    void applicationsQuery.refetch()
-                                }
+                                onClick={() => void applicationsQuery.refetch()}
                             >
                                 <RefreshCw
                                     aria-hidden="true"
@@ -653,21 +651,19 @@ function AdminSellersPageContent() {
                             aria-label="Seller application summary"
                             className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
                         >
-                            {summaryCards.map(
-                                ({ key, ...card }, index) => (
-                                    <Reveal
-                                        key={key}
-                                        delay={index * 0.04}
-                                        className={cn(
-                                            "min-w-0",
-                                            index === summaryCards.length - 1 &&
-                                                "col-span-2 sm:col-span-1",
-                                        )}
-                                    >
-                                        <SummaryCard {...card} />
-                                    </Reveal>
-                                ),
-                            )}
+                            {summaryCards.map(({ key, ...card }, index) => (
+                                <Reveal
+                                    key={key}
+                                    delay={index * 0.04}
+                                    className={cn(
+                                        "min-w-0",
+                                        index === summaryCards.length - 1 &&
+                                            "col-span-2 sm:col-span-1",
+                                    )}
+                                >
+                                    <SummaryCard {...card} />
+                                </Reveal>
+                            ))}
                         </section>
 
                         <Reveal delay={0.24} className="min-w-0">
@@ -693,7 +689,9 @@ function AdminSellersPageContent() {
                                                 <button
                                                     type="button"
                                                     aria-label="Clear search"
-                                                    onClick={() => setSearch("")}
+                                                    onClick={() =>
+                                                        setSearch("")
+                                                    }
                                                     className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                                                 >
                                                     <X
@@ -753,9 +751,9 @@ function AdminSellersPageContent() {
                                                                 isActive
                                                                     ? "bg-primary-foreground/20 text-primary-foreground"
                                                                     : item.value ===
-                                                                          "pending" &&
-                                                                      counts.pending >
-                                                                          0
+                                                                            "pending" &&
+                                                                        counts.pending >
+                                                                            0
                                                                       ? "bg-accent/20 text-accent-foreground"
                                                                       : "bg-muted text-muted-foreground",
                                                             )}
@@ -819,19 +817,16 @@ function AdminSellersPageContent() {
                                 </div>
                             </Reveal>
                         ) : (
-                            <Reveal
-                                delay={0.28}
-                                className="min-w-0 space-y-3"
-                            >
+                            <Reveal delay={0.28} className="min-w-0 space-y-3">
                                 {/* Desktop table */}
                                 <Card className="hidden overflow-hidden rounded-2xl shadow-xs md:block">
                                     <div className="overflow-x-auto">
-                                        <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
+                                        <table className="w-full min-w-3xl border-collapse text-left text-sm">
                                             <caption className="sr-only">
-                                                Seller applications with business
-                                                details, identity document
-                                                status, moderation status, and
-                                                submission date.
+                                                Seller applications with
+                                                business details, identity
+                                                document status, moderation
+                                                status, and submission date.
                                             </caption>
                                             <thead>
                                                 <tr className="border-b border-border bg-muted/45 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -872,7 +867,9 @@ function AdminSellersPageContent() {
                                                     <tr
                                                         key={app._id}
                                                         onClick={() =>
-                                                            sidebar.openWith(app)
+                                                            sidebar.openWith(
+                                                                app,
+                                                            )
                                                         }
                                                         className="cursor-pointer transition-colors hover:bg-muted/30 focus-within:bg-muted/20"
                                                     >
@@ -1000,9 +997,7 @@ function AdminSellersPageContent() {
                                                         </div>
                                                     </div>
                                                     <div className="shrink-0">
-                                                        {renderStatusBadge(
-                                                            app,
-                                                        )}
+                                                        {renderStatusBadge(app)}
                                                     </div>
                                                 </div>
 
@@ -1167,159 +1162,160 @@ function AdminSellersPageContent() {
                     {selectedApp && (
                         <>
                             <div className="space-y-5">
-                            <Card className="rounded-2xl py-0 shadow-xs">
-                                <CardContent className="p-4">
-                                    <div className="flex items-start gap-3">
-                                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                                            <Store
-                                                aria-hidden="true"
-                                                className="size-5"
-                                            />
-                                        </span>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Business
-                                            </p>
-                                            <h2 className="mt-0.5 font-display text-xl font-bold text-foreground">
-                                                {selectedApp.businessName}
-                                            </h2>
-                                        </div>
-                                        <div className="shrink-0">
-                                            {renderStatusBadge(selectedApp)}
-                                        </div>
-                                    </div>
-
-                                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border/70 pt-3 text-sm">
-                                        <div className="space-y-0.5">
-                                            <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                <CalendarDays
-                                                    aria-hidden="true"
-                                                    className="size-3"
-                                                />
-                                                Submitted
-                                            </dt>
-                                            <dd className="font-medium">
-                                                {formatDate(
-                                                    selectedApp.createdAt,
-                                                )}
-                                            </dd>
-                                        </div>
-                                        <div className="space-y-0.5">
-                                            <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Reviewed
-                                            </dt>
-                                            <dd className="font-medium">
-                                                {formatDate(
-                                                    selectedApp.reviewedAt,
-                                                )}
-                                            </dd>
-                                        </div>
-                                    </dl>
-
-                                    <div className="mt-4 border-t border-border/70 pt-3">
-                                        <CopyableValueRow
-                                            label="Applicant ID"
-                                            value={selectedApp.userId}
-                                        />
-                                        <CopyableValueRow
-                                            label="Application ID"
-                                            value={selectedApp._id}
-                                        />
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <section className="space-y-2">
-                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                    Business description
-                                </h3>
                                 <Card className="rounded-2xl py-0 shadow-xs">
-                                    <CardContent className="p-4 text-sm leading-6 text-foreground">
-                                        {selectedApp.businessDescription ? (
-                                            <p className="whitespace-pre-wrap">
-                                                {
-                                                    selectedApp.businessDescription
-                                                }
-                                            </p>
-                                        ) : (
-                                            <p className="italic text-muted-foreground">
-                                                No description provided.
-                                            </p>
-                                        )}
+                                    <CardContent className="p-4">
+                                        <div className="flex items-start gap-3">
+                                            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                                                <Store
+                                                    aria-hidden="true"
+                                                    className="size-5"
+                                                />
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                    Business
+                                                </p>
+                                                <h2 className="mt-0.5 font-display text-xl font-bold text-foreground">
+                                                    {selectedApp.businessName}
+                                                </h2>
+                                            </div>
+                                            <div className="shrink-0">
+                                                {renderStatusBadge(selectedApp)}
+                                            </div>
+                                        </div>
+
+                                        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border/70 pt-3 text-sm">
+                                            <div className="space-y-0.5">
+                                                <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                    <CalendarDays
+                                                        aria-hidden="true"
+                                                        className="size-3"
+                                                    />
+                                                    Submitted
+                                                </dt>
+                                                <dd className="font-medium">
+                                                    {formatDate(
+                                                        selectedApp.createdAt,
+                                                    )}
+                                                </dd>
+                                            </div>
+                                            <div className="space-y-0.5">
+                                                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                    Reviewed
+                                                </dt>
+                                                <dd className="font-medium">
+                                                    {formatDate(
+                                                        selectedApp.reviewedAt,
+                                                    )}
+                                                </dd>
+                                            </div>
+                                        </dl>
+
+                                        <div className="mt-4 border-t border-border/70 pt-3">
+                                            <CopyableValueRow
+                                                label="Applicant ID"
+                                                value={selectedApp.userId}
+                                            />
+                                            <CopyableValueRow
+                                                label="Application ID"
+                                                value={selectedApp._id}
+                                            />
+                                        </div>
                                     </CardContent>
                                 </Card>
-                            </section>
 
-                            <section className="space-y-2">
-                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                    Identity document (private)
-                                </h3>
-                                {selectedApp.nidOrDocument ? (
-                                    <Card className="rounded-2xl bg-primary/5 py-0 shadow-xs ring-primary/20">
-                                        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                                            <div className="flex min-w-0 items-center gap-3">
-                                                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                                                    <FileText
+                                <section className="space-y-2">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                        Business description
+                                    </h3>
+                                    <Card className="rounded-2xl py-0 shadow-xs">
+                                        <CardContent className="p-4 text-sm leading-6 text-foreground">
+                                            {selectedApp.businessDescription ? (
+                                                <p className="whitespace-pre-wrap">
+                                                    {
+                                                        selectedApp.businessDescription
+                                                    }
+                                                </p>
+                                            ) : (
+                                                <p className="italic text-muted-foreground">
+                                                    No description provided.
+                                                </p>
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                </section>
+
+                                <section className="space-y-2">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                        Identity document (private)
+                                    </h3>
+                                    {selectedApp.nidOrDocument ? (
+                                        <Card className="rounded-2xl bg-primary/5 py-0 shadow-xs ring-primary/20">
+                                            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div className="flex min-w-0 items-center gap-3">
+                                                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                                                        <FileText
+                                                            aria-hidden="true"
+                                                            className="size-5"
+                                                        />
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-sm font-semibold text-foreground">
+                                                            Uploaded
+                                                            verification
+                                                            document
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Private · admin-only
+                                                            access
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <Button
+                                                    nativeButton={false}
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="h-9 shrink-0 rounded-xl bg-background sm:h-8"
+                                                    render={
+                                                        <a
+                                                            href={`/api/admin/seller-applications/${selectedApp._id}/document`}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        />
+                                                    }
+                                                >
+                                                    Open document
+                                                    <ExternalLink
                                                         aria-hidden="true"
-                                                        className="size-5"
+                                                        className="size-3.5"
                                                     />
-                                                </span>
+                                                </Button>
+                                            </CardContent>
+                                        </Card>
+                                    ) : (
+                                        <Card className="rounded-2xl bg-destructive/5 py-0 text-destructive shadow-none ring-destructive/25">
+                                            <CardContent className="flex items-start gap-3 p-4">
+                                                <AlertTriangle
+                                                    aria-hidden="true"
+                                                    className="mt-0.5 size-4 shrink-0"
+                                                />
                                                 <div className="min-w-0">
-                                                    <p className="truncate text-sm font-semibold text-foreground">
-                                                        Uploaded verification
-                                                        document
+                                                    <p className="text-sm font-semibold">
+                                                        No identity document
+                                                        uploaded
                                                     </p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Private · admin-only
-                                                        access
+                                                    <p className="mt-1 text-xs leading-5">
+                                                        Approval is blocked
+                                                        until the applicant
+                                                        uploads a verification
+                                                        document.
                                                     </p>
                                                 </div>
-                                            </div>
-                                            <Button
-                                                nativeButton={false}
-                                                size="sm"
-                                                variant="outline"
-                                                className="h-9 shrink-0 rounded-xl bg-background sm:h-8"
-                                                render={
-                                                    <a
-                                                        href={`/api/admin/seller-applications/${selectedApp._id}/document`}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                    />
-                                                }
-                                            >
-                                                Open document
-                                                <ExternalLink
-                                                    aria-hidden="true"
-                                                    className="size-3.5"
-                                                />
-                                            </Button>
-                                        </CardContent>
-                                    </Card>
-                                ) : (
-                                    <Card className="rounded-2xl bg-destructive/5 py-0 text-destructive shadow-none ring-destructive/25">
-                                        <CardContent className="flex items-start gap-3 p-4">
-                                            <AlertTriangle
-                                                aria-hidden="true"
-                                                className="mt-0.5 size-4 shrink-0"
-                                            />
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-semibold">
-                                                    No identity document
-                                                    uploaded
-                                                </p>
-                                                <p className="mt-1 text-xs leading-5">
-                                                    Approval is blocked until the
-                                                    applicant uploads a
-                                                    verification document.
-                                                </p>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                )}
-                            </section>
-                        </div>
-
+                                            </CardContent>
+                                        </Card>
+                                    )}
+                                </section>
+                            </div>
                         </>
                     )}
                 </SidebarPanel>
@@ -1336,109 +1332,106 @@ function AdminSellersPageContent() {
                     <DialogPrimitive.Portal>
                         <DialogPrimitive.Backdrop className="fixed inset-0 z-80 bg-black/35 backdrop-blur-[2px]" />
                         <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-90 w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-6">
-                            {pendingDecision &&
-                                pendingCopy &&
-                                PendingIcon && (
-                                    <>
-                                        <div className="flex items-start gap-3">
-                                            <span
-                                                className={cn(
-                                                    "grid size-10 shrink-0 place-items-center rounded-xl",
-                                                    pendingCopy.destructive
-                                                        ? "bg-destructive/10 text-destructive"
-                                                        : "bg-primary/10 text-primary",
-                                                )}
-                                            >
+                            {pendingDecision && pendingCopy && PendingIcon && (
+                                <>
+                                    <div className="flex items-start gap-3">
+                                        <span
+                                            className={cn(
+                                                "grid size-10 shrink-0 place-items-center rounded-xl",
+                                                pendingCopy.destructive
+                                                    ? "bg-destructive/10 text-destructive"
+                                                    : "bg-primary/10 text-primary",
+                                            )}
+                                        >
+                                            <PendingIcon
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <DialogPrimitive.Title className="font-display text-lg font-bold">
+                                                {pendingCopy.title}
+                                            </DialogPrimitive.Title>
+                                            <DialogPrimitive.Description className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                                                {pendingCopy.body}
+                                            </DialogPrimitive.Description>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-muted/35 p-3">
+                                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                                            <Store
+                                                aria-hidden="true"
+                                                className="size-4"
+                                            />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-semibold text-foreground">
+                                                {
+                                                    pendingDecision.application
+                                                        .businessName
+                                                }
+                                            </p>
+                                            <p className="truncate text-xs text-muted-foreground">
+                                                Seller application
+                                            </p>
+                                        </div>
+                                        <div className="ml-auto hidden shrink-0 sm:block">
+                                            {renderStatusBadge(
+                                                pendingDecision.application,
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="h-10 rounded-xl"
+                                            disabled={
+                                                decisionMutation.isPending
+                                            }
+                                            onClick={() =>
+                                                setPendingDecision(null)
+                                            }
+                                        >
+                                            Cancel
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant={
+                                                pendingCopy.destructive
+                                                    ? "destructive"
+                                                    : "default"
+                                            }
+                                            className="h-10 rounded-xl"
+                                            disabled={
+                                                decisionMutation.isPending
+                                            }
+                                            onClick={() =>
+                                                decisionMutation.mutate(
+                                                    pendingDecision,
+                                                )
+                                            }
+                                        >
+                                            {decisionMutation.isPending ? (
+                                                <RefreshCw
+                                                    aria-hidden="true"
+                                                    className="size-4 animate-spin"
+                                                />
+                                            ) : (
                                                 <PendingIcon
                                                     aria-hidden="true"
                                                     className="size-4"
                                                 />
-                                            </span>
-                                            <div className="min-w-0">
-                                                <DialogPrimitive.Title className="font-display text-lg font-bold">
-                                                    {pendingCopy.title}
-                                                </DialogPrimitive.Title>
-                                                <DialogPrimitive.Description className="mt-1.5 text-sm leading-6 text-muted-foreground">
-                                                    {pendingCopy.body}
-                                                </DialogPrimitive.Description>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-muted/35 p-3">
-                                            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                                                <Store
-                                                    aria-hidden="true"
-                                                    className="size-4"
-                                                />
-                                            </span>
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-semibold text-foreground">
-                                                    {
-                                                        pendingDecision
-                                                            .application
-                                                            .businessName
-                                                    }
-                                                </p>
-                                                <p className="truncate text-xs text-muted-foreground">
-                                                    Seller application
-                                                </p>
-                                            </div>
-                                            <div className="ml-auto hidden shrink-0 sm:block">
-                                                {renderStatusBadge(
-                                                    pendingDecision.application,
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                className="h-10 rounded-xl"
-                                                disabled={
-                                                    decisionMutation.isPending
-                                                }
-                                                onClick={() =>
-                                                    setPendingDecision(null)
-                                                }
-                                            >
-                                                Cancel
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                variant={
-                                                    pendingCopy.destructive
-                                                        ? "destructive"
-                                                        : "default"
-                                                }
-                                                className="h-10 rounded-xl"
-                                                disabled={
-                                                    decisionMutation.isPending
-                                                }
-                                                onClick={() =>
-                                                    decisionMutation.mutate(
-                                                        pendingDecision,
-                                                    )
-                                                }
-                                            >
-                                                {decisionMutation.isPending ? (
-                                                    <RefreshCw
-                                                        aria-hidden="true"
-                                                        className="size-4 animate-spin"
-                                                    />
-                                                ) : (
-                                                    <PendingIcon
-                                                        aria-hidden="true"
-                                                        className="size-4"
-                                                    />
-                                                )}
-                                                {decisionMutation.isPending
-                                                    ? "Updating..."
-                                                    : pendingCopy.confirmLabel}
-                                            </Button>
-                                        </div>
-                                    </>
-                                )}
+                                            )}
+                                            {decisionMutation.isPending
+                                                ? "Updating..."
+                                                : pendingCopy.confirmLabel}
+                                        </Button>
+                                    </div>
+                                </>
+                            )}
                         </DialogPrimitive.Popup>
                     </DialogPrimitive.Portal>
                 </DialogPrimitive.Root>

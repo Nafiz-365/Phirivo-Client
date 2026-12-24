@@ -235,7 +235,7 @@ function RegisterContent() {
                     />
                     <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-br from-primary/95 via-primary/90 to-primary/80"
+                        className="absolute inset-0 bg-linear-to-br from-primary/95 via-primary/90 to-primary/80"
                     />
 
                     <div className="relative z-10 flex items-center justify-between">
@@ -256,7 +256,10 @@ function RegisterContent() {
                             href="/"
                             className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium text-primary-foreground/90 transition-colors hover:bg-primary-foreground/20"
                         >
-                            <ArrowLeft aria-hidden="true" className="size-3.5" />
+                            <ArrowLeft
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
                             Home
                         </Link>
                     </div>
@@ -327,7 +330,10 @@ function RegisterContent() {
                             href="/"
                             className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                         >
-                            <ArrowLeft aria-hidden="true" className="size-3.5" />
+                            <ArrowLeft
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
                             Back
                         </Link>
                     </div>
@@ -580,7 +586,8 @@ function RegisterContent() {
                                             <p className="text-xs font-semibold text-foreground">
                                                 Seller details{" "}
                                                 <span className="font-normal text-muted-foreground">
-                                                    (admin reviewed before listing)
+                                                    (admin reviewed before
+                                                    listing)
                                                 </span>
                                             </p>
                                             <Input

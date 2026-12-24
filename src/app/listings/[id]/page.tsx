@@ -294,10 +294,7 @@ export default function ListingDetailPage() {
                         >
                             <ChevronRight className="size-3.5 text-muted-foreground/60" />
                         </li>
-                        <li
-                            aria-hidden="true"
-                            className="shrink-0 sm:hidden"
-                        >
+                        <li aria-hidden="true" className="shrink-0 sm:hidden">
                             <ChevronRight className="size-3.5 text-muted-foreground/60" />
                         </li>
                         <li className="min-w-0 flex-1">
@@ -342,7 +339,7 @@ export default function ListingDetailPage() {
                     >
                         Description
                     </h2>
-                    <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-7 text-muted-foreground">
+                    <p className="mt-3 whitespace-pre-wrap wrap-break-word text-[15px] leading-7 text-muted-foreground">
                         {listing.description}
                     </p>
                 </section>
@@ -375,10 +372,7 @@ export default function ListingDetailPage() {
                             className="inline-flex h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/5 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                         >
                             Visit shop
-                            <ArrowRight
-                                aria-hidden="true"
-                                className="size-4"
-                            />
+                            <ArrowRight aria-hidden="true" className="size-4" />
                         </Link>
                     </div>
                     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">

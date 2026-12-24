@@ -562,17 +562,15 @@ export default function AdminCategoriesPage() {
                             aria-label="Category summary"
                             className="grid grid-cols-1 gap-3 sm:grid-cols-3"
                         >
-                            {summaryCards.map(
-                                ({ key, ...card }, index) => (
-                                    <Reveal
-                                        key={key}
-                                        delay={index * 0.04}
-                                        className="min-w-0"
-                                    >
-                                        <SummaryCard {...card} />
-                                    </Reveal>
-                                ),
-                            )}
+                            {summaryCards.map(({ key, ...card }, index) => (
+                                <Reveal
+                                    key={key}
+                                    delay={index * 0.04}
+                                    className="min-w-0"
+                                >
+                                    <SummaryCard {...card} />
+                                </Reveal>
+                            ))}
                         </section>
 
                         <Reveal delay={0.16} className="min-w-0">
@@ -598,7 +596,9 @@ export default function AdminCategoriesPage() {
                                                 <button
                                                     type="button"
                                                     aria-label="Clear search"
-                                                    onClick={() => setSearch("")}
+                                                    onClick={() =>
+                                                        setSearch("")
+                                                    }
                                                     className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                                                 >
                                                     <X
@@ -633,8 +633,7 @@ export default function AdminCategoriesPage() {
                                             </span>
                                             {STATUS_FILTERS.map((item) => {
                                                 const isActive =
-                                                    statusFilter ===
-                                                    item.value;
+                                                    statusFilter === item.value;
                                                 return (
                                                     <button
                                                         key={item.value}
@@ -736,14 +735,11 @@ export default function AdminCategoriesPage() {
                                 </div>
                             </Reveal>
                         ) : (
-                            <Reveal
-                                delay={0.2}
-                                className="min-w-0 space-y-3"
-                            >
+                            <Reveal delay={0.2} className="min-w-0 space-y-3">
                                 {/* Desktop table */}
                                 <Card className="hidden overflow-hidden rounded-2xl shadow-xs md:block">
                                     <div className="overflow-x-auto">
-                                        <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
+                                        <table className="w-full min-w-3xl border-collapse text-left text-sm">
                                             <caption className="sr-only">
                                                 Marketplace categories with
                                                 visibility status, description,
@@ -938,9 +934,7 @@ export default function AdminCategoriesPage() {
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-start justify-between gap-2">
                                                             <p className="truncate font-display text-sm font-semibold text-foreground">
-                                                                {
-                                                                    category.name
-                                                                }
+                                                                {category.name}
                                                             </p>
                                                             <div className="shrink-0">
                                                                 <StatusBadge
@@ -1147,143 +1141,133 @@ export default function AdminCategoriesPage() {
                         )}
 
                         {/* Live image preview */}
-                                <div className="overflow-hidden rounded-2xl border border-border bg-muted shadow-xs">
-                                    {showImagePreview ? (
-                                        // eslint-disable-next-line @next/next/no-img-element
-                                        <img
-                                            key={previewUrl}
-                                            src={previewUrl}
-                                            alt="Category preview"
-                                            onError={() =>
-                                                setImagePreviewFailed(true)
-                                            }
-                                            className="aspect-16/9 w-full object-cover"
+                        <div className="overflow-hidden rounded-2xl border border-border bg-muted shadow-xs">
+                            {showImagePreview ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                    key={previewUrl}
+                                    src={previewUrl}
+                                    alt="Category preview"
+                                    onError={() => setImagePreviewFailed(true)}
+                                    className="aspect-video w-full object-cover"
+                                />
+                            ) : (
+                                <div className="grid aspect-video w-full place-items-center bg-linear-to-br from-primary/10 via-muted to-accent/10 text-muted-foreground">
+                                    <div className="flex flex-col items-center gap-1.5">
+                                        <Tag
+                                            aria-hidden="true"
+                                            className="size-7 text-primary/60"
                                         />
-                                    ) : (
-                                        <div className="grid aspect-16/9 w-full place-items-center bg-gradient-to-br from-primary/10 via-muted to-accent/10 text-muted-foreground">
-                                            <div className="flex flex-col items-center gap-1.5">
-                                                <Tag
-                                                    aria-hidden="true"
-                                                    className="size-7 text-primary/60"
-                                                />
-                                                <span className="text-xs">
-                                                    {imagePreviewFailed
-                                                        ? "Image preview unavailable"
-                                                        : "Image preview"}
-                                                </span>
-                                            </div>
-                                        </div>
+                                        <span className="text-xs">
+                                            {imagePreviewFailed
+                                                ? "Image preview unavailable"
+                                                : "Image preview"}
+                                        </span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor="cat-name"
+                                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                            >
+                                Category name
+                            </label>
+                            <Input
+                                id="cat-name"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="e.g. Electronics"
+                                minLength={2}
+                                maxLength={80}
+                                required
+                                className="h-10 rounded-xl bg-card"
+                            />
+                            <p className="text-[11px] text-muted-foreground">
+                                {name.trim().length}/80 characters
+                            </p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor="cat-image"
+                                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                            >
+                                Image URL{" "}
+                                <span className="font-normal normal-case">
+                                    (optional)
+                                </span>
+                            </label>
+                            <Input
+                                id="cat-image"
+                                type="url"
+                                value={image}
+                                onChange={(e) => {
+                                    setImage(e.target.value);
+                                    setImagePreviewFailed(false);
+                                }}
+                                placeholder="https://example.com/category.jpg"
+                                className="h-10 rounded-xl bg-card"
+                            />
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <label
+                                    htmlFor="cat-desc"
+                                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                                >
+                                    Description{" "}
+                                    <span className="font-normal normal-case">
+                                        (optional)
+                                    </span>
+                                </label>
+                                <span className="text-[11px] text-muted-foreground tabular-nums">
+                                    {description.length}/500
+                                </span>
+                            </div>
+                            <Textarea
+                                id="cat-desc"
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                placeholder="Short note about what belongs here..."
+                                maxLength={500}
+                                rows={3}
+                                className="rounded-xl bg-card"
+                            />
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold">
+                                    Visible in marketplace
+                                </p>
+                                <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                                    Hidden categories cannot be selected for new
+                                    listings.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={isActive}
+                                aria-label="Visible in marketplace"
+                                onClick={() => setIsActive((value) => !value)}
+                                className={cn(
+                                    "relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                                    isActive ? "bg-primary" : "bg-border",
+                                )}
+                            >
+                                <span
+                                    className={cn(
+                                        "absolute top-0.5 left-0.5 size-5 rounded-full bg-background shadow-xs transition-transform",
+                                        isActive && "translate-x-5",
                                     )}
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <label
-                                        htmlFor="cat-name"
-                                        className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                                    >
-                                        Category name
-                                    </label>
-                                    <Input
-                                        id="cat-name"
-                                        value={name}
-                                        onChange={(e) =>
-                                            setName(e.target.value)
-                                        }
-                                        placeholder="e.g. Electronics"
-                                        minLength={2}
-                                        maxLength={80}
-                                        required
-                                        className="h-10 rounded-xl bg-card"
-                                    />
-                                    <p className="text-[11px] text-muted-foreground">
-                                        {name.trim().length}/80 characters
-                                    </p>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <label
-                                        htmlFor="cat-image"
-                                        className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                                    >
-                                        Image URL{" "}
-                                        <span className="font-normal normal-case">
-                                            (optional)
-                                        </span>
-                                    </label>
-                                    <Input
-                                        id="cat-image"
-                                        type="url"
-                                        value={image}
-                                        onChange={(e) => {
-                                            setImage(e.target.value);
-                                            setImagePreviewFailed(false);
-                                        }}
-                                        placeholder="https://example.com/category.jpg"
-                                        className="h-10 rounded-xl bg-card"
-                                    />
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <label
-                                            htmlFor="cat-desc"
-                                            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                                        >
-                                            Description{" "}
-                                            <span className="font-normal normal-case">
-                                                (optional)
-                                            </span>
-                                        </label>
-                                        <span className="text-[11px] text-muted-foreground tabular-nums">
-                                            {description.length}/500
-                                        </span>
-                                    </div>
-                                    <Textarea
-                                        id="cat-desc"
-                                        value={description}
-                                        onChange={(e) =>
-                                            setDescription(e.target.value)
-                                        }
-                                        placeholder="Short note about what belongs here..."
-                                        maxLength={500}
-                                        rows={3}
-                                        className="rounded-xl bg-card"
-                                    />
-                                </div>
-
-                                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-semibold">
-                                            Visible in marketplace
-                                        </p>
-                                        <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                                            Hidden categories cannot be selected
-                                            for new listings.
-                                        </p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={isActive}
-                                        aria-label="Visible in marketplace"
-                                        onClick={() =>
-                                            setIsActive((value) => !value)
-                                        }
-                                        className={cn(
-                                            "relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                                            isActive
-                                                ? "bg-primary"
-                                                : "bg-border",
-                                        )}
-                                    >
-                                        <span
-                                            className={cn(
-                                                "absolute top-0.5 left-0.5 size-5 rounded-full bg-background shadow-xs transition-transform",
-                                                isActive && "translate-x-5",
-                                            )}
-                                        />
-                                    </button>
-                                </div>
+                                />
+                            </button>
+                        </div>
                     </form>
                 </SidebarPanel>
 
@@ -1346,9 +1330,7 @@ export default function AdminCategoriesPage() {
                                             type="button"
                                             variant="outline"
                                             className="h-10 rounded-xl"
-                                            disabled={
-                                                deleteMutation.isPending
-                                            }
+                                            disabled={deleteMutation.isPending}
                                             onClick={() =>
                                                 setPendingDelete(null)
                                             }
@@ -1359,9 +1341,7 @@ export default function AdminCategoriesPage() {
                                             type="button"
                                             variant="destructive"
                                             className="h-10 rounded-xl"
-                                            disabled={
-                                                deleteMutation.isPending
-                                            }
+                                            disabled={deleteMutation.isPending}
                                             onClick={() =>
                                                 deleteMutation.mutate(
                                                     pendingDelete._id,

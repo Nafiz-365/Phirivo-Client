@@ -498,7 +498,7 @@ function OrdersRevenueCard({ trends }: { trends: TrendPoint[] }) {
                                     >
                                         <span
                                             title={formatMonth(row._id)}
-                                            className="w-[4.5rem] shrink-0 truncate text-xs text-muted-foreground sm:w-20"
+                                            className="w-18 shrink-0 truncate text-xs text-muted-foreground sm:w-20"
                                         >
                                             {formatMonth(row._id)}
                                         </span>
@@ -859,7 +859,7 @@ function SellerApplicationsCard({
                                     >
                                         <span
                                             title={formatMonth(row._id)}
-                                            className="w-[4.5rem] shrink-0 truncate text-xs text-muted-foreground sm:w-20"
+                                            className="w-18 shrink-0 truncate text-xs text-muted-foreground sm:w-20"
                                         >
                                             {formatMonth(row._id)}
                                         </span>

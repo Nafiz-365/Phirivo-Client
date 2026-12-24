@@ -607,10 +607,7 @@ function BrowseContent() {
                 {/* Filter sidebar + results */}
                 <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-7 lg:px-8 lg:pt-8">
                     <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
-                        <aside
-                            aria-label="Filters"
-                            className="hidden lg:block"
-                        >
+                        <aside aria-label="Filters" className="hidden lg:block">
                             <div className="sticky top-22 rounded-2xl border border-border bg-card p-5 shadow-xs">
                                 <div className="mb-5 flex items-center justify-between border-b border-border pb-4">
                                     <h2 className="flex items-center gap-2 font-display text-base font-semibold">
@@ -661,10 +658,7 @@ function BrowseContent() {
                             aria-busy={listingsQuery.isFetching}
                             className="min-w-0"
                         >
-                            <h2
-                                id="browse-results-heading"
-                                className="sr-only"
-                            >
+                            <h2 id="browse-results-heading" className="sr-only">
                                 Listing results
                             </h2>
 
@@ -695,12 +689,9 @@ function BrowseContent() {
                                                         className="size-4"
                                                     />
                                                     Filters
-                                                    {panelFilterCount >
-                                                        0 && (
+                                                    {panelFilterCount > 0 && (
                                                         <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
-                                                            {
-                                                                panelFilterCount
-                                                            }
+                                                            {panelFilterCount}
                                                         </span>
                                                     )}
                                                 </Button>
@@ -752,8 +743,7 @@ function BrowseContent() {
                                                     />
                                                 </div>
                                                 <div className="flex gap-2 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                                                    {panelFilterCount >
-                                                        0 && (
+                                                    {panelFilterCount > 0 && (
                                                         <Button
                                                             type="button"
                                                             variant="outline"
@@ -880,9 +870,7 @@ function BrowseContent() {
                                             onClick={() => {
                                                 void listingsQuery.refetch();
                                             }}
-                                            disabled={
-                                                listingsQuery.isFetching
-                                            }
+                                            disabled={listingsQuery.isFetching}
                                             className="mt-5 h-11 rounded-xl bg-background px-5"
                                         >
                                             <RefreshCw
@@ -941,8 +929,7 @@ function BrowseContent() {
                                             </Button>
 
                                             <span className="rounded-full bg-muted px-3.5 py-1.5 text-xs font-semibold text-foreground tabular-nums">
-                                                Page {page} of{" "}
-                                                {data.totalPages}
+                                                Page {page} of {data.totalPages}
                                             </span>
 
                                             <Button
@@ -984,7 +971,7 @@ function BrowseContent() {
                                                   ? "No matching listings"
                                                   : "No listings available yet"}
                                         </h3>
-                                        <p className="mt-2 max-w-md break-words text-sm leading-6 text-muted-foreground">
+                                        <p className="mt-2 max-w-md wrap-break-word text-sm leading-6 text-muted-foreground">
                                             {urlQuery
                                                 ? `We couldn't find anything for “${urlQuery}”. Try a different keyword or remove a filter.`
                                                 : hasAnyActiveFilter

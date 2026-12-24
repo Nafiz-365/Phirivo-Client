@@ -550,21 +550,19 @@ export default function AdminTransactionsPage() {
                             aria-label="Transaction summary"
                             className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
                         >
-                            {summaryCards.map(
-                                ({ key, ...card }, index) => (
-                                    <Reveal
-                                        key={key}
-                                        delay={index * 0.04}
-                                        className={cn(
-                                            "min-w-0",
-                                            index === summaryCards.length - 1 &&
-                                                "col-span-2 sm:col-span-1",
-                                        )}
-                                    >
-                                        <SummaryCard {...card} />
-                                    </Reveal>
-                                ),
-                            )}
+                            {summaryCards.map(({ key, ...card }, index) => (
+                                <Reveal
+                                    key={key}
+                                    delay={index * 0.04}
+                                    className={cn(
+                                        "min-w-0",
+                                        index === summaryCards.length - 1 &&
+                                            "col-span-2 sm:col-span-1",
+                                    )}
+                                >
+                                    <SummaryCard {...card} />
+                                </Reveal>
+                            ))}
                         </section>
 
                         <Reveal delay={0.24} className="min-w-0">
@@ -590,7 +588,9 @@ export default function AdminTransactionsPage() {
                                                 <button
                                                     type="button"
                                                     aria-label="Clear search"
-                                                    onClick={() => setSearch("")}
+                                                    onClick={() =>
+                                                        setSearch("")
+                                                    }
                                                     className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                                                 >
                                                     <X
@@ -625,8 +625,7 @@ export default function AdminTransactionsPage() {
                                             </span>
                                             {STATUS_FILTERS.map((item) => {
                                                 const isActive =
-                                                    statusFilter ===
-                                                    item.value;
+                                                    statusFilter === item.value;
                                                 return (
                                                     <button
                                                         key={item.value}
@@ -651,9 +650,9 @@ export default function AdminTransactionsPage() {
                                                                 isActive
                                                                     ? "bg-primary-foreground/20 text-primary-foreground"
                                                                     : item.value ===
-                                                                          "failed" &&
-                                                                      counts.failed >
-                                                                          0
+                                                                            "failed" &&
+                                                                        counts.failed >
+                                                                            0
                                                                       ? "bg-destructive/15 text-destructive"
                                                                       : "bg-muted text-muted-foreground",
                                                             )}
@@ -721,18 +720,15 @@ export default function AdminTransactionsPage() {
                                 </div>
                             </Reveal>
                         ) : (
-                            <Reveal
-                                delay={0.28}
-                                className="min-w-0 space-y-3"
-                            >
+                            <Reveal delay={0.28} className="min-w-0 space-y-3">
                                 {/* Desktop table */}
                                 <Card className="hidden overflow-hidden rounded-2xl shadow-xs md:block">
                                     <div className="overflow-x-auto">
-                                        <table className="w-full min-w-[54rem] border-collapse text-left text-sm">
+                                        <table className="w-full min-w-216 border-collapse text-left text-sm">
                                             <caption className="sr-only">
-                                                Payment transactions with
-                                                order, method, amount, status,
-                                                date, and receipt action.
+                                                Payment transactions with order,
+                                                method, amount, status, date,
+                                                and receipt action.
                                             </caption>
                                             <thead>
                                                 <tr className="border-b border-border bg-muted/45 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -1044,8 +1040,7 @@ export default function AdminTransactionsPage() {
                                                 aria-hidden="true"
                                                 className="size-3.5"
                                             />
-                                            {selectedPayment.method ||
-                                                "stripe"}
+                                            {selectedPayment.method || "stripe"}
                                         </span>
                                         <span className="inline-flex items-center gap-1.5">
                                             <CalendarDays

@@ -244,7 +244,9 @@ export function AssistantChat({
                                     }}
                                     className={cn(
                                         "flex gap-2.5",
-                                        isUser ? "justify-end" : "justify-start",
+                                        isUser
+                                            ? "justify-end"
+                                            : "justify-start",
                                     )}
                                 >
                                     {!isUser && (
@@ -266,7 +268,7 @@ export function AssistantChat({
                                                   : "rounded-bl-sm border border-border bg-card text-foreground shadow-xs",
                                         )}
                                     >
-                                        <p className="whitespace-pre-wrap break-words">
+                                        <p className="whitespace-pre-wrap wrap-break-word">
                                             {item.text}
                                         </p>
 
@@ -285,7 +287,9 @@ export function AssistantChat({
                                                         >
                                                             <div className="flex items-start justify-between gap-2">
                                                                 <span className="line-clamp-1 font-display text-sm font-semibold text-foreground group-hover/card:text-primary">
-                                                                    {listing.title}
+                                                                    {
+                                                                        listing.title
+                                                                    }
                                                                 </span>
                                                                 <ArrowUpRight
                                                                     aria-hidden="true"
@@ -343,7 +347,8 @@ export function AssistantChat({
                                                         className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         aria-label="Copy reply"
                                                     >
-                                                        {copiedId === item.id ? (
+                                                        {copiedId ===
+                                                        item.id ? (
                                                             <>
                                                                 <Check
                                                                     aria-hidden="true"

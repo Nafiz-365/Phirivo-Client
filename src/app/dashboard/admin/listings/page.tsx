@@ -735,21 +735,19 @@ function AdminListingsPageContent() {
                             aria-label="Listing summary"
                             className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
                         >
-                            {summaryCards.map(
-                                ({ key, ...card }, index) => (
-                                    <Reveal
-                                        key={key}
-                                        delay={index * 0.04}
-                                        className={cn(
-                                            "min-w-0",
-                                            index === summaryCards.length - 1 &&
-                                                "col-span-2 sm:col-span-1",
-                                        )}
-                                    >
-                                        <SummaryCard {...card} />
-                                    </Reveal>
-                                ),
-                            )}
+                            {summaryCards.map(({ key, ...card }, index) => (
+                                <Reveal
+                                    key={key}
+                                    delay={index * 0.04}
+                                    className={cn(
+                                        "min-w-0",
+                                        index === summaryCards.length - 1 &&
+                                            "col-span-2 sm:col-span-1",
+                                    )}
+                                >
+                                    <SummaryCard {...card} />
+                                </Reveal>
+                            ))}
                         </section>
 
                         <Reveal delay={0.24} className="min-w-0">
@@ -775,7 +773,9 @@ function AdminListingsPageContent() {
                                                 <button
                                                     type="button"
                                                     aria-label="Clear search"
-                                                    onClick={() => setSearch("")}
+                                                    onClick={() =>
+                                                        setSearch("")
+                                                    }
                                                     className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                                                 >
                                                     <X
@@ -790,7 +790,8 @@ function AdminListingsPageContent() {
                                             value={sortBy}
                                             onChange={(e) =>
                                                 setSortBy(
-                                                    e.target.value as SortOption,
+                                                    e.target
+                                                        .value as SortOption,
                                                 )
                                             }
                                             aria-label="Sort listings"
@@ -834,8 +835,7 @@ function AdminListingsPageContent() {
                                             </span>
                                             {STATUS_FILTERS.map((item) => {
                                                 const isActive =
-                                                    statusFilter ===
-                                                    item.value;
+                                                    statusFilter === item.value;
                                                 return (
                                                     <button
                                                         key={item.value}
@@ -860,9 +860,9 @@ function AdminListingsPageContent() {
                                                                 isActive
                                                                     ? "bg-primary-foreground/20 text-primary-foreground"
                                                                     : item.value ===
-                                                                          "pending" &&
-                                                                      counts.pending >
-                                                                          0
+                                                                            "pending" &&
+                                                                        counts.pending >
+                                                                            0
                                                                       ? "bg-accent/20 text-accent-foreground"
                                                                       : "bg-muted text-muted-foreground",
                                                             )}
@@ -930,14 +930,11 @@ function AdminListingsPageContent() {
                                 </div>
                             </Reveal>
                         ) : (
-                            <Reveal
-                                delay={0.28}
-                                className="min-w-0 space-y-3"
-                            >
+                            <Reveal delay={0.28} className="min-w-0 space-y-3">
                                 {/* Desktop table */}
                                 <Card className="hidden overflow-hidden rounded-2xl shadow-xs md:block">
                                     <div className="overflow-x-auto">
-                                        <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+                                        <table className="w-full min-w-208 border-collapse text-left text-sm">
                                             <caption className="sr-only">
                                                 Marketplace listings with seller
                                                 details, price, moderation
@@ -985,174 +982,178 @@ function AdminListingsPageContent() {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-border">
-                                                {filteredListings.map((item) => (
-                                                    <tr
-                                                        key={item._id}
-                                                        onClick={() =>
-                                                            openReview(item)
-                                                        }
-                                                        className="cursor-pointer transition-colors hover:bg-muted/30 focus-within:bg-muted/20"
-                                                    >
-                                                        <td className="px-4 py-3">
-                                                            <div className="flex min-w-0 items-center gap-3">
-                                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                                <img
-                                                                    src={
-                                                                        item
-                                                                            .images?.[0] ||
-                                                                        FALLBACK_IMAGE
-                                                                    }
-                                                                    alt=""
-                                                                    loading="lazy"
-                                                                    className="size-14 shrink-0 rounded-xl border border-border bg-muted object-cover"
-                                                                />
-                                                                <div className="min-w-0 max-w-xs">
-                                                                    <div className="flex items-center gap-1.5">
-                                                                        <p className="truncate font-semibold text-foreground">
-                                                                            {
-                                                                                item.title
-                                                                            }
-                                                                        </p>
-                                                                        {item.isFeatured && (
-                                                                            <Star
-                                                                                aria-label="Featured"
-                                                                                className="size-3.5 shrink-0 fill-accent text-accent"
-                                                                            />
-                                                                        )}
-                                                                    </div>
-                                                                    <p className="truncate text-xs text-muted-foreground">
-                                                                        {item
-                                                                            .category
-                                                                            ?.name ||
-                                                                            "Uncategorized"}
-                                                                        {item.location
-                                                                            ? ` · ${item.location}`
-                                                                            : ""}
-                                                                    </p>
-                                                                    <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                                                                        <Eye
-                                                                            aria-hidden="true"
-                                                                            className="size-3"
-                                                                        />
-                                                                        <span className="tabular-nums">
-                                                                            {formatCount(
-                                                                                item.views ??
-                                                                                    0,
+                                                {filteredListings.map(
+                                                    (item) => (
+                                                        <tr
+                                                            key={item._id}
+                                                            onClick={() =>
+                                                                openReview(item)
+                                                            }
+                                                            className="cursor-pointer transition-colors hover:bg-muted/30 focus-within:bg-muted/20"
+                                                        >
+                                                            <td className="px-4 py-3">
+                                                                <div className="flex min-w-0 items-center gap-3">
+                                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                                    <img
+                                                                        src={
+                                                                            item
+                                                                                .images?.[0] ||
+                                                                            FALLBACK_IMAGE
+                                                                        }
+                                                                        alt=""
+                                                                        loading="lazy"
+                                                                        className="size-14 shrink-0 rounded-xl border border-border bg-muted object-cover"
+                                                                    />
+                                                                    <div className="min-w-0 max-w-xs">
+                                                                        <div className="flex items-center gap-1.5">
+                                                                            <p className="truncate font-semibold text-foreground">
+                                                                                {
+                                                                                    item.title
+                                                                                }
+                                                                            </p>
+                                                                            {item.isFeatured && (
+                                                                                <Star
+                                                                                    aria-label="Featured"
+                                                                                    className="size-3.5 shrink-0 fill-accent text-accent"
+                                                                                />
                                                                             )}
-                                                                        </span>
-                                                                        views
-                                                                    </p>
+                                                                        </div>
+                                                                        <p className="truncate text-xs text-muted-foreground">
+                                                                            {item
+                                                                                .category
+                                                                                ?.name ||
+                                                                                "Uncategorized"}
+                                                                            {item.location
+                                                                                ? ` · ${item.location}`
+                                                                                : ""}
+                                                                        </p>
+                                                                        <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                                                                            <Eye
+                                                                                aria-hidden="true"
+                                                                                className="size-3"
+                                                                            />
+                                                                            <span className="tabular-nums">
+                                                                                {formatCount(
+                                                                                    item.views ??
+                                                                                        0,
+                                                                                )}
+                                                                            </span>
+                                                                            views
+                                                                        </p>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-3">
-                                                            <div className="flex min-w-0 items-center gap-2">
-                                                                <Avatar className="size-8 shrink-0">
-                                                                    {item
-                                                                        .seller
-                                                                        ?.image && (
-                                                                        <AvatarImage
-                                                                            src={
-                                                                                item
-                                                                                    .seller
-                                                                                    .image
-                                                                            }
-                                                                            alt=""
-                                                                        />
-                                                                    )}
-                                                                    <AvatarFallback className="text-[10px] font-semibold">
-                                                                        {getInitials(
-                                                                            item
-                                                                                .seller
-                                                                                ?.name,
-                                                                            item
-                                                                                .seller
-                                                                                ?.email,
-                                                                        )}
-                                                                    </AvatarFallback>
-                                                                </Avatar>
-                                                                <div className="min-w-0 max-w-40">
-                                                                    <p className="truncate text-xs font-medium text-foreground">
-                                                                        {sellerName(
-                                                                            item,
-                                                                        )}
-                                                                    </p>
-                                                                    <p className="truncate text-[11px] text-muted-foreground">
+                                                            </td>
+                                                            <td className="px-4 py-3">
+                                                                <div className="flex min-w-0 items-center gap-2">
+                                                                    <Avatar className="size-8 shrink-0">
                                                                         {item
                                                                             .seller
-                                                                            ?.email ||
-                                                                            "—"}
-                                                                    </p>
+                                                                            ?.image && (
+                                                                            <AvatarImage
+                                                                                src={
+                                                                                    item
+                                                                                        .seller
+                                                                                        .image
+                                                                                }
+                                                                                alt=""
+                                                                            />
+                                                                        )}
+                                                                        <AvatarFallback className="text-[10px] font-semibold">
+                                                                            {getInitials(
+                                                                                item
+                                                                                    .seller
+                                                                                    ?.name,
+                                                                                item
+                                                                                    .seller
+                                                                                    ?.email,
+                                                                            )}
+                                                                        </AvatarFallback>
+                                                                    </Avatar>
+                                                                    <div className="min-w-0 max-w-40">
+                                                                        <p className="truncate text-xs font-medium text-foreground">
+                                                                            {sellerName(
+                                                                                item,
+                                                                            )}
+                                                                        </p>
+                                                                        <p className="truncate text-[11px] text-muted-foreground">
+                                                                            {item
+                                                                                .seller
+                                                                                ?.email ||
+                                                                                "—"}
+                                                                        </p>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </td>
-                                                        <td className="whitespace-nowrap px-4 py-3 font-display font-semibold text-primary tabular-nums">
-                                                            {formatPrice(
-                                                                item.price,
-                                                            )}
-                                                        </td>
-                                                        <td className="whitespace-nowrap px-4 py-3">
-                                                            <div className="flex flex-wrap items-center gap-1.5">
-                                                                {renderStatusBadge(
-                                                                    item.status,
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-4 py-3 font-display font-semibold text-primary tabular-nums">
+                                                                {formatPrice(
+                                                                    item.price,
                                                                 )}
-                                                                {item.isFeatured && (
-                                                                    <Badge
-                                                                        variant="outline"
-                                                                        className="gap-1 border-accent/40 bg-accent/10 text-accent-foreground"
-                                                                    >
-                                                                        <Star
-                                                                            aria-hidden="true"
-                                                                            className="size-3 fill-current"
-                                                                        />
-                                                                        Featured
-                                                                    </Badge>
-                                                                )}
-                                                            </div>
-                                                        </td>
-                                                        <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
-                                                            <span className="inline-flex items-center gap-1.5">
-                                                                <CalendarDays
-                                                                    aria-hidden="true"
-                                                                    className="size-3.5"
-                                                                />
-                                                                {formatDate(
-                                                                    item.createdAt,
-                                                                )}
-                                                            </span>
-                                                        </td>
-                                                        <td
-                                                            className="px-4 py-3"
-                                                            onClick={(event) =>
-                                                                event.stopPropagation()
-                                                            }
-                                                        >
-                                                            <div className="flex justify-end">
-                                                                <Button
-                                                                    size="sm"
-                                                                    variant={
-                                                                        item.status ===
-                                                                        "pending"
-                                                                            ? "default"
-                                                                            : "outline"
-                                                                    }
-                                                                    className="h-8 rounded-lg"
-                                                                    onClick={() =>
-                                                                        openReview(
-                                                                            item,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <Eye
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-4 py-3">
+                                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                                    {renderStatusBadge(
+                                                                        item.status,
+                                                                    )}
+                                                                    {item.isFeatured && (
+                                                                        <Badge
+                                                                            variant="outline"
+                                                                            className="gap-1 border-accent/40 bg-accent/10 text-accent-foreground"
+                                                                        >
+                                                                            <Star
+                                                                                aria-hidden="true"
+                                                                                className="size-3 fill-current"
+                                                                            />
+                                                                            Featured
+                                                                        </Badge>
+                                                                    )}
+                                                                </div>
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                                                                <span className="inline-flex items-center gap-1.5">
+                                                                    <CalendarDays
                                                                         aria-hidden="true"
                                                                         className="size-3.5"
                                                                     />
-                                                                    Review
-                                                                </Button>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                ))}
+                                                                    {formatDate(
+                                                                        item.createdAt,
+                                                                    )}
+                                                                </span>
+                                                            </td>
+                                                            <td
+                                                                className="px-4 py-3"
+                                                                onClick={(
+                                                                    event,
+                                                                ) =>
+                                                                    event.stopPropagation()
+                                                                }
+                                                            >
+                                                                <div className="flex justify-end">
+                                                                    <Button
+                                                                        size="sm"
+                                                                        variant={
+                                                                            item.status ===
+                                                                            "pending"
+                                                                                ? "default"
+                                                                                : "outline"
+                                                                        }
+                                                                        className="h-8 rounded-lg"
+                                                                        onClick={() =>
+                                                                            openReview(
+                                                                                item,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        <Eye
+                                                                            aria-hidden="true"
+                                                                            className="size-3.5"
+                                                                        />
+                                                                        Review
+                                                                    </Button>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    ),
+                                                )}
                                             </tbody>
                                         </table>
                                     </div>
@@ -1170,8 +1171,7 @@ function AdminListingsPageContent() {
                                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                                     <img
                                                         src={
-                                                            item
-                                                                .images?.[0] ||
+                                                            item.images?.[0] ||
                                                             FALLBACK_IMAGE
                                                         }
                                                         alt=""
@@ -1271,8 +1271,7 @@ function AdminListingsPageContent() {
                     closeLabel="Close review drawer"
                     width="wide"
                     footer={
-                        selectedListing &&
-                        selectedListing.status !== "sold" ? (
+                        selectedListing && selectedListing.status !== "sold" ? (
                             <div className="space-y-2.5">
                                 <div className="flex flex-wrap gap-2">
                                     {selectedListing.status !== "approved" && (
@@ -1329,9 +1328,7 @@ function AdminListingsPageContent() {
                                             variant="outline"
                                             size="sm"
                                             className="h-9 flex-1 rounded-xl"
-                                            disabled={
-                                                featureMutation.isPending
-                                            }
+                                            disabled={featureMutation.isPending}
                                             onClick={() =>
                                                 featureMutation.mutate({
                                                     listingId:
@@ -1390,335 +1387,306 @@ function AdminListingsPageContent() {
                 >
                     {selectedListing && (
                         <>
-                                        {/* Gallery */}
-                                        <div className="space-y-2.5">
-                                            <div className="relative overflow-hidden rounded-2xl border border-border bg-muted">
+                            {/* Gallery */}
+                            <div className="space-y-2.5">
+                                <div className="relative overflow-hidden rounded-2xl border border-border bg-muted">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={mainPreviewImage}
+                                        alt={selectedListing.title}
+                                        className="aspect-16/10 w-full object-cover"
+                                    />
+                                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                        {renderStatusBadge(
+                                            selectedListing.status,
+                                        )}
+                                        {selectedListing.isFeatured && (
+                                            <Badge className="gap-1 bg-accent text-accent-foreground">
+                                                <Star
+                                                    aria-hidden="true"
+                                                    className="size-3 fill-current"
+                                                />
+                                                Featured
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    {selectedImages.length > 1 && (
+                                        <>
+                                            <Button
+                                                type="button"
+                                                size="icon"
+                                                variant="secondary"
+                                                aria-label="Previous image"
+                                                className="absolute top-1/2 left-3 size-8 -translate-y-1/2 rounded-full bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
+                                                onClick={() =>
+                                                    setActiveImageIndex(
+                                                        (index) =>
+                                                            (index -
+                                                                1 +
+                                                                selectedImages.length) %
+                                                            selectedImages.length,
+                                                    )
+                                                }
+                                            >
+                                                <ChevronLeft
+                                                    aria-hidden="true"
+                                                    className="size-4"
+                                                />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="icon"
+                                                variant="secondary"
+                                                aria-label="Next image"
+                                                className="absolute top-1/2 right-3 size-8 -translate-y-1/2 rounded-full bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
+                                                onClick={() =>
+                                                    setActiveImageIndex(
+                                                        (index) =>
+                                                            (index + 1) %
+                                                            selectedImages.length,
+                                                    )
+                                                }
+                                            >
+                                                <ChevronRight
+                                                    aria-hidden="true"
+                                                    className="size-4"
+                                                />
+                                            </Button>
+                                            <span
+                                                aria-live="polite"
+                                                className="absolute right-3 bottom-3 rounded-full bg-foreground/70 px-2 py-0.5 text-[11px] font-medium text-background tabular-nums"
+                                            >
+                                                {safeActiveImageIndex + 1} /{" "}
+                                                {selectedImages.length}
+                                            </span>
+                                        </>
+                                    )}
+                                </div>
+
+                                {selectedImages.length > 1 && (
+                                    <div className="hide-scrollbar flex gap-2 overflow-x-auto pb-1">
+                                        {selectedImages.map((img, index) => (
+                                            <button
+                                                key={`${img}-${index}`}
+                                                type="button"
+                                                onClick={() =>
+                                                    setActiveImageIndex(index)
+                                                }
+                                                aria-label={`View image ${index + 1}`}
+                                                aria-pressed={
+                                                    index ===
+                                                    safeActiveImageIndex
+                                                }
+                                                className={cn(
+                                                    "shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                                                    index ===
+                                                        safeActiveImageIndex
+                                                        ? "border-primary"
+                                                        : "border-transparent opacity-70 hover:opacity-100",
+                                                )}
+                                            >
                                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                                 <img
-                                                    src={mainPreviewImage}
-                                                    alt={
-                                                        selectedListing.title
-                                                    }
-                                                    className="aspect-16/10 w-full object-cover"
+                                                    src={img}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    className="size-16 object-cover"
                                                 />
-                                                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                                                    {renderStatusBadge(
-                                                        selectedListing.status,
-                                                    )}
-                                                    {selectedListing.isFeatured && (
-                                                        <Badge className="gap-1 bg-accent text-accent-foreground">
-                                                            <Star
-                                                                aria-hidden="true"
-                                                                className="size-3 fill-current"
-                                                            />
-                                                            Featured
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                                {selectedImages.length > 1 && (
-                                                    <>
-                                                        <Button
-                                                            type="button"
-                                                            size="icon"
-                                                            variant="secondary"
-                                                            aria-label="Previous image"
-                                                            className="absolute top-1/2 left-3 size-8 -translate-y-1/2 rounded-full bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
-                                                            onClick={() =>
-                                                                setActiveImageIndex(
-                                                                    (index) =>
-                                                                        (index -
-                                                                            1 +
-                                                                            selectedImages.length) %
-                                                                        selectedImages.length,
-                                                                )
-                                                            }
-                                                        >
-                                                            <ChevronLeft
-                                                                aria-hidden="true"
-                                                                className="size-4"
-                                                            />
-                                                        </Button>
-                                                        <Button
-                                                            type="button"
-                                                            size="icon"
-                                                            variant="secondary"
-                                                            aria-label="Next image"
-                                                            className="absolute top-1/2 right-3 size-8 -translate-y-1/2 rounded-full bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
-                                                            onClick={() =>
-                                                                setActiveImageIndex(
-                                                                    (index) =>
-                                                                        (index +
-                                                                            1) %
-                                                                        selectedImages.length,
-                                                                )
-                                                            }
-                                                        >
-                                                            <ChevronRight
-                                                                aria-hidden="true"
-                                                                className="size-4"
-                                                            />
-                                                        </Button>
-                                                        <span
-                                                            aria-live="polite"
-                                                            className="absolute right-3 bottom-3 rounded-full bg-foreground/70 px-2 py-0.5 text-[11px] font-medium text-background tabular-nums"
-                                                        >
-                                                            {safeActiveImageIndex +
-                                                                1}{" "}
-                                                            /{" "}
-                                                            {
-                                                                selectedImages.length
-                                                            }
-                                                        </span>
-                                                    </>
-                                                )}
-                                            </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
 
-                                            {selectedImages.length > 1 && (
-                                                <div className="hide-scrollbar flex gap-2 overflow-x-auto pb-1">
-                                                    {selectedImages.map(
-                                                        (img, index) => (
-                                                            <button
-                                                                key={`${img}-${index}`}
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    setActiveImageIndex(
-                                                                        index,
-                                                                    )
-                                                                }
-                                                                aria-label={`View image ${index + 1}`}
-                                                                aria-pressed={
-                                                                    index ===
-                                                                    safeActiveImageIndex
-                                                                }
-                                                                className={cn(
-                                                                    "shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                                                                    index ===
-                                                                        safeActiveImageIndex
-                                                                        ? "border-primary"
-                                                                        : "border-transparent opacity-70 hover:opacity-100",
-                                                                )}
-                                                            >
-                                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                                <img
-                                                                    src={img}
-                                                                    alt=""
-                                                                    loading="lazy"
-                                                                    className="size-16 object-cover"
-                                                                />
-                                                            </button>
-                                                        ),
+                            {/* Title & Price */}
+                            <Card className="rounded-2xl py-0 shadow-xs">
+                                <CardContent className="p-4">
+                                    <h2 className="font-display text-xl leading-snug font-bold text-foreground">
+                                        {selectedListing.title}
+                                    </h2>
+                                    <p className="mt-1.5 font-display text-2xl font-bold text-primary tabular-nums">
+                                        {formatPrice(selectedListing.price)}
+                                    </p>
+                                </CardContent>
+                            </Card>
+
+                            {/* Key Metadata Grid */}
+                            <Card className="rounded-2xl py-0 text-sm shadow-xs">
+                                <CardContent className="p-4">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="space-y-0.5">
+                                            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                <Tag
+                                                    aria-hidden="true"
+                                                    className="size-3"
+                                                />
+                                                Category
+                                            </p>
+                                            <p className="font-medium">
+                                                {selectedListing.category
+                                                    ?.name || "Uncategorized"}
+                                            </p>
+                                        </div>
+                                        <div className="space-y-0.5">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                Condition
+                                            </p>
+                                            <p className="font-medium capitalize">
+                                                {(
+                                                    selectedListing.condition ||
+                                                    "used"
+                                                ).replace("-", " ")}
+                                            </p>
+                                        </div>
+                                        <div className="space-y-0.5">
+                                            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                <MapPin
+                                                    aria-hidden="true"
+                                                    className="size-3"
+                                                />
+                                                Location
+                                            </p>
+                                            <p className="font-medium">
+                                                {selectedListing.location ||
+                                                    "—"}
+                                            </p>
+                                        </div>
+                                        <div className="space-y-0.5">
+                                            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                <Eye
+                                                    aria-hidden="true"
+                                                    className="size-3"
+                                                />
+                                                Views
+                                            </p>
+                                            <p className="font-medium tabular-nums">
+                                                {formatCount(
+                                                    selectedListing.views ?? 0,
+                                                )}
+                                            </p>
+                                        </div>
+                                        <div className="space-y-0.5">
+                                            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                <CalendarDays
+                                                    aria-hidden="true"
+                                                    className="size-3"
+                                                />
+                                                Submitted
+                                            </p>
+                                            <p className="font-medium">
+                                                {formatDate(
+                                                    selectedListing.createdAt,
+                                                )}
+                                            </p>
+                                        </div>
+                                        <div className="space-y-0.5">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                Last updated
+                                            </p>
+                                            <p className="font-medium">
+                                                {formatDate(
+                                                    selectedListing.updatedAt,
+                                                )}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-4 border-t border-border/70 pt-3">
+                                        <CopyableValueRow
+                                            label="Listing ID"
+                                            value={selectedListing._id}
+                                        />
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            {/* Description */}
+                            <section className="space-y-2">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Description
+                                </h3>
+                                <Card className="rounded-2xl py-0 shadow-xs">
+                                    <CardContent className="p-4 text-sm leading-6 text-foreground">
+                                        {selectedListing.description ? (
+                                            <p className="whitespace-pre-wrap">
+                                                {selectedListing.description}
+                                            </p>
+                                        ) : (
+                                            <p className="italic text-muted-foreground">
+                                                No description provided.
+                                            </p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            </section>
+
+                            {/* Seller Info */}
+                            <section className="space-y-2">
+                                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    <Store
+                                        aria-hidden="true"
+                                        className="size-3.5"
+                                    />
+                                    Seller information
+                                </h3>
+                                <Card className="rounded-2xl py-0 shadow-xs">
+                                    <CardContent className="p-4">
+                                        <div className="flex items-center gap-3">
+                                            <Avatar className="size-10 shrink-0">
+                                                {selectedListing.seller
+                                                    ?.image && (
+                                                    <AvatarImage
+                                                        src={
+                                                            selectedListing
+                                                                .seller.image
+                                                        }
+                                                        alt=""
+                                                    />
+                                                )}
+                                                <AvatarFallback>
+                                                    {getInitials(
+                                                        selectedListing.seller
+                                                            ?.name,
+                                                        selectedListing.seller
+                                                            ?.email,
                                                     )}
-                                                </div>
+                                                </AvatarFallback>
+                                            </Avatar>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate font-semibold text-foreground">
+                                                    {sellerName(
+                                                        selectedListing,
+                                                    )}
+                                                </p>
+                                                <p className="truncate text-xs text-muted-foreground">
+                                                    {selectedListing.seller
+                                                        ?.email || "—"}
+                                                </p>
+                                            </div>
+                                            {selectedListing.seller
+                                                ?.sellerStatus && (
+                                                <Badge
+                                                    variant="outline"
+                                                    className="shrink-0 capitalize"
+                                                >
+                                                    {
+                                                        selectedListing.seller
+                                                            .sellerStatus
+                                                    }
+                                                </Badge>
                                             )}
                                         </div>
-
-                                        {/* Title & Price */}
-                                        <Card className="rounded-2xl py-0 shadow-xs">
-                                            <CardContent className="p-4">
-                                                <h2 className="font-display text-xl leading-snug font-bold text-foreground">
-                                                    {selectedListing.title}
-                                                </h2>
-                                                <p className="mt-1.5 font-display text-2xl font-bold text-primary tabular-nums">
-                                                    {formatPrice(
-                                                        selectedListing.price,
-                                                    )}
-                                                </p>
-                                            </CardContent>
-                                        </Card>
-
-                                        {/* Key Metadata Grid */}
-                                        <Card className="rounded-2xl py-0 text-sm shadow-xs">
-                                            <CardContent className="p-4">
-                                                <div className="grid grid-cols-2 gap-3">
-                                            <div className="space-y-0.5">
-                                                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    <Tag
-                                                        aria-hidden="true"
-                                                        className="size-3"
-                                                    />
-                                                    Category
-                                                </p>
-                                                <p className="font-medium">
-                                                    {selectedListing.category
-                                                        ?.name ||
-                                                        "Uncategorized"}
-                                                </p>
-                                            </div>
-                                            <div className="space-y-0.5">
-                                                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    Condition
-                                                </p>
-                                                <p className="font-medium capitalize">
-                                                    {(
-                                                        selectedListing.condition ||
-                                                        "used"
-                                                    ).replace("-", " ")}
-                                                </p>
-                                            </div>
-                                            <div className="space-y-0.5">
-                                                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    <MapPin
-                                                        aria-hidden="true"
-                                                        className="size-3"
-                                                    />
-                                                    Location
-                                                </p>
-                                                <p className="font-medium">
-                                                    {selectedListing.location ||
-                                                        "—"}
-                                                </p>
-                                            </div>
-                                            <div className="space-y-0.5">
-                                                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    <Eye
-                                                        aria-hidden="true"
-                                                        className="size-3"
-                                                    />
-                                                    Views
-                                                </p>
-                                                <p className="font-medium tabular-nums">
-                                                    {formatCount(
-                                                        selectedListing.views ??
-                                                            0,
-                                                    )}
-                                                </p>
-                                            </div>
-                                            <div className="space-y-0.5">
-                                                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    <CalendarDays
-                                                        aria-hidden="true"
-                                                        className="size-3"
-                                                    />
-                                                    Submitted
-                                                </p>
-                                                <p className="font-medium">
-                                                    {formatDate(
-                                                        selectedListing.createdAt,
-                                                    )}
-                                                </p>
-                                            </div>
-                                            <div className="space-y-0.5">
-                                                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                                    Last updated
-                                                </p>
-                                                <p className="font-medium">
-                                                    {formatDate(
-                                                        selectedListing.updatedAt,
-                                                    )}
-                                                </p>
-                                            </div>
-                                                </div>
-
-                                                <div className="mt-4 border-t border-border/70 pt-3">
-                                                    <CopyableValueRow
-                                                        label="Listing ID"
-                                                        value={
-                                                            selectedListing._id
-                                                        }
-                                                    />
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-
-                                        {/* Description */}
-                                        <section className="space-y-2">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Description
-                                            </h3>
-                                            <Card className="rounded-2xl py-0 shadow-xs">
-                                                <CardContent className="p-4 text-sm leading-6 text-foreground">
-                                                    {selectedListing.description ? (
-                                                        <p className="whitespace-pre-wrap">
-                                                            {
-                                                                selectedListing.description
-                                                            }
-                                                        </p>
-                                                    ) : (
-                                                        <p className="italic text-muted-foreground">
-                                                            No description
-                                                            provided.
-                                                        </p>
-                                                    )}
-                                                </CardContent>
-                                            </Card>
-                                        </section>
-
-                                        {/* Seller Info */}
-                                        <section className="space-y-2">
-                                            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                <Store
-                                                    aria-hidden="true"
-                                                    className="size-3.5"
-                                                />
-                                                Seller information
-                                            </h3>
-                                            <Card className="rounded-2xl py-0 shadow-xs">
-                                                <CardContent className="p-4">
-                                                    <div className="flex items-center gap-3">
-                                                        <Avatar className="size-10 shrink-0">
-                                                            {selectedListing.seller
-                                                                ?.image && (
-                                                                <AvatarImage
-                                                                    src={
-                                                                        selectedListing
-                                                                            .seller
-                                                                            .image
-                                                                    }
-                                                                    alt=""
-                                                                />
-                                                            )}
-                                                            <AvatarFallback>
-                                                                {getInitials(
-                                                                    selectedListing
-                                                                        .seller
-                                                                        ?.name,
-                                                                    selectedListing
-                                                                        .seller
-                                                                        ?.email,
-                                                                )}
-                                                            </AvatarFallback>
-                                                        </Avatar>
-                                                        <div className="min-w-0 flex-1">
-                                                            <p className="truncate font-semibold text-foreground">
-                                                                {sellerName(
-                                                                    selectedListing,
-                                                                )}
-                                                            </p>
-                                                            <p className="truncate text-xs text-muted-foreground">
-                                                                {selectedListing
-                                                                    .seller
-                                                                    ?.email ||
-                                                                    "—"}
-                                                            </p>
-                                                        </div>
-                                                        {selectedListing.seller
-                                                            ?.sellerStatus && (
-                                                            <Badge
-                                                                variant="outline"
-                                                                className="shrink-0 capitalize"
-                                                            >
-                                                                {
-                                                                    selectedListing
-                                                                        .seller
-                                                                        .sellerStatus
-                                                                }
-                                                            </Badge>
-                                                        )}
-                                                    </div>
-                                                    <div className="mt-4 border-t border-border/70 pt-3">
-                                                        <CopyableValueRow
-                                                            label="Seller ID"
-                                                            value={
-                                                                selectedListing
-                                                                    .seller
-                                                                    ?._id
-                                                            }
-                                                        />
-                                                    </div>
-                                                </CardContent>
-                                            </Card>
-                                        </section>
-
+                                        <div className="mt-4 border-t border-border/70 pt-3">
+                                            <CopyableValueRow
+                                                label="Seller ID"
+                                                value={
+                                                    selectedListing.seller?._id
+                                                }
+                                            />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </section>
                         </>
                     )}
                 </SidebarPanel>

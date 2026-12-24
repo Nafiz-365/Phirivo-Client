@@ -294,7 +294,7 @@ function EditListingSkeleton() {
                                         </div>
                                     </CardHeader>
                                     <CardContent className="space-y-3">
-                                        <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
+                                        <Skeleton className="aspect-4/3 w-full rounded-2xl" />
                                         <Skeleton className="h-3 w-20" />
                                         <Skeleton className="h-4 w-3/4" />
                                         <Skeleton className="h-5 w-28" />

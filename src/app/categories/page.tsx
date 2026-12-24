@@ -174,61 +174,59 @@ export default function CategoriesPage() {
                             staggerDelay={0.045}
                             className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
                         >
-                            {filteredCategories.map(
-                                (category: ApiCategory) => (
-                                    <StaggerItem
-                                        key={category._id}
-                                        whileHover={{ y: -4 }}
-                                        transition={{
-                                            type: "spring",
-                                            stiffness: 350,
-                                            damping: 25,
-                                        }}
+                            {filteredCategories.map((category: ApiCategory) => (
+                                <StaggerItem
+                                    key={category._id}
+                                    whileHover={{ y: -4 }}
+                                    transition={{
+                                        type: "spring",
+                                        stiffness: 350,
+                                        damping: 25,
+                                    }}
+                                >
+                                    <Link
+                                        href={`/browse?categoryId=${category._id}`}
+                                        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-200 hover:border-primary/35 hover:shadow-md"
                                     >
-                                        <Link
-                                            href={`/browse?categoryId=${category._id}`}
-                                            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-200 hover:border-primary/35 hover:shadow-md"
-                                        >
-                                            <div className="relative overflow-hidden bg-muted">
-                                                {category.image ? (
-                                                    // eslint-disable-next-line @next/next/no-img-element
-                                                    <img
-                                                        src={category.image}
-                                                        alt={category.name}
-                                                        className="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 sm:aspect-16/10"
-                                                    />
-                                                ) : (
-                                                    <div className="grid aspect-square w-full place-items-center bg-gradient-to-br from-primary/10 via-muted to-accent/10 sm:aspect-16/10">
-                                                        <Tag
-                                                            aria-hidden="true"
-                                                            className="size-8 text-primary/60 transition-transform duration-300 group-hover:scale-110 sm:size-10"
-                                                        />
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                            <div className="flex flex-1 flex-col p-3 sm:p-4">
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <h2 className="line-clamp-1 font-display text-sm font-semibold text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                                                        {category.name}
-                                                    </h2>
-                                                    <span
+                                        <div className="relative overflow-hidden bg-muted">
+                                            {category.image ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img
+                                                    src={category.image}
+                                                    alt={category.name}
+                                                    className="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 sm:aspect-16/10"
+                                                />
+                                            ) : (
+                                                <div className="grid aspect-square w-full place-items-center bg-linear-to-br from-primary/10 via-muted to-accent/10 sm:aspect-16/10">
+                                                    <Tag
                                                         aria-hidden="true"
-                                                        className="hidden size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:grid"
-                                                    >
-                                                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                                                    </span>
+                                                        className="size-8 text-primary/60 transition-transform duration-300 group-hover:scale-110 sm:size-10"
+                                                    />
                                                 </div>
-                                                {category.description && (
-                                                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground sm:text-sm">
-                                                        {category.description}
-                                                    </p>
-                                                )}
+                                            )}
+                                        </div>
+
+                                        <div className="flex flex-1 flex-col p-3 sm:p-4">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <h2 className="line-clamp-1 font-display text-sm font-semibold text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                                                    {category.name}
+                                                </h2>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="hidden size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:grid"
+                                                >
+                                                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                                                </span>
                                             </div>
-                                        </Link>
-                                    </StaggerItem>
-                                ),
-                            )}
+                                            {category.description && (
+                                                <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground sm:text-sm">
+                                                    {category.description}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </Link>
+                                </StaggerItem>
+                            ))}
                         </StaggerContainer>
                     ) : (
                         <Reveal>

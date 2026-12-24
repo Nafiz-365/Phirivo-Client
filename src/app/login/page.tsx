@@ -168,7 +168,7 @@ function LoginContent() {
                     />
                     <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-br from-primary/95 via-primary/90 to-primary/80"
+                        className="absolute inset-0 bg-linear-to-br from-primary/95 via-primary/90 to-primary/80"
                     />
                     <div
                         aria-hidden="true"
@@ -193,7 +193,10 @@ function LoginContent() {
                             href="/"
                             className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-1.5 text-xs font-medium text-primary-foreground/90 backdrop-blur-sm transition-colors hover:bg-primary-foreground/20"
                         >
-                            <ArrowLeft aria-hidden="true" className="size-3.5" />
+                            <ArrowLeft
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
                             Marketplace
                         </Link>
                     </div>
@@ -259,7 +262,10 @@ function LoginContent() {
                             href="/"
                             className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            <ArrowLeft aria-hidden="true" className="size-3.5" />
+                            <ArrowLeft
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
                             Back
                         </Link>
                     </div>
@@ -376,7 +382,9 @@ function LoginContent() {
 
                                 <Button
                                     type="submit"
-                                    disabled={isSubmitting || isGoogleSubmitting}
+                                    disabled={
+                                        isSubmitting || isGoogleSubmitting
+                                    }
                                     className="mt-2 h-11 w-full rounded-xl font-semibold"
                                 >
                                     {isSubmitting ? (

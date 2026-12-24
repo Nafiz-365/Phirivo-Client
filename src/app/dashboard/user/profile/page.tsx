@@ -205,7 +205,7 @@ export default function UserProfilePage() {
                                             isApplicant ? "applicant" : "buyer"
                                         }
                                     />
-                                    <h2 className="mt-2 break-words font-display text-xl font-bold sm:text-2xl">
+                                    <h2 className="mt-2 wrap-break-word font-display text-xl font-bold sm:text-2xl">
                                         {displayName}
                                     </h2>
                                     <p className="mt-0.5 break-all text-sm text-muted-foreground">
@@ -221,12 +221,14 @@ export default function UserProfilePage() {
 
                             <div className="grid w-full grid-cols-3 gap-2 lg:w-auto lg:min-w-80">
                                 {statsQuery.isLoading ? (
-                                    Array.from({ length: 3 }).map((_, index) => (
-                                        <Skeleton
-                                            key={index}
-                                            className="h-16 rounded-xl"
-                                        />
-                                    ))
+                                    Array.from({ length: 3 }).map(
+                                        (_, index) => (
+                                            <Skeleton
+                                                key={index}
+                                                className="h-16 rounded-xl"
+                                            />
+                                        ),
+                                    )
                                 ) : stats ? (
                                     <>
                                         <ProfileStat

@@ -233,7 +233,7 @@ function NotificationCard({
             {!notification.isRead && (
                 <span
                     aria-hidden="true"
-                    className="absolute inset-y-0 left-0 w-[3px] bg-accent"
+                    className="absolute inset-y-0 left-0 w-0.75 bg-accent"
                 />
             )}
 
@@ -314,9 +314,9 @@ function NotificationCard({
                         <DropdownMenuPositioner
                             align="end"
                             sideOffset={4}
-                            className="z-[100]"
+                            className="z-100"
                         >
-                            <DropdownMenuContent className="z-[100] min-w-44">
+                            <DropdownMenuContent className="z-100 min-w-44">
                                 <DropdownMenuItem
                                     disabled={busy}
                                     onClick={() => onToggleRead(notification)}

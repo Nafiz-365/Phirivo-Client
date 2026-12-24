@@ -527,7 +527,7 @@ function OrderCard({
                                     aria-hidden="true"
                                     className="mt-0.5 size-3.5 shrink-0"
                                 />
-                                <span className="break-words">
+                                <span className="wrap-break-word">
                                     {buyerAddress ||
                                         "Shipping address not provided."}
                                 </span>

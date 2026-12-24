@@ -211,7 +211,7 @@ export function ListingReviews({ listingId }: { listingId: string }) {
                                                         rating={review.rating}
                                                     />
                                                 </div>
-                                                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground">
+                                                <p className="mt-2 whitespace-pre-wrap wrap-break-word text-sm leading-6 text-muted-foreground">
                                                     {review.comment}
                                                 </p>
                                             </div>
