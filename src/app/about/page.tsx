@@ -97,16 +97,16 @@ export default function AboutPage() {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.45, ease: EASE_OUT }}
                             >
-                                <p className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-1 text-xs font-medium text-primary-foreground/95 sm:text-sm">
+                                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground/70">
                                     <span
                                         aria-hidden="true"
-                                        className="size-1.5 rounded-full bg-accent"
+                                        className="h-px w-5 bg-accent"
                                     />
                                     About Phirivo
                                 </p>
                                 <h1
                                     id="about-hero-heading"
-                                    className="mt-4 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]"
+                                    className="mt-2.5 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]"
                                 >
                                     A second life for{" "}
                                     <span className="block text-accent">
