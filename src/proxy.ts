@@ -1,14 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import {
+    getCanonicalProfileRedirect,
+    isGuestOnlyAuthRoute,
+    resolveDashboardRoute,
+    roleRedirectPath,
+} from "@/lib/auth-utils";
 
 /**
- * Route protection for /dashboard/*.
- * - /dashboard/admin         → admin only
- * - /dashboard/seller/pending → seller with pending or rejected status
- * - /dashboard/seller/*       → seller with approved status
- * - /dashboard/user/*         → any authenticated user (buyers, sellers, admins
- *                                all have buyer capability)
+ * Route protection.
+ * - /login, /register         → guests only (signed-in users go to dashboard)
  * - /dashboard                → redirect to role-appropriate dashboard
+ * - /dashboard/admin*         → admin only
+ * - /dashboard/seller/pending → seller with pending or rejected status
+ * - /dashboard/seller*        → seller with approved status
+ * - /dashboard/user/become-seller → buyers and non-approved sellers
+ * - /dashboard/user*          → any authenticated user (buyer capability)
+ * - unknown /dashboard paths  → /unauthorized (deny by default)
+ *
+ * This guard is UX only. Express independently enforces every API permission.
  */
 
 type SessionUser = {
@@ -23,6 +33,10 @@ function redirectToLogin(request: NextRequest, pathname: string) {
     return NextResponse.redirect(url);
 }
 
+function redirectToUnauthorized(request: NextRequest) {
+    return NextResponse.redirect(new URL("/unauthorized", request.url));
+}
+
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
@@ -35,97 +49,78 @@ export async function proxy(request: NextRequest) {
 
     const user = session?.user;
 
+    // Guest-only pages: signed-in users should not see login/register.
+    if (isGuestOnlyAuthRoute(pathname)) {
+        if (!user) return NextResponse.next();
+        if (user.isBanned) {
+            const url = new URL("/", request.url);
+            url.searchParams.set("banned", "1");
+            return NextResponse.redirect(url);
+        }
+        return NextResponse.redirect(new URL(roleRedirectPath(user), request.url));
+    }
+
     if (!user) {
         return redirectToLogin(request, pathname);
     }
 
-    // Banned users are bounced to home
+    // Banned users are bounced to home.
     if (user.isBanned) {
         const url = new URL("/", request.url);
         url.searchParams.set("banned", "1");
         return NextResponse.redirect(url);
     }
 
-    // /dashboard root → role-appropriate dashboard
-    if (pathname === "/dashboard" || pathname === "/dashboard/") {
-        if (user.role === "admin") {
+    const rule = resolveDashboardRoute(pathname);
+    switch (rule.kind) {
+        case "entry":
             return NextResponse.redirect(
-                new URL("/dashboard/admin", request.url),
+                new URL(roleRedirectPath(user), request.url),
             );
-        }
-        if (user.role === "seller") {
+        case "admin":
+            if (user.role !== "admin") return redirectToUnauthorized(request);
+            return NextResponse.next();
+        case "seller-unapproved":
+            if (user.role !== "seller") return redirectToUnauthorized(request);
             if (user.sellerStatus === "approved") {
                 return NextResponse.redirect(
                     new URL("/dashboard/seller", request.url),
                 );
             }
-            return NextResponse.redirect(
-                new URL("/dashboard/seller/pending", request.url),
-            );
+            return NextResponse.next();
+        case "seller-approved":
+            if (user.role !== "seller") return redirectToUnauthorized(request);
+            if (user.sellerStatus !== "approved") {
+                return NextResponse.redirect(
+                    new URL("/dashboard/seller/pending", request.url),
+                );
+            }
+            return NextResponse.next();
+        case "become-seller":
+            if (user.role === "admin") {
+                return NextResponse.redirect(
+                    new URL("/dashboard/admin", request.url),
+                );
+            }
+            if (user.role === "seller" && user.sellerStatus === "approved") {
+                return NextResponse.redirect(
+                    new URL("/dashboard/seller", request.url),
+                );
+            }
+            return NextResponse.next();
+        case "authenticated": {
+            const profileRedirect = getCanonicalProfileRedirect(user, pathname);
+            if (profileRedirect) {
+                return NextResponse.redirect(new URL(profileRedirect, request.url));
+            }
+            return NextResponse.next();
         }
-        return NextResponse.redirect(new URL("/dashboard/user", request.url));
+        case "unknown":
+        default:
+            return redirectToUnauthorized(request);
     }
-
-    // Admin routes
-    if (pathname.startsWith("/dashboard/admin")) {
-        if (user.role !== "admin") {
-            return NextResponse.redirect(new URL("/unauthorized", request.url));
-        }
-        return NextResponse.next();
-    }
-
-    // Pending seller page
-    if (pathname.startsWith("/dashboard/seller/pending")) {
-        if (user.role !== "seller") {
-            return NextResponse.redirect(new URL("/unauthorized", request.url));
-        }
-        // Approved sellers should not see the pending page
-        if (user.sellerStatus === "approved") {
-            return NextResponse.redirect(
-                new URL("/dashboard/seller", request.url),
-            );
-        }
-        return NextResponse.next();
-    }
-
-    // Seller-only routes (active dashboard, listings, sales, etc.)
-    if (pathname.startsWith("/dashboard/seller")) {
-        if (user.role !== "seller") {
-            return NextResponse.redirect(new URL("/unauthorized", request.url));
-        }
-        if (user.sellerStatus !== "approved") {
-            return NextResponse.redirect(
-                new URL("/dashboard/seller/pending", request.url),
-            );
-        }
-        return NextResponse.next();
-    }
-
-    // Canonical profile route per role
-    if (
-        pathname === "/dashboard/user/profile" ||
-        pathname === "/dashboard/user/profile/"
-    ) {
-        if (user.role === "admin") {
-            return NextResponse.redirect(
-                new URL("/dashboard/admin/profile", request.url),
-            );
-        }
-        if (user.role === "seller" && user.sellerStatus === "approved") {
-            return NextResponse.redirect(
-                new URL("/dashboard/seller/profile", request.url),
-            );
-        }
-    }
-
-    // User routes — any authenticated user (buyer capability)
-    if (pathname.startsWith("/dashboard/user")) {
-        return NextResponse.next();
-    }
-
-    return NextResponse.next();
 }
 
 export const config = {
-    matcher: ["/dashboard/:path*"],
+    matcher: ["/dashboard/:path*", "/login", "/register"],
 };

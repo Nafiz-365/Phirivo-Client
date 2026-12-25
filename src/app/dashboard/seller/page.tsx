@@ -6,6 +6,7 @@ import { MotionConfig, motion } from "motion/react";
 import {
     AlertTriangle,
     ArrowRight,
+    BarChart3,
     CheckCircle2,
     Circle,
     Clock,
@@ -56,6 +57,11 @@ interface SellerDashboardStats {
         paymentStatus: string;
         createdAt?: string;
         buyerName?: string;
+    }>;
+    monthlyTrends: Array<{
+        _id: string;
+        orders: number;
+        revenue: number;
     }>;
 }
 
@@ -995,6 +1001,156 @@ function SellerDashboardSkeleton() {
     );
 }
 
+function formatTrendMonth(value: string) {
+    const [year, month] = value.split("-").map(Number);
+    if (!year || !month) return value;
+    return new Date(year, month - 1, 1).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+    });
+}
+
+function SalesTrendCard({
+    trends,
+}: {
+    trends: SellerDashboardStats["monthlyTrends"];
+}) {
+    const rows = (trends ?? []).slice(-6);
+    const maxOrders = Math.max(
+        1,
+        ...rows.map((row) => Number(row.orders) || 0),
+    );
+    const windowOrders = rows.reduce(
+        (sum, row) => sum + (Number(row.orders) || 0),
+        0,
+    );
+    const windowRevenue = rows.reduce(
+        (sum, row) => sum + (Number(row.revenue) || 0),
+        0,
+    );
+
+    return (
+        <Card className="h-full rounded-2xl shadow-xs">
+            <CardHeader>
+                <div>
+                    <CardTitle className="font-display text-lg">
+                        Sales trend
+                    </CardTitle>
+                    <CardDescription>
+                        Monthly order volume and paid revenue
+                    </CardDescription>
+                </div>
+                <CardAction>
+                    <Link
+                        href="/dashboard/seller/sales"
+                        className="inline-flex items-center gap-1 rounded-md text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    >
+                        View sales
+                        <ArrowRight aria-hidden="true" className="size-3.5" />
+                    </Link>
+                </CardAction>
+            </CardHeader>
+            <CardContent>
+                {rows.length ? (
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                            <div className="rounded-xl border border-border/70 bg-background/70 p-3">
+                                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                                    Orders in view
+                                </p>
+                                <p className="mt-1 truncate font-display text-base font-bold tabular-nums sm:text-lg">
+                                    {windowOrders.toLocaleString("en-BD")}
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-border/70 bg-background/70 p-3">
+                                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                                    Paid revenue
+                                </p>
+                                <p
+                                    title={formatBdt(windowRevenue)}
+                                    className="mt-1 truncate font-display text-base font-bold tabular-nums sm:text-lg"
+                                >
+                                    {formatBdt(windowRevenue)}
+                                </p>
+                            </div>
+                        </div>
+                        <div className="space-y-3">
+                            {rows.map((row, index) => {
+                                const orders = Number(row.orders) || 0;
+                                const revenue = Number(row.revenue) || 0;
+                                const width =
+                                    orders > 0
+                                        ? Math.max(
+                                              (orders / maxOrders) * 100,
+                                              2,
+                                          )
+                                        : 0;
+                                const isLatest = index === rows.length - 1;
+                                return (
+                                    <div
+                                        key={row._id}
+                                        className="flex items-center gap-3"
+                                    >
+                                        <span
+                                            title={formatTrendMonth(row._id)}
+                                            className="w-18 shrink-0 truncate text-xs text-muted-foreground sm:w-20"
+                                        >
+                                            {formatTrendMonth(row._id)}
+                                        </span>
+                                        <div
+                                            role="img"
+                                            aria-label={`${formatTrendMonth(row._id)}: ${orders} orders and ${formatBdt(revenue)} in paid revenue`}
+                                            className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+                                        >
+                                            <div
+                                                className={cn(
+                                                    "h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none",
+                                                    isLatest
+                                                        ? "bg-accent"
+                                                        : "bg-primary/80",
+                                                )}
+                                                style={{ width: `${width}%` }}
+                                            />
+                                        </div>
+                                        <div className="w-24 shrink-0 text-right sm:w-28">
+                                            <p className="truncate text-xs font-semibold tabular-nums">
+                                                {orders.toLocaleString("en-BD")}{" "}
+                                                orders
+                                            </p>
+                                            <p
+                                                title={formatBdt(revenue)}
+                                                className="truncate text-[11px] tabular-nums text-muted-foreground"
+                                            >
+                                                {formatBdt(revenue)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <p className="text-xs leading-5 text-muted-foreground">
+                            Revenue counts paid orders only.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center">
+                        <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                            <BarChart3 aria-hidden="true" className="size-5" />
+                        </span>
+                        <p className="mt-3 text-sm font-semibold">
+                            No sales activity yet
+                        </p>
+                        <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
+                            Orders and paid revenue will appear here after buyers
+                            complete checkout.
+                        </p>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
 export default function SellerDashboardPage() {
     const { user } = useAuth();
     const statsQuery = useQuery({
@@ -1192,6 +1348,23 @@ export default function SellerDashboardPage() {
                                 className="min-w-0"
                             >
                                 <NeedsAttentionCard items={actionItems} />
+                            </motion.div>
+                        </section>
+
+                        <section className="min-w-0">
+                            <motion.div
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                    duration: 0.3,
+                                    delay: 0.16,
+                                    ease: EASE_OUT,
+                                }}
+                                className="min-w-0"
+                            >
+                                <SalesTrendCard
+                                    trends={stats.monthlyTrends ?? []}
+                                />
                             </motion.div>
                         </section>
 

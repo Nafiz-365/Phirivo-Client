@@ -28,7 +28,7 @@ export function FloatingAssistant() {
                         whileTap={{ scale: 0.97 }}
                         aria-label="Open Phirivo AI assistant"
                         data-floating-assistant
-                        className="fixed right-4 bottom-4 z-50 flex cursor-pointer items-center gap-2.5 rounded-full bg-primary p-2 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 ring-1 ring-primary-foreground/15 transition-[background-color,bottom] duration-200 hover:bg-primary/95 motion-reduce:transition-none sm:right-5 sm:bottom-5 sm:pr-5"
+                        className="fixed right-4 bottom-4 z-50 flex cursor-pointer items-center gap-2.5 rounded-full bg-primary p-2 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 ring-1 ring-primary-foreground/15 transition-[background-color,bottom] duration-200 hover:bg-primary/95 motion-reduce:transition-none sm:right-5 sm:bottom-5 sm:pr-5 print:hidden"
                     >
                         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
                             <MessageSquareText

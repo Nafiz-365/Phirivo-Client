@@ -179,13 +179,13 @@ export function ListingReviews({ listingId }: { listingId: string }) {
                 ) : (
                     <>
                         <ul className="divide-y divide-border/70">
-                            {visibleReviews.map((review) => {
+                            {visibleReviews.map((review, index) => {
                                 const date = formatReviewDate(
                                     review.createdAt,
                                 );
                                 return (
                                     <li
-                                        key={review._id}
+                                        key={`${review.createdAt}-${index}`}
                                         className="py-4 first:pt-0 last:pb-0"
                                     >
                                         <div className="flex items-start gap-3">

@@ -4,7 +4,7 @@
 
 ## Role-specific links
 
-All roles also have a **Phirivo Assistant** link to `/assistant` in the Marketplace group.
+All roles use the globally mounted `FloatingAssistant`; there is no `/assistant` page.
 
 ### Buyer (`user`)
 
@@ -63,16 +63,20 @@ The seller overview also has a primary **Create listing** button linking to `/da
 
 ## Access control
 
-`src/proxy.ts` remains the route access boundary:
+`src/proxy.ts` remains the route access boundary. Rules live in
+`src/lib/route-access.ts`:
 
+- `/login` and `/register` are guest-only; signed-in users redirect to their dashboard.
 - `/dashboard/admin/*` requires an admin.
 - `/dashboard/seller/pending*` requires a seller who is not approved.
 - Other `/dashboard/seller/*` routes require an approved seller.
+- `/dashboard/user/become-seller` allows buyers and non-approved sellers; admins and approved sellers redirect to their workspace.
 - `/dashboard/user/*` requires an authenticated user.
 - `/dashboard/user/profile` redirects approved sellers to `/dashboard/seller/profile` and admins to `/dashboard/admin/profile`. Pending sellers keep the buyer profile.
 - `/dashboard` redirects to the role-appropriate dashboard.
+- Unknown `/dashboard/*` paths redirect to `/unauthorized`.
 
-Do not treat role-specific menu visibility as authorization. Preserve proxy and backend checks when changing routes.
+Do not treat role-specific menu visibility as authorization. Preserve proxy and backend checks when changing routes. Order detail buyer actions are hidden for non-buyers; the API still enforces ownership.
 
 ## Existing dashboard data sources
 

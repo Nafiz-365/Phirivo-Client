@@ -34,6 +34,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { IdentityDocumentUploader } from "@/components/common/IdentityDocumentUploader";
+import { useAuth } from "@/context/AuthContext";
 import { bffGet, bffPatch, bffPost } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 
@@ -223,6 +224,7 @@ function SellerInfoSidebar() {
 
 export default function BecomeSellerPage() {
     const queryClient = useQueryClient();
+    const { refreshSession } = useAuth();
     const [businessName, setBusinessName] = useState<string>();
     const [businessDescription, setBusinessDescription] = useState<string>();
     const [documentReference, setDocumentReference] = useState("");
@@ -246,8 +248,9 @@ export default function BecomeSellerPage() {
                     "",
                 nidOrDocument: documentReference,
             }),
-        onSuccess: () => {
+        onSuccess: async () => {
             toast.success("Seller application submitted.");
+            await refreshSession();
             void queryClient.invalidateQueries({
                 queryKey: ["seller-applications", "me"],
             });

@@ -95,4 +95,4 @@ Required or commonly used variables are documented in `.env.example`:
 - Optional `IMGBB_API_KEY`
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` for private documents
 
-Use `.env.local` for local client configuration. Do not commit credentials.
+Use `.env.local` or `.env` for local client configuration. Do not commit credentials.

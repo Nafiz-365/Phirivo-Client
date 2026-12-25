@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { createAuthMiddleware, APIError } from "better-auth/api";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
@@ -69,6 +69,28 @@ export const auth = betterAuth({
         // approved seller would stay on the pending page for up to 7 days.
         cookieCache: {
             enabled: false,
+        },
+    },
+
+    databaseHooks: {
+        session: {
+            create: {
+                // Block banned accounts for every sign-in method, including
+                // Google OAuth which bypasses the email sign-in hook.
+                before: async (session) => {
+                    const userId = String(session.userId || "");
+                    if (!ObjectId.isValid(userId)) return;
+                    const user = await usersCollection.findOne({
+                        _id: new ObjectId(userId),
+                    });
+                    if (user?.isBanned === true) {
+                        throw new APIError("FORBIDDEN", {
+                            message:
+                                "Your account has been banned. Contact support.",
+                        });
+                    }
+                },
+            },
         },
     },
 

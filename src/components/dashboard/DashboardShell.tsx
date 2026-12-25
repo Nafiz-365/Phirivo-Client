@@ -347,7 +347,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <div className="flex min-h-svh bg-background">
             <aside
                 className={cn(
-                    "sticky top-0 hidden h-svh shrink-0 border-r border-border bg-card transition-[width] duration-200 lg:block",
+                    "sticky top-0 hidden h-svh shrink-0 border-r border-border bg-card transition-[width] duration-200 lg:block print:hidden",
                     collapsed ? "w-18" : "w-64",
                 )}
             >
@@ -382,7 +382,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </Sheet>
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background px-4 sm:px-6">
+                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background px-4 sm:px-6 print:hidden">
                     <Button
                         variant="ghost"
                         size="icon"

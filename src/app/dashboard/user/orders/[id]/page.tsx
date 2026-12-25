@@ -5,17 +5,20 @@ import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, Printer, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/context/AuthContext";
 import { bffGet, bffPatch, bffPost } from "@/lib/server-api";
 
 interface Order {
     _id: string;
+    buyerId?: string;
+    sellerId?: string;
     listingTitle: string;
     listingImage: string;
     amount: number;
@@ -38,16 +41,21 @@ export default function UserOrderDetailPage() {
     const id = params.id;
     const [rating, setRating] = useState("5");
     const [comment, setComment] = useState("");
+    const { user } = useAuth();
     const queryClient = useQueryClient();
     const orderQuery = useQuery({
         queryKey: ["orders", "detail", id],
         queryFn: () => bffGet<{ order: Order }>(`/orders/${id}`),
         enabled: Boolean(id),
     });
+    const loadedOrder = orderQuery.data?.order;
+    const isBuyer = Boolean(
+        user && loadedOrder && loadedOrder.buyerId === user.id,
+    );
     const reviewsQuery = useQuery({
         queryKey: ["reviews", "mine"],
         queryFn: () => bffGet<{ reviews: Review[] }>("/reviews/mine"),
-        enabled: orderQuery.data?.order.status === "delivered",
+        enabled: Boolean(isBuyer && loadedOrder?.status === "delivered"),
     });
 
     const deliveredMutation = useMutation({
@@ -152,8 +160,15 @@ export default function UserOrderDetailPage() {
     }
 
     const order = orderQuery.data.order;
+    const orderDate = new Date(order.createdAt);
+    const orderDateLabel = Number.isNaN(orderDate.getTime())
+        ? order.createdAt
+        : orderDate.toLocaleString("en-US", {
+              dateStyle: "medium",
+              timeStyle: "short",
+          });
     return (
-        <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+        <main className="space-y-6 p-4 sm:p-6 lg:p-8 print:p-0">
             <DashboardPageHeader
                 eyebrow="Buyer workspace"
                 title={order.listingTitle}
@@ -163,13 +178,71 @@ export default function UserOrderDetailPage() {
                     nativeButton={false}
                     variant="outline"
                     size="sm"
-                    className="h-10 rounded-xl"
+                    className="h-10 rounded-xl print:hidden"
                     render={<Link href="/dashboard/user/orders" />}
                 >
                     <ArrowLeft aria-hidden="true" className="size-4" />
                     Back to orders
                 </Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-10 rounded-xl print:hidden"
+                    onClick={() => window.print()}
+                >
+                    <Printer aria-hidden="true" className="size-4" />
+                    Print receipt
+                </Button>
             </DashboardPageHeader>
+            <section className="rounded-xl border border-border bg-card p-5 print:border-0 print:p-0">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                            Phirivo order receipt
+                        </p>
+                        <h2 className="mt-1 font-display text-lg font-semibold">
+                            {order.listingTitle}
+                        </h2>
+                    </div>
+                    <Badge
+                        variant={
+                            order.paymentStatus === "paid"
+                                ? "secondary"
+                                : "destructive"
+                        }
+                        className="capitalize"
+                    >
+                        {order.paymentStatus}
+                    </Badge>
+                </div>
+                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                    <div>
+                        <dt className="text-muted-foreground">Order ID</dt>
+                        <dd className="mt-0.5 break-all font-medium">
+                            {order._id}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground">Placed</dt>
+                        <dd className="mt-0.5 font-medium">
+                            {orderDateLabel}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground">Status</dt>
+                        <dd className="mt-0.5 font-medium capitalize">
+                            {order.status}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground">Total</dt>
+                        <dd className="mt-0.5 font-semibold tabular-nums">
+                            {order.amount.toLocaleString("en-BD")} BDT
+                        </dd>
+                    </div>
+                </dl>
+            </section>
             <div className="grid gap-6 lg:grid-cols-[1fr_0.45fr]">
                 <section className="rounded-xl border border-border bg-card p-5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -206,7 +279,8 @@ export default function UserOrderDetailPage() {
                         <br />
                         {order.shippingAddress.address}
                     </p>
-                    {order.paymentStatus !== "paid" &&
+                    {isBuyer &&
+                        order.paymentStatus !== "paid" &&
                         ["pending", "unpaid"].includes(order.status) && (
                             <Button
                                 className="mt-5 w-full"
@@ -216,7 +290,7 @@ export default function UserOrderDetailPage() {
                                 Pay with Stripe
                             </Button>
                         )}
-                    {order.status === "shipped" && (
+                    {isBuyer && order.status === "shipped" && (
                         <Button
                             variant="outline"
                             className="mt-5 w-full"
@@ -226,17 +300,22 @@ export default function UserOrderDetailPage() {
                             Mark as Delivered
                         </Button>
                     )}
-                    {order.status === "delivered" && reviewsQuery.isLoading && (
+                    {isBuyer &&
+                        order.status === "delivered" &&
+                        reviewsQuery.isLoading && (
                         <p className="mt-5 text-sm text-muted-foreground">
                             Checking review status...
                         </p>
                     )}
-                    {order.status === "delivered" && reviewsQuery.isError && (
+                    {isBuyer &&
+                        order.status === "delivered" &&
+                        reviewsQuery.isError && (
                         <p className="mt-5 text-sm text-destructive">
                             Could not check whether this order has already been reviewed.
                         </p>
                     )}
-                    {order.status === "delivered" &&
+                    {isBuyer &&
+                        order.status === "delivered" &&
                         reviewsQuery.data?.reviews.some(
                             (review) => review.orderId === id,
                         ) && (
@@ -244,7 +323,8 @@ export default function UserOrderDetailPage() {
                                 You have already reviewed this order.
                             </p>
                         )}
-                    {order.status === "delivered" &&
+                    {isBuyer &&
+                        order.status === "delivered" &&
                         reviewsQuery.isSuccess &&
                         !reviewsQuery.data.reviews.some(
                             (review) => review.orderId === id,
@@ -298,6 +378,13 @@ export default function UserOrderDetailPage() {
                                 </DialogPrimitive.Popup>
                             </DialogPrimitive.Portal>
                         </DialogPrimitive.Root>
+                    )}
+                    {!isBuyer && (
+                        <p className="mt-5 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+                            You are viewing this order as{" "}
+                            {user?.role === "admin" ? "an admin" : "the seller"}.
+                            Buyer actions are only available to the buyer.
+                        </p>
                     )}
                 </aside>
             </div>
