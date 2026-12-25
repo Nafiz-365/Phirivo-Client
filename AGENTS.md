@@ -39,38 +39,52 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## Commands
 
-- `npm run dev` — dev server on :3000. Needs `../phirivo-server` running (:8000) plus MongoDB for data; static pages work without them.
-- `npm run lint` — eslint over the whole repo (flat config, `eslint.config.mjs`).
+- `npm run dev` — dev server on :3000. Data/auth flows need `../phirivo-server` on :8000 plus MongoDB; static pages still render without them.
+- `npm run lint` — bare `eslint` over the repo (flat config, `eslint.config.mjs`).
 - `npx tsc --noEmit` — typecheck; there is no `typecheck` script.
-- `npm run build` — production build.
+- `npm run build` — production build. Verify changes with `npm run lint` → `npx tsc --noEmit` → `npm run build`.
 
-No test runner and no CI workflows exist. Verify changes locally: `npm run lint` → `npx tsc --noEmit` → `npm run build`. All three pass on a clean tree. Node 20+, npm only (`package-lock.json`).
+No test runner, formatter config, or CI workflows exist. Node 20+, npm only (`package-lock.json`).
 
 ## Shape
 
-Single-package Next.js 16 App Router client, not a monorepo. Companion Express API lives in the sibling directory `../phirivo-server` (:8000). `docs/architecture/` is accurate except its stale `/assistant` route entries — read it before touching auth, routing, or API integration.
+Single-package Next.js 16 App Router client, not a monorepo. Companion Express API lives in sibling `../phirivo-server` (:8000). `docs/architecture/` is mostly accurate, but stale on `/assistant` and the BFF shop allowlist (shops call Express directly).
 
-- `src/proxy.ts` is the route guard. Next.js 16 renamed middleware to proxy: the file exports `proxy`, not `middleware`, and there is no `middleware.ts`. It protects `/dashboard/*` only; Express independently enforces every API permission. Hiding a nav link is not access control.
-- `src/app/api/backend/[...path]/route.ts` is the BFF for authenticated API calls: session check → public-route allowlist → BetterAuth JWT → forward to `API_BASE_URL`. A new public API path must be added to `PUBLIC_ROUTES` there or it returns 401.
-- Authenticated pages reach the BFF only through `bffGet` / `bffPost` / `bffPatch` / `bffDelete` in `src/lib/server-api.ts` — no other file references `/api/backend`.
-- Public catalog reads bypass the BFF: browser calls `NEXT_PUBLIC_API_BASE_URL` directly from `src/lib/listings.ts` / `src/lib/server-api.ts` (also inline fetches, e.g. homepage testimonials in `src/app/page.tsx`).
-- Route handlers: `/api/auth/[...all]` (BetterAuth), `/api/upload/image` (ImgBB), `/api/upload/identity-document` (Cloudinary), `/api/admin/seller-applications/[id]/document`. Stripe webhooks go straight to Express — keep `stripe-signature` forwarding and raw-body handling intact.
-- No `/assistant` page exists: the assistant is `FloatingAssistant` mounted in `src/app/layout.tsx`, posting to the public `POST /ai/chat`. `docs/architecture/frontend.md` and `docs/ai-handoff/dashboard-navigation.md` still list an `/assistant` route — stale, do not create it.
-- Dashboard pages share `src/app/dashboard/layout.tsx` + `src/components/dashboard/DashboardShell.tsx`. Role→route map: `docs/ai-handoff/dashboard-navigation.md`. Dashboard data queries stay in their owning page.
+- `src/proxy.ts` is the route guard. Next.js 16 renamed middleware to proxy: file exports `proxy`, there is no `middleware.ts`, matcher is `/dashboard/:path*`. Redirects `/dashboard` by role and gates admin/seller/pending/buyer routes; Express independently enforces every API permission. Hiding a nav link is not access control.
+- `src/components/common/SiteChrome.tsx` wraps public pages in `<main>` and hides chrome on `/login`, `/register`, `/dashboard`, `/unauthorized`. Public pages must use a `<div>` root, never nest another `<main>`. Dashboards use `src/app/dashboard/layout.tsx` + `DashboardShell`.
+- `src/app/api/backend/[...path]/route.ts` is the BFF: session check → `PUBLIC_ROUTES` allowlist (plus `GET /listings/:24hex` regex) → BetterAuth JWT from `BETTER_AUTH_URL/api/auth/token` → forward to `API_BASE_URL`. New public BFF paths must be added to `PUBLIC_ROUTES` or they return 401; keep webhook bodies raw and `stripe-signature` forwarded.
+- `src/lib/server-api.ts` is the only file referencing `/api/backend`; authenticated pages use `bffGet` / `bffPost` / `bffPatch` / `bffDelete`. Public reads bypass the BFF and call `NEXT_PUBLIC_API_BASE_URL` directly from `src/lib/listings.ts`, `src/lib/shops.ts`, `src/lib/server-api.ts` (`fetchCategories`), plus inline homepage fetches.
+- Route handlers: `/api/auth/[...all]` (BetterAuth), `/api/notifications/stream` (session + JWT SSE proxy to Express `/users/notifications/stream`), `/api/upload/image` (ImgBB), `/api/upload/identity-document` (private Cloudinary), `/api/admin/seller-applications/[id]/document` (admin-only delivery). Stripe webhooks normally go straight to Express.
+- No `/assistant` page exists: `FloatingAssistant` mounts in `src/app/layout.tsx`, and `AssistantChat` posts via `bffPost("/ai/chat")` (public BFF allowlist). `docs/architecture/frontend.md` and `docs/ai-handoff/dashboard-navigation.md` still mention `/assistant` — stale, do not create it.
+- `docs/ai-handoff/` records dashboard constraints; read before changing dashboard navigation or layouts. Role→route map: `docs/ai-handoff/dashboard-navigation.md`. Dashboard data queries stay in their owning page.
+- Checkout is two calls in `ListingCheckoutDialog`: `POST /orders`, then `POST /payments/initiate`. If initiation fails, the pending order remains and retrying checkout gets `409`; order detail exposes a separate resume-payment button.
+- `src/lib/auth.ts` hooks cover only `/sign-up/email` and `/sign-in/email`. Google auth skips banned-email precheck and `wantToSell` promotion; Express DB hydration still blocks banned/suspended users.
+
+## Companion API (`../phirivo-server`)
+
+- Express 4 + native MongoDB driver; routes own validation and DB access (no service layer). Auth verifies BetterAuth JWT via this app's JWKS, then reloads user from Mongo per request for authoritative `role`, `sellerStatus`, and ban state.
+- BetterAuth and Express share the singular `user` collection (not `users`).
+- Payment webhook requires raw body + `stripe-signature`; completion uses MongoDB `withTransaction`. Local Mongo must be a replica set or sharded cluster; standalone Mongo makes webhook return `500`. `../phirivo-server/docs/architecture/operations.md` is stale on rate limiting: `/ai/chat` has a limiter in `../phirivo-server/src/index.js`.
+- Express 4 does not catch rejected async handlers. Existing unwrapped handlers in `src/routes/admin.js`, public `src/routes/reviews.js`, and parts of `src/routes/users.js` can reject unhandled; wrap async handlers.
+- Known gap — seller visibility/moderation: public catalog/order routes ignore suspended/banned sellers while `/shops/:slug` filters them; listing edit/delete lack approved-seller guard and edits do not reset moderation state.
+- Known gap — checkout/payments: no listing reservation; repeated payment initiation creates extra Stripe sessions; duplicate paid webhooks return `200`.
+- Notification SSE uses in-process `EventEmitter` (single-instance only); client polls every 15s as fallback.
 
 ## Environment
 
-- Template: `.env.example`. Local config lives in `.env` / `.env.local` (both gitignored). Both apps must use the same `MONGODB_URI` and `MONGODB_DB_NAME`.
-- Server-only secrets (`MONGODB_*`, `BETTER_AUTH_SECRET`, `IMGBB_API_KEY`, `CLOUDINARY_*`) must never get a `NEXT_PUBLIC_` prefix. `API_BASE_URL` (server runtime) and `NEXT_PUBLIC_API_BASE_URL` (browser) both default to `http://localhost:8000`.
-- `src/lib/auth.ts` throws at import when `MONGODB_URI` or `BETTER_AUTH_SECRET` is unset — populate `.env*` before running dev or build.
+- Template: `.env.example`. Local config lives in `.env` / `.env.local` (both gitignored; this checkout uses `.env`). Both apps must use the same `MONGODB_URI` and `MONGODB_DB_NAME`.
+- Server-only secrets (`MONGODB_*`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `IMGBB_API_KEY`, `CLOUDINARY_*`) must never get a `NEXT_PUBLIC_` prefix. `API_BASE_URL` (server runtime) and `NEXT_PUBLIC_API_BASE_URL` (browser) both default to `http://localhost:8000`.
+- `src/lib/auth.ts` throws at import when `MONGODB_URI` or `BETTER_AUTH_SECRET` is unset — populate `.env*` before dev/build.
+- BetterAuth `session.cookieCache` is intentionally disabled; do not re-enable it. Role/sellerStatus changes must show immediately (e.g. newly approved seller leaving pending page).
+- BetterAuth `additionalFields` with `input: true` are client-writable; keep `role`, `sellerStatus`, and `isBanned` `input: false`. `businessName`/`businessDescription` are currently `input: true` and not seller-gated in Express profile updates.
 
 ## Conventions
 
-- Path alias `@/*` → `./src/*`.
-- Tailwind CSS 4 loads through the `@tailwindcss/turbopack` rule in `next.config.ts`; there is no `tailwind.config`. React Compiler is on (`reactCompiler: true`).
-- shadcn style is `base-nova` on Base UI (not Radix); primitives live in `src/components/ui/`. Use semantic tokens from `src/app/globals.css` (`bg-primary`, `text-muted-foreground`, `border-border`); no hardcoded colors.
-- Query keys: `src/lib/query-keys.ts` exists but only `seller/pending` imports it; most pages use inline arrays. Listing form schema: `src/lib/schemas/listing.ts` (API validates independently).
-- `docs/ai-handoff/` records completed dashboard work and its constraints — read it before changing dashboard navigation or layouts.
+- Next.js 16: page/route `params`, `searchParams`, and `headers()` are async; existing files `await` them.
+- Tailwind CSS 4 loads through the `@tailwindcss/turbopack` rule in `next.config.ts`; there is no `tailwind.config`. React Compiler is on (`reactCompiler: true`). Global tokens/typography live in `src/app/globals.css` and `src/app/layout.tsx` (Inter body, Space Grotesk via `font-display`).
+- shadcn style is `base-nova` on Base UI (`@base-ui/react`), not Radix; primitives live in `src/components/ui/`. Use Base UI's `render={<Link />}` prop (plus `nativeButton={false}` on `Button`) instead of Radix `asChild`. Use semantic tokens from `src/app/globals.css` (`bg-primary`, `text-muted-foreground`, `border-border`); no hardcoded colors.
+- Global navbar search is intentionally hidden only on `/browse` and `/categories`; keep it visible on other public pages, including the mobile menu.
+- Query keys are mostly inline arrays; `src/lib/query-keys.ts` is only imported by `seller/pending`, so do not assume shared keys. Listing form schema: `src/lib/schemas/listing.ts` (API validates independently).
 
 ## Caveman block
 
