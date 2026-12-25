@@ -103,7 +103,7 @@ export function PhirivoLoader() {
                         </div>
 
                         {/* Wordmark reveal */}
-                        <motion.h1
+                        <motion.p
                             initial={{ opacity: 0, y: 12, letterSpacing: "0.14em" }}
                             animate={{ opacity: 1, y: 0, letterSpacing: "-0.02em" }}
                             transition={{
@@ -114,7 +114,7 @@ export function PhirivoLoader() {
                             className="mt-6 font-display text-3xl font-bold text-primary-foreground sm:text-4xl"
                         >
                             Phirivo
-                        </motion.h1>
+                        </motion.p>
 
                         {/* Meaningful tagline */}
                         <motion.p

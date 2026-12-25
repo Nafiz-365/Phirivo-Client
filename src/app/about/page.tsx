@@ -6,16 +6,17 @@ import {
     ArrowRight,
     BadgeCheck,
     CreditCard,
+    Handshake,
+    HeartHandshake,
     Leaf,
+    MapPin,
     MessageSquareText,
     Search,
     ShieldCheck,
-    Store,
     Users,
 } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { PhirivoMark } from "@/components/common/PhirivoMark";
 import {
     Reveal,
     StaggerContainer,
@@ -62,259 +63,272 @@ const PROMISES = [
         icon: Users,
         title: "Community first",
         description:
-            "Designed for everyday buyers and sellers across Bangladesh — simple to browse, fair to sell, easy to trust.",
+            "Designed for everyday buyers and sellers across Bangladesh — simple to browse, fair to sell, and built around local needs.",
     },
     {
-        icon: ShieldCheck,
-        title: "Accountability built in",
+        icon: Handshake,
+        title: "Fair for both sides",
         description:
-            "From identity verification to delivery confirmation, every step leaves a clear trail for both sides.",
+            "Buyers get clear item details and a simple path to checkout. Sellers get a straightforward way to list and reach local buyers.",
     },
 ] as const;
 
 export default function AboutPage() {
     return (
         <MotionConfig reducedMotion="user">
-            <main className="min-h-[75vh] overflow-x-clip bg-background">
-                {/* Branded hero band */}
-                <section className="relative overflow-hidden border-b border-primary/20 bg-primary text-primary-foreground">
+            <div className="min-h-[75vh] overflow-x-clip bg-background">
+                {/* Branded hero with story image */}
+                <section
+                    aria-labelledby="about-hero-heading"
+                    className="relative overflow-hidden border-b border-primary/20 bg-primary text-primary-foreground"
+                >
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-accent/15 blur-3xl"
                     />
-                    <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.45, ease: EASE_OUT }}
-                            className="max-w-3xl"
-                        >
-                            <p className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-1 text-xs font-medium text-primary-foreground/95 sm:text-sm">
-                                <span
-                                    aria-hidden="true"
-                                    className="size-1.5 rounded-full bg-accent"
-                                />
-                                About Phirivo
-                            </p>
-                            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-                                A second life for{" "}
-                                <span className="text-accent">good things.</span>
-                            </h1>
-                            <p className="mt-5 max-w-2xl text-sm leading-7 text-primary-foreground/85 sm:text-lg sm:leading-8">
-                                Phirivo is a community marketplace in Bangladesh
-                                built around trust. We help everyday buyers and
-                                verified sellers pass along quality pre-owned
-                                goods with confidence.
-                            </p>
-                            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                                <Button
-                                    nativeButton={false}
-                                    size="lg"
-                                    variant="accent"
-                                    className="h-11 rounded-xl px-6 font-semibold"
-                                    render={<Link href="/browse" />}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-28 -left-20 size-64 rounded-full bg-accent/10 blur-3xl"
+                    />
+                    <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+                        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+                            <motion.div
+                                initial={{ opacity: 0, y: 16 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.45, ease: EASE_OUT }}
+                            >
+                                <p className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-1 text-xs font-medium text-primary-foreground/95 sm:text-sm">
+                                    <span
+                                        aria-hidden="true"
+                                        className="size-1.5 rounded-full bg-accent"
+                                    />
+                                    About Phirivo
+                                </p>
+                                <h1
+                                    id="about-hero-heading"
+                                    className="mt-4 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]"
                                 >
-                                    <Search aria-hidden="true" />
-                                    Explore listings
-                                </Button>
-                                <Button
-                                    nativeButton={false}
-                                    size="lg"
-                                    variant="outline"
-                                    className="h-11 rounded-xl border-primary-foreground/30 bg-primary-foreground/10 px-6 text-primary-foreground backdrop-blur-sm hover:bg-primary-foreground/20 hover:text-primary-foreground"
-                                    render={<Link href="/contact" />}
-                                >
-                                    Contact us
-                                    <ArrowRight aria-hidden="true" />
-                                </Button>
-                            </div>
-                        </motion.div>
+                                    A second life for{" "}
+                                    <span className="block text-accent">
+                                        good things.
+                                    </span>
+                                </h1>
+                                <p className="mt-5 max-w-xl text-sm leading-7 text-primary-foreground/85 sm:text-base sm:leading-8">
+                                    Phirivo is a community marketplace in
+                                    Bangladesh built around trust. We help
+                                    everyday buyers and verified sellers pass
+                                    along quality pre-owned goods with
+                                    confidence.
+                                </p>
+                                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                                    <Button
+                                        nativeButton={false}
+                                        size="lg"
+                                        variant="accent"
+                                        className="h-11 rounded-xl px-6 font-semibold focus-visible:ring-primary-foreground/70"
+                                        render={<Link href="/browse" />}
+                                    >
+                                        <Search aria-hidden="true" />
+                                        Browse listings
+                                    </Button>
+                                    <Button
+                                        nativeButton={false}
+                                        size="lg"
+                                        variant="outline"
+                                        className="h-11 rounded-xl border-primary-foreground/30 bg-primary-foreground/10 px-6 text-primary-foreground backdrop-blur-sm hover:bg-primary-foreground/20 hover:text-primary-foreground focus-visible:ring-primary-foreground/70"
+                                        render={<Link href="/contact" />}
+                                    >
+                                        Contact us
+                                        <ArrowRight aria-hidden="true" />
+                                    </Button>
+                                </div>
+                            </motion.div>
+
+                            <motion.div
+                                initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                transition={{
+                                    duration: 0.55,
+                                    delay: 0.12,
+                                    ease: EASE_OUT,
+                                }}
+                                className="relative"
+                            >
+                                <div className="relative overflow-hidden rounded-3xl border border-primary-foreground/15 bg-primary-foreground/5 p-2 shadow-2xl shadow-foreground/20">
+                                    <div className="relative overflow-hidden rounded-2xl bg-muted">
+                                        <Image
+                                            src="/images/phirivo-clothing-racks.jpg"
+                                            alt="Curated pre-owned clothing displayed on wooden racks"
+                                            width={1200}
+                                            height={900}
+                                            loading="eager"
+                                            fetchPriority="high"
+                                            sizes="(min-width: 1024px) 42vw, 100vw"
+                                            className="aspect-4/3 w-full object-cover"
+                                        />
+                                        <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary/90 px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-lg backdrop-blur-sm">
+                                            <MapPin
+                                                aria-hidden="true"
+                                                className="size-3.5 text-accent"
+                                            />
+                                            Dhaka &amp; nationwide
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
                     </div>
                 </section>
 
-                {/* Story split section */}
-                <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-                    <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-                        <Reveal x={-20} y={0}>
-                            <div className="relative overflow-hidden rounded-3xl border border-border bg-muted shadow-sm">
-                                <Image
-                                    src="/images/phirivo-clothing-racks.jpg"
-                                    alt="Curated pre-owned clothing displayed on wooden racks"
-                                    width={1200}
-                                    height={900}
-                                    className="aspect-4/3 w-full object-cover"
-                                />
-                                <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-2xl border border-border/60 bg-background/95 px-4 py-3 shadow-md backdrop-blur-sm">
-                                    <PhirivoMark className="size-9" animated />
-                                    <div>
-                                        <p className="font-display text-sm font-bold text-foreground">
-                                            Give it a second life
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            Curated local commerce
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </Reveal>
-
-                        <Reveal x={20} y={0} delay={0.08}>
+                {/* Story + promise */}
+                <section
+                    aria-labelledby="about-story-heading"
+                    className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+                >
+                    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
+                        <Reveal>
                             <p className="text-sm font-semibold text-primary">
                                 Why we built Phirivo
                             </p>
-                            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                            <h2
+                                id="about-story-heading"
+                                className="mt-2 max-w-xl font-display text-2xl font-bold tracking-tight sm:text-3xl"
+                            >
                                 Buying second-hand shouldn&apos;t feel risky.
                             </h2>
-                            <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
+                            <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
                                 Too many online marketplaces leave buyers
                                 guessing about who they are paying and whether
-                                an item is genuine. We built Phirivo to change
-                                that with clear moderation, verified sellers,
-                                and protected BDT checkout.
-                            </p>
-                            <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
-                                Every feature — from private identity document
-                                review to delivered-order-only reviews — exists
-                                to make passing on great items feel straightforward
+                                an item is genuine. We built Phirivo to make
+                                pre-owned shopping feel straightforward, fair,
                                 and safe.
                             </p>
-                            <div className="mt-6 flex flex-wrap gap-2.5">
-                                {[
-                                    "Dhaka & nationwide",
-                                    "BDT Stripe checkout",
-                                    "Manual moderation",
-                                ].map((pill) => (
-                                    <span
-                                        key={pill}
-                                        className="rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1.5 text-xs font-semibold text-primary"
-                                    >
-                                        {pill}
-                                    </span>
-                                ))}
-                            </div>
-                        </Reveal>
-                    </div>
-                </section>
-
-                {/* Core values */}
-                <section className="border-y border-border bg-muted/35">
-                    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-                        <Reveal className="max-w-xl">
-                            <p className="text-sm font-semibold text-primary">
-                                How we earn trust
+                            <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
+                                Good things deserve more than one home. We
+                                bring everyday buyers and local sellers together
+                                across Bangladesh so quality items stay in
+                                circulation — and both sides know what to
+                                expect.
                             </p>
-                            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                                Built on four simple pillars
-                            </h2>
                         </Reveal>
 
-                        <StaggerContainer className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            {VALUES.map(({ icon: Icon, title, description }) => (
-                                <StaggerItem
-                                    key={title}
-                                    whileHover={{ y: -4 }}
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 350,
-                                        damping: 25,
-                                    }}
-                                    className="rounded-2xl border border-border bg-card p-6 shadow-xs transition-colors hover:border-primary/30 hover:shadow-md"
-                                >
-                                    <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                                        <Icon
-                                            aria-hidden="true"
+                        <Reveal delay={0.08}>
+                            <div className="rounded-3xl border border-border bg-muted/40 p-6 sm:p-8">
+                                <div className="flex items-center gap-3">
+                                    <span
+                                        aria-hidden="true"
+                                        className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-primary"
+                                    >
+                                        <HeartHandshake
                                             className="size-5"
                                             strokeWidth={1.75}
                                         />
                                     </span>
-                                    <h3 className="mt-4 font-display text-base font-semibold">
-                                        {title}
-                                    </h3>
-                                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                                        {description}
-                                    </p>
-                                </StaggerItem>
-                            ))}
-                        </StaggerContainer>
+                                    <div>
+                                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                                            Our promise
+                                        </p>
+                                        <h3 className="mt-0.5 font-display text-lg font-bold">
+                                            Designed for lasting value
+                                        </h3>
+                                    </div>
+                                </div>
+
+                                <ul className="mt-6 space-y-5">
+                                    {PROMISES.map(
+                                        ({ icon: Icon, title, description }) => (
+                                            <li
+                                                key={title}
+                                                className="flex gap-3.5"
+                                            >
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-card text-primary shadow-xs"
+                                                >
+                                                    <Icon
+                                                        className="size-4"
+                                                        strokeWidth={1.75}
+                                                    />
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <h4 className="font-display text-sm font-semibold">
+                                                        {title}
+                                                    </h4>
+                                                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                                                        {description}
+                                                    </p>
+                                                </div>
+                                            </li>
+                                        ),
+                                    )}
+                                </ul>
+                            </div>
+                        </Reveal>
                     </div>
                 </section>
 
-                {/* Community commitment */}
-                <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-                    <Reveal className="max-w-xl">
-                        <p className="text-sm font-semibold text-primary">
-                            Our commitment
-                        </p>
-                        <h2 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                            Designed for lasting value
-                        </h2>
-                    </Reveal>
-
-                    <StaggerContainer className="mt-8 grid gap-5 md:grid-cols-3">
-                        {PROMISES.map(({ icon: Icon, title, description }) => (
-                            <StaggerItem
-                                key={title}
-                                className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/25"
+                {/* Trust pillars */}
+                <section
+                    aria-labelledby="about-trust-heading"
+                    className="border-y border-border bg-muted/35"
+                >
+                    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+                        <Reveal className="max-w-2xl">
+                            <p className="text-sm font-semibold text-primary">
+                                How we earn trust
+                            </p>
+                            <h2
+                                id="about-trust-heading"
+                                className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl"
                             >
-                                <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent-foreground">
-                                    <Icon
-                                        aria-hidden="true"
-                                        className="size-5 text-primary"
-                                        strokeWidth={1.75}
-                                    />
-                                </span>
-                                <h3 className="mt-4 font-display text-lg font-semibold">
-                                    {title}
-                                </h3>
-                                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                                    {description}
-                                </p>
-                            </StaggerItem>
-                        ))}
-                    </StaggerContainer>
-                </section>
+                                Built on four simple pillars
+                            </h2>
+                            <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
+                                Every seller, listing, payment, and review
+                                passes through checks designed to protect both
+                                sides.
+                            </p>
+                        </Reveal>
 
-                {/* Bottom CTA banner */}
-                <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20">
-                    <Reveal>
-                        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-primary/20 bg-primary p-6 text-primary-foreground shadow-lg sm:flex-row sm:items-center sm:p-8 lg:p-10">
-                            <div>
-                                <p className="text-xs font-semibold uppercase tracking-wide text-accent sm:text-sm">
-                                    Join Phirivo
-                                </p>
-                                <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                                    Ready to buy or sell safely?
-                                </h2>
-                                <p className="mt-2 max-w-lg text-sm leading-6 text-primary-foreground/80">
-                                    Browse verified listings today or apply to
-                                    open your seller account in minutes.
-                                </p>
-                            </div>
-                            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                                <Button
-                                    nativeButton={false}
-                                    variant="accent"
-                                    size="lg"
-                                    render={<Link href="/register" />}
-                                    className="h-11 rounded-xl px-6 font-semibold"
-                                >
-                                    <Store aria-hidden="true" />
-                                    Start selling
-                                </Button>
-                                <Button
-                                    nativeButton={false}
-                                    variant="outline"
-                                    size="lg"
-                                    render={<Link href="/browse" />}
-                                    className="h-11 rounded-xl border-primary-foreground/30 bg-primary-foreground/10 px-6 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground"
-                                >
-                                    Browse listings
-                                </Button>
-                            </div>
-                        </div>
-                    </Reveal>
+                        <StaggerContainer className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {VALUES.map(
+                                ({ icon: Icon, title, description }, index) => (
+                                    <StaggerItem key={title} className="h-full">
+                                        <div className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
+                                                >
+                                                    <Icon
+                                                        className="size-5"
+                                                        strokeWidth={1.75}
+                                                    />
+                                                </span>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="font-display text-xs font-semibold tabular-nums text-muted-foreground/70"
+                                                >
+                                                    {String(index + 1).padStart(
+                                                        2,
+                                                        "0",
+                                                    )}
+                                                </span>
+                                            </div>
+                                            <h3 className="mt-4 font-display text-base font-semibold">
+                                                {title}
+                                            </h3>
+                                            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                                                {description}
+                                            </p>
+                                        </div>
+                                    </StaggerItem>
+                                ),
+                            )}
+                        </StaggerContainer>
+                    </div>
                 </section>
-            </main>
+            </div>
         </MotionConfig>
     );
 }
