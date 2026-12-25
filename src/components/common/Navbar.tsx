@@ -110,7 +110,8 @@ export function Navbar() {
     const { user, isAuthenticated, isLoading, logout } = useAuth();
     const [search, setSearch] = useState("");
     const [mobileOpen, setMobileOpen] = useState(false);
-    const isBrowsePage = pathname === "/browse";
+    const hideNavbarSearch =
+        pathname === "/browse" || pathname === "/categories";
 
     const dashboardHref = user ? roleRedirectPath(user) : "/dashboard";
     const initials =
@@ -173,7 +174,7 @@ export function Navbar() {
                     })}
                 </nav>
 
-                {!isBrowsePage && (
+                {!hideNavbarSearch && (
                     <NavbarSearchForm
                         search={search}
                         setSearch={setSearch}
@@ -184,7 +185,7 @@ export function Navbar() {
                 <div
                     className={cn(
                         "hidden shrink-0 items-center gap-2 lg:flex",
-                        isBrowsePage && "ml-auto",
+                        hideNavbarSearch && "ml-auto",
                     )}
                 >
                     {isLoading ? (
@@ -427,7 +428,7 @@ export function Navbar() {
                                     />
                                 </div>
 
-                                {!isBrowsePage && (
+                                {!hideNavbarSearch && (
                                     <NavbarSearchForm
                                         search={search}
                                         setSearch={setSearch}
